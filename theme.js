@@ -1,0 +1,156 @@
+/* Thèmes partagés par toutes les pages : styles prédéfinis supplémentaires + thème personnalisé (roue chromatique) */
+(function(){
+  const D="--c1:#f59e3c;--c2:#6fb7ff;--c3:#ff8f7a;--c4:#e8648a;--c5:#4ed6c0;--c6:#b99bff;--c7:#9be15d;--c8:#8b949b",
+        Lt="--c1:#b06800;--c2:#1560b8;--c3:#c0452f;--c4:#b4204f;--c5:#0b8070;--c6:#6a3fc4;--c7:#3a8316;--c8:#7b848a";
+  const st=document.createElement("style");
+  st.textContent=
+   `[data-theme=bleu]{--bg:#0e1726;--card:#162235;--ink:#dfe6f2;--mute:#93a1b8;--line:#2a3b55;--acc:#8fb4e8;--hl:#1d3050;--hl2:rgba(143,180,232,.17);${D}}`+
+   `[data-theme=sepia]{--bg:#f3ead8;--card:#ebe0c8;--ink:#2b2218;--mute:#6b5d48;--line:#d6c7a6;--acc:#8a5a1c;--hl:#e6d8b8;--hl2:rgba(138,90,28,.14);${Lt}}`+
+   `[data-theme=bordeaux]{--bg:#1f0f14;--card:#2a161d;--ink:#ecd9d2;--mute:#a98a86;--line:#432630;--acc:#d9a07a;--hl:#3a1d27;--hl2:rgba(217,160,122,.17);${D}}`+
+   `[data-theme=sepia] .duo .dessous{color:#c2410c}`;
+  document.head.appendChild(st);
+
+  // ----- cadres floraux (dessin original) : coins ornés -----
+  const HB='<path d="M21 12C32 12 37 8 46 9C52 10 56 13 58 18C60 22 57 25 54 23C52 21.5 53 19 55 19.5"/><path d="M28 11.5C30 5 35 3 41 4C39 9 33 12 28 11.5Z" fill="#000"/><path d="M35 9.5C37 15 43 17 48 15C46 11 41 9 35 9.5Z"/><circle cx="50" cy="4.5" r="1.3" fill="#000" stroke="none"/>';
+  const PT='<path d="M12 12C7.5 9 7.5 4 12 4C16.5 4 16.5 9 12 12Z"/>';
+  const corner=t=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#000" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><g transform="${t}"><g>${HB}</g><g transform="matrix(0 1 1 0 0 0)">${HB}</g>${[0,90,180,270].map(a=>`<g transform="rotate(${a} 12 12)">${PT}</g>`).join("")}<circle cx="12" cy="12" r="1.8" fill="#000" stroke="none"/></g></svg>`;
+  // ----- cadres qui font tout le tour (liane fine, liane grimpante, étoiles) -----
+  // Un seul SVG à la taille du cadre : 4 bandes en motif répété (pattern en px, donc jamais déformé)
+  // + 4 coins dessinés à part. k = échelle (petite version pour les encadrés et les mini-aperçus).
+  const at=(x,y,inner)=>`<svg${x?' x="100%"':""}${y?' y="100%"':""} overflow="visible">${inner}</svg>`;
+  // c = un dessin pour les 4 coins, ou un tableau de 4 dessins (haut-gauche, haut-droite, bas-gauche, bas-droite)
+  const four=c=>[[0,0,"scale(1 1)"],[1,0,"scale(-1 1)"],[0,1,"scale(1 -1)"],[1,1,"scale(-1 -1)"]].map(([x,y,s],i)=>at(x,y,`<g transform="${s}">${Array.isArray(c)?c[i]:c}</g>`)).join("");
+  const ST0='fill="none" stroke="#000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"';
+  const frame=(o,k=1)=>{
+    const W=o.tw*k,T=o.th*k,C=o.cs*k,g=c=>`<g transform="scale(${k})" ${ST0}>${c}</g>`;
+    // o.tiles (facultatif) = un motif différent par côté : haut, bas, gauche, droite
+    // o.leaves (facultatif) = feuilles des 4 côtés, à part : elles sont moins rognées près des coins (carré o.cl au lieu de o.cs)
+    const pat=(id,c,m)=>`<pattern id="${id}" width="${W}" height="${T}" patternUnits="userSpaceOnUse"${m?` patternTransform="${m}"`:""}>${g(c)}</pattern>`;
+    const M=[null,`matrix(1 0 0 -1 0 ${T})`,"matrix(0 1 1 0 0 0)",`matrix(0 1 -1 0 ${T} 0)`];
+    const pats=(p,arr)=>["h","b","l","r"].map((s,i)=>pat(p+s,arr[i],M[i])).join("");
+    // soft = bord en fondu (les feuilles coupées près d'un coin s'effacent au lieu d'être tranchées net)
+    const msk=(id,c,soft)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%"><rect x="-50%" y="-50%" width="200%" height="200%" fill="#fff"/>${soft?`<filter id="${id}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${soft}"/></filter><g filter="url(#${id}b)">`:"<g>"}${four(`<rect x="-20" y="-20" width="${c+20}" height="${c+20}" fill="#000"/>`)}</g></mask>`;
+    const sides=(p,m)=>`<g mask="url(#${m})"><rect width="100%" height="${T}" fill="url(#${p}h)"/><rect width="${T}" height="100%" fill="url(#${p}l)"/>`+
+     at(0,1,`<g transform="translate(0 -${T})"><rect width="100%" height="${T}" fill="url(#${p}b)"/></g>`)+
+     at(1,0,`<g transform="translate(-${T} 0)"><rect width="${T}" height="100%" fill="url(#${p}r)"/></g>`)+`</g>`;
+    const tl=o.tiles||[o.tile,o.tile,o.tile,o.tile];
+    return`<svg xmlns="http://www.w3.org/2000/svg"><defs>${o.defs||""}${pats("",tl)}${o.leaves?pats("f",o.leaves)+msk("k2",o.cl*k,4*k):""}${msk("k",C)}</defs>`+
+     sides("","k")+(o.leaves?sides("f","k2"):"")+`${four(o.corners?o.corners.map(g):g(o.corner))}</svg>`;
+  };
+  // feuille en amande, deux tons (moitié pleine, moitié claire) ; pointe vers +x, base en (0,0)
+  const lf=(x,y,a,s=1)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})" stroke="none"><path d="M0 0C2.6-3.4 6.4-3.8 9 0Z" fill="#000"/><path d="M0 0C2.6 3.4 6.4 3.8 9 0Z" fill="#000" fill-opacity=".45"/></g>`;
+  const lfs=a=>a.map(q=>lf(...q)).join("");
+  // 1) liane fine (feuilles serrées en chapelet, d'après l'image 1)
+  // tirage pseudo-aléatoire fixe (même dessin à chaque visite) pour casser la régularité des feuilles
+  const rnd=s=>()=>((s=(s*9301+49297)%233280)/233280);
+  // Les lianes n'ont plus de tige à elles : elles s'enroulent autour du trait du cadre (cadre minimaliste).
+  // Ce trait est à B = 10 px du bord du dessin (le ::after déborde de 9,5 px, voir plus bas) ; coins arrondis de rayon 14.
+  const sine=(y0,a,p,len)=>{let d=`M0 ${y0}`;for(let x=0,s=1;x<len;x+=p/2,s=-s){const h=y0+a*1.33*s;d+=`C${x+p*.18} ${h} ${x+p*.32} ${h} ${x+p/2} ${y0}`}return d};
+  const F1T=(()=>{const r=rnd(11),sy=x=>10+2*Math.sin(Math.PI*x/14);let o="",x=1.5,up=1;
+    while(x<157){const s=up?.6+r()*.25:.7+r()*.45,a=(30+r()*22)*(up?-1:1);o+=lf(+x.toFixed(1),+sy(x).toFixed(2),Math.round(a),+s.toFixed(2));if(r()>.18)up=!up;x+=4.2+r()*5.2}return o})();
+  // trait de base (le cadre minimaliste) redessiné sous la liane : il reste visible même si la bordure du thème est très discrète
+  const base=(B,cs)=>`<path d="M${cs} ${B}H${B+14}A14 14 0 0 0 ${B} ${B+14}V${cs}" stroke-width=".9"/>`;
+  const F1={tw:168,th:22,cs:34,
+    tile:`<path d="M0 10H168" stroke-width=".9"/><path d="${sine(10,2,28,168)}"/>`+F1T,
+    corner:base(10,34)+'<path d="M34 10C31.6 12.8 28.4 12.6 25.4 10.2C22.4 7.8 18.6 8 16.2 10.4C14 12.6 12.8 14.2 10.6 15.8C8 18.2 8.2 21.2 10.2 24.4C12.4 27.8 12.6 31 10 34"/>'+
+      lfs([[27,11.6,40,.95],[24,8.8,-38,.7],[16,10,200,.72],[13.4,13.4,225,.6],[10,16,250,.72],[8.8,24,128,.7],[11.6,27,50,.95]])+
+      // nœuds aux raccords coin / côté (les brins s'y rejoignent proprement)
+      '<ellipse cx="34" cy="10" rx="1.8" ry="3.4" fill="#000" stroke="none"/><ellipse cx="10" cy="34" rx="3.4" ry="1.8" fill="#000" stroke="none"/>'};
+  // feuille de vigne (5 lobes dentelés, nervures en creux, d'après l'image 3) ; pointe vers -y, base en (0,0)
+  // large et arrondie (cœur à lobes peu marqués), petites dents sur les bords
+  const GL="M0 -1.6C-1.4 -.2-3.6 0-5 -1L-5.3 -.6C-6.8 -2-7.7 -3.8-7.6 -5.8L-6.9 -6C-7.2 -7.6-6.8 -9.2-5.6 -10.4L-5 -9.9C-4.2 -11.6-2.6 -12.8-.9 -13.4L0 -14.4L.9 -13.4C2.6 -12.8 4.2 -11.6 5 -9.9L5.6 -10.4C6.8 -9.2 7.2 -7.6 6.9 -6L7.6 -5.8C7.7 -3.8 6.8 -2 5.3 -.6L5 -1C3.6 0 1.4 -.2 0 -1.6Z";
+  const GV="M0 -2.2V-12.6M0 -3L-6.4 -5.8M0 -3L6.4 -5.8M0 -6.5L-4.8 -10.2M0 -6.5L4.8 -10.2M0 -2.6L-3.8 -1M0 -2.6L3.8 -1";
+  const VN=`<mask id="vn" maskUnits="userSpaceOnUse" x="-9" y="-16" width="18" height="18"><path d="${GL}" fill="#fff"/><path d="${GV}" fill="none" stroke="#000" stroke-width=".55" stroke-linecap="round"/></mask>`;
+  const gl=(x,y,a,s)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M0 0C.4 2.4-.6 4.4-1.2 6" stroke-width="1"/><rect x="-9" y="-16" width="18" height="18" fill="#000" stroke="none" mask="url(#vn)"/></g>`;
+  // feuille de vigne accrochée par le bout de sa tige au point (X,Y) ; a = 0 pointe vers l'extérieur, 180 vers l'intérieur
+  const glAt=(X,Y,a,s)=>{const r=a*Math.PI/180,px=-1.2*s,py=6*s,ex=px*Math.cos(r)-py*Math.sin(r),ey=px*Math.sin(r)+py*Math.cos(r);return gl(+(X-ex).toFixed(1),+(Y-ey).toFixed(1),Math.round(a),+s.toFixed(2))};
+  // 2) liane grimpante : deux brins enroulés autour du trait du cadre (à 16 px du bord du dessin),
+  // feuilles de vigne pareilles dedans et dehors (même nombre, mêmes tailles, mêmes angles),
+  // 3 tailles : grande, moyenne, petite ; parfois par deux (deux tailles différentes)
+  const GS=[.8,.6,.4]; // grande, moyenne, petite
+  // Pour éviter les symétries : chaque côté (haut, bas, gauche, droite) et chaque coin a son propre tirage,
+  // le motif est long (288 px) et il existe 3 variantes du cadre, réparties sur les cadres voisins.
+  const F2W=288,ang=r=>(r()<.5?-1:1)*(38+r()*24); // feuille inclinée de 38 à 62° (penchée, elle déborde moins)
+  // taille au hasard (grande, moyenne, petite), jamais trois fois la même de suite
+  const taille=(r,h)=>{let t;do t=r()<.3?0:r()<.55?1:2;while(h.length>1&&h[0]===t&&h[1]===t);h.unshift(t);return t};
+  const F2T=seed=>{const r=rnd(seed),sy=x=>16+2.6*Math.sin(Math.PI*x/16),h=[];let o="",x=4+r()*8,out=r()<.5;
+    // motif sans couture : une feuille près d'un bout est recopiée à l'autre bout (elle n'est jamais tranchée)
+    const leaf=(x,out,s)=>{const a=(out?0:180)+ang(r);for(const dx of [0,-F2W,F2W]){const X=x+dx;if(X>-22&&X<F2W+22)o+=glAt(+X.toFixed(1),+sy(X).toFixed(2),a,s)}};
+    while(x<F2W-8){
+      const t=taille(r,h);leaf(x,out,GS[t]);
+      if(r()<.35){const x2=x+(r()<.5?-1:1)*(3+r()*3),t2=(t+1+(r()<.5?1:0))%3;leaf(x2,r()<.5?!out:out,GS[t2])}
+      if(r()<.75)out=!out; // côté qui change souvent : autant dedans que dehors
+      x+=11+r()*19}
+    return o};
+  const F2B=base(16,46)+'<g transform="translate(6 6)"><path d="M40 10C37 13.4 33 13.6 29.4 10.6C26 7.8 21.6 7.8 18.6 10.6C15.8 13.2 14 14.6 11.4 15.8C8 18 7.6 21.6 10 25.2C12.6 29 13.6 33 10 36.6C9.4 37.6 9.6 39 10 40" stroke-width="1.2"/>'+
+      '<path d="M40 10C38 8.6 35.6 8.4 33 9.2C30 10.2 27 11.6 24 11.2C20.6 10.8 18 12.4 16 14.2C14.2 16 12.4 17.6 11.2 20C10 22.4 11.4 25 11 27.6C10.6 30.6 9 32.8 9.4 35.6C9.6 37.4 10 38.8 10 40" stroke-width=".6"/></g>';
+  // coin : une grande feuille vers l'intérieur, le reste varie d'un coin à l'autre
+  // aux raccords coin / côté, un nœud de la liane (petit renflement) : les brins s'y rejoignent proprement
+  // quelle que soit la longueur du cadre ; une feuille en part souvent
+  const node=(x,y,v)=>`<ellipse cx="${x}" cy="${y}" rx="${v?4.6:2.6}" ry="${v?2.6:4.6}" fill="#000" stroke="none"/>`;
+  const F2C=seed=>{const r=rnd(seed);let o=glAt(20.6,20.6,135+(r()-.5)*40,GS[0]);
+    if(r()<.7)o+=glAt(20.1,20.1,-45+(r()-.5)*50,GS[r()<.5?1:2]);
+    o+=node(46,16)+node(16,46,1);
+    if(r()<.75){const out=r()<.5;o+=glAt(46,16,(out?0:180)+ang(r),GS[r()<.6?2:1])}
+    if(r()<.75){const out=r()<.5;o+=glAt(16,46,(out?-90:90)+ang(r),GS[r()<.6?2:1])}
+    return F2B+o};
+  const F2=v=>({tw:F2W,th:42,cs:46,cl:38,defs:VN,
+    tile:`<path d="M0 16H${F2W}" stroke-width=".9"/><path d="${sine(16,2.6,32,F2W)}" stroke-width="1.2"/><path d="${sine(16,-1.7,32,F2W)}" stroke-width=".6"/>`,
+    leaves:[0,1,2,3].map(i=>F2T(29+v*7+i*101)),
+    corners:[0,1,2,3].map(i=>F2C(53+v*11+i*37))});
+  // 3) étoiles : double filet et losanges, étoile à 8 branches dans chaque coin (comme les numéros de sourate)
+  const F3={tw:36,th:14,cs:26,
+    tile:'<path d="M0 5H36"/><path d="M0 8.5H36" stroke-width=".5"/><path d="M18 2.2L20.2 5 18 7.8 15.8 5Z" fill="#000" stroke="none"/>',
+    corner:'<path d="M26 5H5V26"/><path d="M26 8.5H8.5V26" stroke-width=".5"/><rect x="11" y="11" width="8" height="8" stroke-width=".9"/><rect x="11" y="11" width="8" height="8" transform="rotate(45 15 15)" stroke-width=".9"/><circle cx="15" cy="15" r="1.2" fill="#000" stroke="none"/><path d="M5 1.8L8.2 5 5 8.2 1.8 5Z" fill="#000" stroke="none"/>'};
+  const FR={liane:F1,grimpe:F2(0),etoiles:F3};
+
+  // séparateur central (même vocabulaire floral) et pétale du curseur de volume
+  const LH='<path d="M25 8C21 8 19.5 5 15.5 5.2C12 5.4 11 9 13.8 10C16 10.8 17.2 8.5 15.6 7.6"/><path d="M23 7.3C22 4.3 18.7 2.8 15.8 3.3C16.8 5.8 19.8 7.3 23 7.3Z" fill="#000"/><path d="M20.5 8.8C19.5 11.6 16.5 13 13.5 12.5C14.5 10.2 17 8.8 20.5 8.8Z"/>';
+  const div=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 16" fill="none" stroke="#000" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><g>${LH}</g><g transform="matrix(-1 0 0 1 64 0)">${LH}</g><g transform="translate(32 8) scale(.5) translate(-12 -12)">${[0,90,180,270].map(a=>`<g transform="rotate(${a} 12 12)">${PT}</g>`).join("")}</g><circle cx="32" cy="8" r="1" fill="#000" stroke="none"/></svg>`;
+  const rot=(d,n,o=0)=>Array.from({length:n},(_,i)=>`<path transform="rotate(${o+i*360/n} 16 16)" d="${d}"/>`).join("");
+  const fl=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><g fill="#fff">${rot("M16 16C11.6 11.6 12.2 5.4 16 .8C19.8 5.4 20.4 11.6 16 16Z",8)}</g><g fill="none" stroke="#000" stroke-width=".6" stroke-linecap="round">${Array.from({length:8},(_,i)=>`<path transform="rotate(${i*45} 16 16)" d="M16 12.5V4"/>`).join("")}</g><g fill="#fff" stroke="#000" stroke-width=".9" stroke-linejoin="round">${rot("M16 16C13 13.4 13.3 9.2 16 5.8C18.7 9.2 19 13.4 16 16Z",8,22.5)}</g><circle cx="16" cy="16" r="3.3" fill="#fff" stroke="#000" stroke-width=".9"/><circle cx="16" cy="16" r="1.2" fill="#000"/></mask></defs><rect width="32" height="32" fill="#000" mask="url(#m)"/></svg>`;
+  const U=x=>'url("data:image/svg+xml,'+encodeURIComponent(x)+'")';
+  // .fp = mini-aperçu d'un style de contour dans la fenêtre Personnalisation
+  const SEL=".pnw::after,#wc::after,.pvc::after,.cadre::after,.fp::after";
+  const mk=(sel,m)=>`${sel}{-webkit-mask:${m};mask:${m}}`;
+  const m1="var(--o-tl) 0 0/var(--os,42px) no-repeat,var(--o-tr) 100% 0/var(--os,42px) no-repeat,var(--o-bl) 0 100%/var(--os,42px) no-repeat,var(--o-br) 100% 100%/var(--os,42px) no-repeat";
+  const big=K=>`html[data-cadre=${K}] .pnw::after,html[data-cadre=${K}] #wc::after,html[data-cadre=${K}] .cadre::after,.pvc[data-cadre=${K}]::after`;
+  const fs=document.createElement("style");
+  fs.textContent=`:root{--o-tl:${U(corner(""))};--o-tr:${U(corner("matrix(-1 0 0 1 64 0)"))};--o-bl:${U(corner("matrix(1 0 0 -1 0 64)"))};--o-br:${U(corner("matrix(-1 0 0 -1 64 64)"))};`+
+     Object.keys(FR).map(K=>`--o-${K}:${U(frame(FR[K]))};--o-${K}-s:${U(frame(FR[K],.62))};`).join("")+`--o-grimpe-2:${U(frame(F2(1)))};--o-grimpe-3:${U(frame(F2(2)))};--o-div:${U(div)};--o-fl:${U(fl)}}`+
+   `.pnw,.pvc,.cadre,.fp{position:relative}`+
+   `${SEL}{content:"";position:absolute;inset:-6px;pointer-events:none;z-index:2;background:var(--orn,var(--fr,var(--acc)))}`+
+   mk(SEL,m1)+
+   // grands cadres en taille normale ; petits encadrés (légende, diacritiques) et mini-aperçus en petite taille
+   Object.keys(FR).map(K=>mk(big(K),`var(--o-${K}) 0 0/100% 100% no-repeat`)+mk(`html[data-cadre=${K}] details.cadre::after,.fp[data-cadre=${K}]::after`,`var(--o-${K}-s) 0 0/100% 100% no-repeat`)).join("")+
+   // lianes : le dessin est décalé pour que la liane tombe pile sur le trait du cadre (10 px, ou 6,2 px en petit)
+   [["liane",9.5,5.7],["grimpe",15.5,9.4]].map(([K,a,b])=>`${big(K)}{inset:-${a}px}html[data-cadre=${K}] details.cadre::after,.fp[data-cadre=${K}]::after{inset:-${b}px}`).join("")+
+   // liane grimpante : les cadres voisins (portes de l'accueil…) et les fenêtres prennent une autre variante, pour ne jamais se ressembler
+   mk(`html[data-cadre=grimpe] .cadre:not(details):nth-child(3n+2)::after,html[data-cadre=grimpe] .pnw::after`,`var(--o-grimpe-2) 0 0/100% 100% no-repeat`)+
+   mk(`html[data-cadre=grimpe] .cadre:not(details):nth-child(3n+3)::after,html[data-cadre=grimpe] #wc::after`,`var(--o-grimpe-3) 0 0/100% 100% no-repeat`)+
+   `${big("min")},.fp[data-cadre=min]::after{display:none}`+
+   `#wc::after{inset:-6px}`+
+   // légende du tajwid : toujours « coins ornés », quel que soit le contour choisi
+   `html[data-cadre] .cadre.fixe::after,.cadre.fixe::after{display:block;inset:-6px;-webkit-mask:${m1};mask:${m1}}`;
+  document.head.appendChild(fs);
+  const hex2=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h).trim());if(!m)return null;const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]};
+  const rgb2=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+  const mixc=(a,b,t)=>{const x=hex2(a),y=hex2(b);return rgb2(x.map((v,i)=>v+(y[i]-v)*t))};
+  const lum=h=>{const[r,g,b]=hex2(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+  const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+  const hsv2=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return(v-v*s*Math.max(0,Math.min(k,4-k,1)))*255};return[f(5),f(3),f(1)]};
+  const rgb2hsv=a=>{const r=a[0]/255,g=a[1]/255,b=a[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]};
+  // variables CSS déduites des 4 couleurs choisies (+ texte arabe optionnel)
+  const vars=c=>{const a=hex2(c.acc);return{"--bg":c.bg,"--ink":c.ink,"--mute":c.mute,"--acc":c.acc,"--card":mixc(c.bg,c.ink,.07),"--line":c.line||mixc(c.bg,c.ink,.18),"--hl":mixc(c.bg,c.acc,.14),"--hl2":`rgba(${a[0]},${a[1]},${a[2]},.17)`,"--ar":c.ar||c.ink,...(hex2(c.fr)?{"--fr":c.fr}:{}),...(hex2(c.orn)?{"--orn":c.orn}:{})}};
+  const names=["--bg","--card","--ink","--mute","--line","--acc","--hl","--hl2","--ar","--fr","--orn"];
+  window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars};
+  window.applyTheme=function(S){
+    if(S.theme==="pourpre"||S.theme==="grenat")S.theme="bordeaux";   // styles retirés en v33 : on passe au plus proche
+    if(S.cadre==="vigne")S.cadre="liane";                             // « vigne » renommée en v38
+    const d=document.documentElement,s=d.style;names.forEach(n=>s.removeProperty(n));d.dataset.cadre=S.cadre||"coins";
+    const c=S.theme==="custom"&&S.cust&&hex2(S.cust.bg)&&hex2(S.cust.ink)&&hex2(S.cust.mute)&&hex2(S.cust.acc)?S.cust:null;
+    if(!c){d.dataset.theme=S.theme==="custom"?"green":S.theme;return}
+    d.dataset.theme=lum(c.bg)>.4?"light":"black";   // palette des couleurs du tajwid adaptée au fond
+    const v=vars(c);for(const k in v)s.setProperty(k,v[k]);
+  };
+})();

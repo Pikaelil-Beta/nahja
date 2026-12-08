@@ -1,0 +1,13 @@
+Mushaf (page « Mushaf » de index.html)
+- Texte Hafs et tajwid : API Quran.com (https://quran.com).
+- Texte Warsh ʿan Nafiʿ : quran-api de fawazahmed0 (https://github.com/fawazahmed0/quran-api), licence Unlicense (domaine public).
+- Police coufique : Reem Kufi (Khaled Hosny, Santiago Orozco), Google Fonts, licence SIL Open Font License 1.1.
+- Polices coraniques : KFGQPC Uthmanic Script Hafs (Complexe du roi Fahd), Amiri Quran (Khaled Hosny, licence OFL 1.1).
+- « Montrer le tracé » (trace.js) : ordre et sens des traits, au départ d'après le tableau de Mamoun Sakkal, « Arabic Alphabet Chart (In Naskh Style) », sakkal.com (2007, 2016), puis revus avec la règle du calame qu'on tire sans le pousser vers le haut, tirée de « Pens and Calligraphy » (voir plus bas). Les règles sont reprises et calculées par le site.
+- Fiche d'une lettre (« Comment la tracer ») : depuis v102, cases dessinées par le site (lettre et chemin fléché tirés de trace.js), à la manière du tableau de Mamoun Sakkal ; le tableau lui-même, `sakkal-alphabet.png`, tiré du PDF tel quel, sans aucun changement, n'est plus que proposé en lien (« This chart can be printed and distributed without charge, but its contents can not be altered without written permission »). © Dr Mamoun Sakkal, www.sakkal.com, 2007/2016.
+Écrire l'arabe (cours pour débutants de index.html)
+- Police ruqʿa : Aref Ruqaa (Abdullah Aref et contributeurs), Google Fonts, licence SIL Open Font License 1.1.
+- Cours « Le calame et la posture », « La mesure : le point », « Bien s'entraîner » et « La ruqʿa » : conseils repris, avec nos mots, de deux manuels de calligraphie, « Pens and Calligraphy, the William Mitchell guide » (Rexel, 1987) et le cahier « Ruq'ah alphabet and practice sheets » de Mashq (studio.mashq.ae). Les textes et les images des cours sont faits par le site ; rien n'est copié des manuels.
+Recherche (page Coran)
+- Listes de mots de la recherche tolérante (mots/fr.txt, en.txt, ar.txt) : tirées de l'API Quran.com (texte arabe « imlaei simple », traductions de Muhammad Hamidullah en français et de M. A. S. Abdel Haleem en anglais). Seuls les mots et leur ordre de fréquence sont gardés, pas les versets.
+Autres crédits : racines/CREDITS.txt (Quranic Arabic Corpus, GPL), audio/lettres/CREDITS.txt.

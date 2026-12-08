@@ -1,0 +1,69 @@
+@font-face{font-family:"UthmanicHafs";font-display:swap;src:local("KFGQPC Uthmanic Script HAFS"),url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2") format("woff2"),url("https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.ttf") format("truetype")}
+:root,[data-theme=green]{--bg:#141a16;--card:#1b241e;--ink:#e6d8a8;--mute:#a19868;--line:#2c3a31;--acc:#d2b565;--hl:#222f26;--hl2:rgba(210,181,101,.17);
+ --c1:#f59e3c;--c2:#6fb7ff;--c3:#ff8f7a;--c4:#e8648a;--c5:#4ed6c0;--c6:#b99bff;--c7:#9be15d;--c8:#8b949b}
+[data-theme=gray]{--bg:#3a3d41;--card:#44484d;--ink:#ffffff;--mute:#c5c9ce;--line:#595e64;--acc:#ffffff;--hl:#51555b;--hl2:rgba(255,255,255,.16);
+ --c1:#f59e3c;--c2:#6fb7ff;--c3:#ff8f7a;--c4:#e8648a;--c5:#4ed6c0;--c6:#b99bff;--c7:#9be15d;--c8:#aeb5bb}
+[data-theme=black]{--bg:#0a0a0a;--card:#141414;--ink:#c9c9c5;--mute:#86867f;--line:#262626;--acc:#c9c9c5;--hl:#1d1d1d;--hl2:rgba(201,201,197,.15);
+ --c1:#f59e3c;--c2:#6fb7ff;--c3:#ff8f7a;--c4:#e8648a;--c5:#4ed6c0;--c6:#b99bff;--c7:#9be15d;--c8:#8b949b}
+[data-theme=light]{--bg:#ffffff;--card:#f7f6f2;--ink:#111111;--mute:#666660;--line:#e5e3dc;--acc:#1c4a3b;--hl:#eef2ee;--hl2:rgba(28,74,59,.12);
+ --c1:#b06800;--c2:#1560b8;--c3:#c0452f;--c4:#b4204f;--c5:#0b8070;--c6:#6a3fc4;--c7:#3a8316;--c8:#7b848a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Fraunces,system-ui,"Noto Serif",Georgia,serif}
+.ar{font-family:"UthmanicHafs","Amiri Quran","Amiri","Noto Naskh Arabic",serif;direction:rtl}
+/* barre du haut toujours visible, avec le même filet orné que le reste du site */
+.haut{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:calc(.7rem + env(safe-area-inset-top)) 1rem .85rem;margin-bottom:.6rem;background:var(--bg)}
+.haut::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:16px;pointer-events:none;background:var(--fr,var(--acc));-webkit-mask:var(--o-div) 50% 50%/64px 16px no-repeat,linear-gradient(#000,#000) 0 50%/calc(50% - 38px) 1px no-repeat,linear-gradient(#000,#000) 100% 50%/calc(50% - 38px) 1px no-repeat;mask:var(--o-div) 50% 50%/64px 16px no-repeat,linear-gradient(#000,#000) 0 50%/calc(50% - 38px) 1px no-repeat,linear-gradient(#000,#000) 100% 50%/calc(50% - 38px) 1px no-repeat}
+/* page du chemin 3D : la barre flotte au-dessus de la scène (pas de bande vide dessous) ;
+   sous le filet, un fondu : les fiches qui montent s'effacent au lieu d'être coupées net */
+.carte .haut{position:absolute;top:0;left:0;right:0;margin:0;padding-bottom:calc(.85rem + 24px);background:linear-gradient(var(--bg) calc(100% - 24px),transparent)}
+.carte .haut::after{bottom:16px}
+.carte .aide{position:absolute;top:4.6rem;left:0;right:0;z-index:21}
+#scene{isolation:isolate}
+html[data-cadre=min] .haut::after{-webkit-mask:linear-gradient(#000,#000) 0 50%/100% 1px no-repeat;mask:linear-gradient(#000,#000) 0 50%/100% 1px no-repeat}
+.haut h1{margin:0;font:800 1.05rem Manrope,system-ui,sans-serif;text-align:center}
+.pil{white-space:nowrap;flex:none;display:inline-flex;align-items:center;min-height:2.4rem;padding:.35rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:inherit;text-decoration:none;font:500 .86rem Manrope,system-ui,sans-serif;cursor:pointer}
+/* même présentation que les sourates */
+.card{display:flex;align-items:center;gap:.9rem;border:1px solid var(--line);border-radius:12px;padding:.85rem .95rem;background:var(--card);color:inherit;text-decoration:none}
+.card:hover,.card:focus-visible{border-color:var(--acc)}
+.dia{flex:none;width:2.3rem;height:2.3rem;display:grid;place-items:center;position:relative;font:600 .8rem Manrope,sans-serif}
+.dia::before{content:"";position:absolute;inset:.3rem;border:1px solid var(--acc);transform:rotate(45deg);border-radius:3px}
+.dia span{position:relative}
+.nm{flex:1;min-width:0}.nm b{display:block;font-weight:600;line-height:1.3}.nm small{color:var(--mute);font-size:.82rem;display:block;line-height:1.3}
+.rt{text-align:end;direction:ltr}.rt .ar{font-size:1.45rem;display:block;line-height:1.4}
+/* scène 3D */
+.carte{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#scene{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:default;user-select:none;-webkit-user-select:none}
+#scene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* fiches du chemin : noms bien lisibles (la mise à l'échelle suit la taille de l'écran, voir prophetes.html) */
+#scene .nm b{font-size:1.4rem;line-height:1.2}
+#scene .nm small{font-size:.95rem}
+#scene .rt .ar{font-size:1.85rem}
+#scene .dia{width:2.7rem;height:2.7rem;font-size:.9rem}
+/* histoire pas encore atteinte : seul son numéro se voit, le nom apparaît quand on y passe */
+#scene .card.cache .nm,#scene .card.cache .rt{visibility:hidden}
+/* colonne de losanges 1 à 25, à droite, de haut en bas : un clic amène à l'histoire */
+.rail{position:fixed;right:max(.6rem,env(safe-area-inset-right));top:5.2rem;bottom:3rem;z-index:22;display:flex;flex-direction:column;justify-content:space-between;align-items:center;pointer-events:none}
+.rail button{pointer-events:auto;position:relative;width:1.7rem;height:1.7rem;flex:0 1 1.7rem;min-height:1rem;padding:0;border:0;background:none;color:var(--mute);font:700 .62rem Manrope,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center}
+.rail button::before{content:"";position:absolute;inset:18%;border:1px solid var(--line);transform:rotate(45deg);border-radius:2px;background:var(--bg);transition:border-color .2s,background .2s,box-shadow .3s}
+.rail button span{position:relative}
+.rail button.vu{color:var(--ink)}.rail button.vu::before{border-color:var(--mute)}
+.rail button:hover::before,.rail button:focus-visible::before{border-color:var(--acc);box-shadow:0 0 10px var(--hl2)}
+.rail button.on{color:var(--bg)}.rail button.on::before{background:var(--acc);border-color:var(--acc);box-shadow:0 0 12px var(--hl2)}
+.rail button:focus-visible{outline:0}
+@media (max-height:620px){.rail button{font-size:0}}
+#scene .card{position:absolute;left:0;top:0;width:280px;transform-origin:50% 50%;box-shadow:0 10px 22px #0003;-webkit-user-drag:none;will-change:transform}
+.aide{margin:0;padding:.3rem 1rem;text-align:center;color:var(--mute);font-size:.8rem;line-height:1.4}
+/* page du récit */
+.recit{max-width:780px;margin:auto;padding:0 1.2rem 2rem}.recit .card{margin:.8rem 0 1.4rem}
+.recit p{line-height:1.75}.recit h2{font-size:1.1rem}
+.refs,.suite{display:flex;flex-wrap:wrap;gap:.5rem}.suite{justify-content:space-between}
+.avert{margin:1.4rem 0;color:var(--mute);font-size:.86rem;border-top:1px solid var(--line);padding-top:1rem}
+
+/* navigation à la molette : fiche active éclairée par le shader */
+#scene .card.sel{border-color:var(--acc);cursor:pointer}
+#scene.sanslueur .card.sel{box-shadow:0 0 28px 6px var(--hl2),0 0 0 1px var(--acc)}
+.cpt{margin:0;padding:.4rem 1rem calc(.8rem + env(safe-area-inset-bottom));text-align:center;font:600 .86rem Manrope,system-ui,sans-serif;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){#scene .card{transition:none}}
+#scene .card.sel{box-shadow:0 22px 46px #0007}.aide:empty{display:none}

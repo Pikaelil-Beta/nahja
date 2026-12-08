@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Récit · NAHJĀ</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://verses.quran.foundation" crossorigin><link rel="preload" as="font" type="font/woff2" crossorigin href="https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@500&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="prophetes.css">
+</head>
+<body class="">
+<header class="haut"><a class="pil" id="ret" href="prophetes.html"></a><h1 id="titre"></h1><span style="width:4.5rem"></span></header>
+<main class="recit" id="recit">…</main>
+<script src="theme.js"></script>
+<script src="prophetes-commun.js"></script>
+<script>
+function afficher(P){
+  const i=Math.max(0,P.findIndex(p=>p.id===location.hash.slice(1))),p=P[i];
+  document.title=p.nom+" · NAHJĀ";
+  const voisin=(k,txt)=>P[k]?`<a class="pil" href="#${P[k].id}">${txt(P[k].nom)}</a>`:"<span></span>";
+  $("recit").innerHTML=`${fiche(p,i,"div","")}
+  <p>${i===P.length-1?"ﷺ — صلى الله عليه وسلم":"عليه السلام — "+L("paix sur lui","peace be upon him")}</p>
+  ${ST.lang==="fr"?"":"<p><i>Stories are available in French only for now.</i></p>"}<div lang="fr" dir="ltr">${p.texte.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+  <h2>${L("À lire dans le Coran","Read it in the Quran")}</h2><p class="refs">${p.refs.map(([s,a,b])=>`<a class="pil" data-r href="index.html#s${s}:${a}">${L("Sourate","Surah")} ${s}, ${a===b?L("verset","verse")+" "+a:L("versets","verses")+" "+a+"–"+b}</a>`).join("")}</p>
+  <p class="avert">${L("Seul Allah, le Très-Haut, connaît parfaitement le sens de Sa parole. L’être humain ne sait que ce qu’on lui enseigne, et l’erreur est humaine. Ce récit n’a pas encore été relu par une personne de science : ne vous arrêtez donc pas à ce que vous lisez ni à la facilité, vérifiez, approfondissez et interrogez-vous. Et Allah sait mieux. (والله أعلم)","Only Allah, the Most High, fully knows the meaning of His words. A human only knows what he has been taught, and to err is human. This story has not yet been reviewed by a person of knowledge: do not stop at what you read, verify and learn more. And Allah knows best. (والله أعلم)")}</p>
+  <p class="suite">${voisin(i-1,n=>"‹ "+esc(n))}${voisin(i+1,n=>esc(n)+" ›")}</p>`;
+  scrollTo(0,0);
+}
+$("ret").textContent="‹ "+L("Le chemin","The path");$("titre").textContent=L("Récit","Story");
+$("recit").onclick=e=>{if(e.target.closest("[data-r]"))try{sessionStorage.setItem("nahja-recit",location.hash)}catch(x){}};
+charger().then(P=>{afficher(P);addEventListener("hashchange",()=>afficher(P))}).catch(()=>{$("recit").textContent=L("Récit indisponible.","Story unavailable.")});
+</script>
+</body>
+</html>

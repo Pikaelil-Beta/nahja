@@ -1,0 +1,3 @@
+Racines et morphologie : Quranic Arabic Corpus v0.4 (Kais Dukes), https://corpus.quran.com, licence GNU GPL.
+Version adaptée : https://github.com/mustafa0x/quran-morphology
+Modification : regroupement en fichiers JSON.

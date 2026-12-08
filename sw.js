@@ -1,0 +1,23 @@
+const V = "nahja-shell-v107";
+const SHELL = ["./", "index.html", "theme.js", "manifest.json", "trace.js", "corriger.js", "patrons.json"];
+self.addEventListener("install", (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((f) => c.add(f).catch(() => {})))));
+});
+// supprime les anciennes versions, sinon l'ancien site resterait affiché
+self.addEventListener("activate", (e) => e.waitUntil(
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("nahja-") && k !== V).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim())
+));
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  // (les corrections — envoi, et « est-ce fait ? » — vont toujours tout droit au serveur, jamais au cache)
+  if (u.origin !== location.origin || e.request.method !== "GET" || u.pathname.startsWith("/corrections")) return;
+  const keep = (n) => { if (n.ok) { const k = n.clone(); caches.open(V).then((c) => c.put(e.request, k)); } return n; };
+  // la page, les scripts, les styles et les données : réseau d'abord (mises à jour visibles tout de suite,
+  // même si un ancien service worker traîne encore), cache si hors ligne ; le reste (sons, images) : cache d'abord
+  if (e.request.mode === "navigate" || /\.(html|js|css|json)$/.test(u.pathname))
+    e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(e.request).then((r) => r || (e.request.mode === "navigate" ? caches.match("index.html") : Response.error()))));
+  else
+    e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then(keep)));
+});

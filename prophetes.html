@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Histoires des prophètes · NAHJĀ</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://verses.quran.foundation" crossorigin><link rel="preload" as="font" type="font/woff2" crossorigin href="https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Scheherazade+New:wght@500&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="prophetes.css">
+</head>
+<body class="carte">
+<header class="haut"><a class="pil" id="ret" href="index.html"></a><h1 id="titre"></h1><span style="width:4.5rem"></span></header>
+<p class="aide" id="aide"></p>
+<main id="scene"><canvas id="trace" aria-hidden="true"></canvas><canvas id="lueur" aria-hidden="true"></canvas></main>
+<nav class="rail" id="rail"></nav>
+<p class="cpt" id="cpt" aria-live="polite"></p>
+<script src="theme.js"></script>
+<script src="prophetes-commun.js"></script>
+<script>
+/* Pseudo-3D : les histoires sont posées sur un chemin sinueux, vu de face et projeté en perspective.
+   La molette passe à l'histoire suivante ou précédente ; un shader WebGL éclaire la fiche active. */
+document.documentElement.lang=ST.lang==="fr"?"fr":"en";
+$("ret").textContent="‹ "+L("Accueil","Home");$("titre").textContent=L("Histoires des prophètes","Stories of the Prophets");
+const D=900,TILT=.8,scene=$("scene"),cv=$("trace"),g=cv.getContext("2d"),lc=$("lueur");
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let LST=[],cartes=[],pts=[],W=0,H=0,pos=0,but=0,idx=0,passe=0,cam=[0,0],cible=null,lum=null,boucle=0,img=0;
+// passe = plus loin qu'on soit allé : les noms des histoires d'après restent cachés tant qu'on n'y est pas passé
+try{const v=JSON.parse(sessionStorage.getItem("nahja-vue"));if(v&&v.idx>=0){idx=pos=but=v.idx;passe=Math.max(v.idx,v.vu||0)}}catch(e){}
+const borne=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* Distance entre deux histoires : suit (sans le montrer) le nombre d'années qui les sépare.
+   Échelle logarithmique : 1 an ≈ 230, 600 ans ≈ 510 (sinon les grands écarts écraseraient tout).
+   Années approximatives d'après les historiens musulmans classiques (al-Tabari, Ibn Kathir) ;
+   sûres : Adam → Nuh ≈ 10 siècles (hadith, Ibn Hibban), ʿIsa → Muhammad ≈ 600 ans (Bukhari 3948).
+   Détail et sources : Notes/Chronologie des prophètes.md */
+const ANS={idris:620,nuh:430,hud:500,salih:200,ibrahim:380,lut:5,ismail:10,ishaq:14,yaqub:60,yusuf:90,ayyub:100,shuayb:240,musa:60,harun:3,dhulkifl:200,dawud:300,sulayman:40,ilyas:100,alyasa:20,yunus:60,zakariya:750,yahya:10,issa:1,muhammad:600};
+// échelle de l'écran : sur un grand écran, tout (fiches, noms, chemin) est plus grand
+const ECH=()=>borne(Math.min(W/950,H/700),.75,2.2);
+// écart des virages : plus large sur un écran large
+const largeur=()=>Math.max(80,W/ECH()*.2);
+const CW=280; // largeur d'une fiche (px, avant mise à l'échelle)
+// courbe douce qui passe par chaque fiche (Catmull-Rom) : le chemin arrive en biais sur les fiches ;
+// en plus, une légère ondulation (deux vagues lentes) : la route n'est jamais toute droite entre deux fiches
+const point=t=>{const n=pts.length,i=borne(Math.floor(t),0,n-2),f=t-i,X=j=>pts[borne(j,0,n-1)][0];
+  const a=X(i-1),b=X(i),c=X(i+1),d=X(i+2),f2=f*f,f3=f2*f,v=pts[i][1]+(pts[i+1][1]-pts[i][1])*f;
+  const x=.5*(2*b+(c-a)*f+(2*a-5*b+4*c-d)*f2+(3*b-a-3*c+d)*f3)+.32*Math.sin(v/290+1.3)+.18*Math.sin(v/137+.4);
+  return[x*largeur(),v]};
+/* Point de vue : on regarde le chemin s'éloigner vers l'horizon, en haut de l'écran.
+   Les histoires passées restent visibles au loin, jusqu'à Adam (perspective adoucie : les lointaines
+   ne s'écrasent pas toutes sur l'horizon). La fiche choisie est aux 42 % de la hauteur. */
+const Z0=1100; // (tronçons 2 fois plus longs : la perspective s'étire d'autant)
+function projeter(u,v){
+  const r=1+(cam[1]-v)/Z0;if(r<.16)return null;
+  // p : rapetissement en hauteur ; px (plus doux) : au loin le chemin garde ses virages sur la largeur
+  // devant soi (r < 1), la perspective plonge vite : l'histoire suivante est déjà là, mais sous le bas de l'écran ;
+  // en avançant, on tombe dessus
+  const p=Math.pow(r,r<1?-2:-.65),px=Math.min(1.1,Math.pow(r,-.22)),E=ECH(),hz=84+H*.02,s=p*E;
+  return{x:W/2+(u-cam[0])*px*E,y:hz+(H*.5-hz)*p,s,p,z:1000/p};
+}
+/* derrière soi : les 4 histoires d'avant bien visibles, la 5e commence à s'effacer, la 6e a disparu
+   (ex. à Lut : Idris s'efface, Adam ne se voit plus). Vaut aussi pour le chemin. */
+const derriere=t=>t>=pos?1:borne((6-(pos-t))/1.6,0,1);
+function dessiner(){
+  img=0;if(!cartes.length)return;
+  cam=point(pos);
+  const css=getComputedStyle(document.documentElement);
+  g.clearRect(0,0,W,H);g.strokeStyle=css.getPropertyValue("--acc");g.lineCap="round";
+  const N=(pts.length-1)*28;
+  for(let n=0;n<N;n+=2){const f=derriere(n/28);if(!f)continue;const a=projeter(...point(n/28)),b=projeter(...point((n+1.2)/28));if(!a||!b)continue;
+    g.globalAlpha=borne(.25+.75*a.p,.25,1)*f;g.lineWidth=borne(5*a.s,1,9*ECH());g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  cible=null;
+  cartes.forEach((c,i)=>{
+    const f=derriere(i);
+    const q=f?projeter(point(i)[0],pts[i][1]):null,vu=q&&q.y>-80&&q.y<H+80,sel=i===idx;
+    c.classList.toggle("sel",sel);c.classList.toggle("cache",i>passe);
+    c.style.pointerEvents=vu?"auto":"none";
+    if(!vu){c.style.opacity=0;c.style.transform="translate(-9999px,0)";return}
+    // proximité de la caméra (0 à 1, adoucie) : la fiche vers laquelle on avance grandit progressivement
+    const pr=borne(1-Math.abs(i-pos),0,1),e=pr*pr*(3-2*pr);
+    // les fiches lointaines rapetissent moins vite que le chemin : leur nom reste lisible
+    // la fiche est clouée sur la route : son centre suit exactement le point du chemin
+    const ech=Math.min(1,.12+.88*q.p)*ECH()*(1+.35*e),demi=CW/2*ech,x=q.x,h=c.offsetHeight;
+    const op=(borne(.2+.7*q.p,.35,.85)+.15*e)*f; // les lointaines s'effacent un peu
+    c.style.opacity=op;
+    // symbole de l'histoire, planté au bord de la route à côté de la fiche (seulement une fois qu'on y est passé)
+    if(i<=passe&&SYM[LST[i].id]){
+      let cote=i%2?1:-1;const off=demi+62*ech,m=44*ech,place=v=>v>m&&v<W-m-40;
+      if(!place(x+cote*off))cote=-cote;
+      // écran étroit (téléphone) : pas de place à côté, le symbole se pose sur le haut de la fiche, vers un bord
+      if(place(x+cote*off))symbole(LST[i].id,x+cote*off,q.y+h/2*ech,ech,op,css);
+      else symbole(LST[i].id,x+cote*(demi-50*ech),q.y-h/2*ech,ech*.8,op,css);
+    }
+    c.style.transform=`translate(${x-CW/2}px,${q.y-h/2}px) scale(${ech})`;c.style.zIndex=Math.round(5000-q.z)+(sel?4000:0);
+    if(sel)cible={x,y:q.y,w:demi,h:h/2*ech};
+  });
+}
+/* ---- un symbole par histoire, dessiné au trait comme les ornements du site ----
+   Boîte de 100 × 100 : x de -50 à 50, y de -100 (haut) à 0 (le sol). [tracé, rempli ?] :
+   rempli = fond du thème (cache la route derrière), puis contour à la couleur d'accent. */
+const etoile=(cx,cy,r)=>{let d="";for(let k=0;k<16;k++){const a=k*Math.PI/8-Math.PI/2,R=k%2?r*(r<14?.55:.76):r;d+=(k?"L":"M")+(cx+R*Math.cos(a)).toFixed(1)+" "+(cy+R*Math.sin(a)).toFixed(1)}return d+"Z"};
+const rond=(cx,cy,r)=>`M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const SOL=["M-36 0H36",0];
+const SYM={
+  // Adam : l'arbre du Jardin
+  adam:[["M-6 0C-4-14-4-28-5-40H5C4-28 4-14 6 0Z",1],["M-8-38C-30-34-40-50-30-62C-34-80-14-90-2-84C8-96 32-88 30-70C44-60 34-38 14-40C8-34-2-34-8-38Z",1],["M0-44C-6-54-14-58-18-66M0-46C6-56 12-60 18-64M0-48V-72",0],SOL],
+  // Idris : le calame et l'encrier (premier à écrire)
+  idris:[["M-26 0V-18C-26-24-20-26-18-26H-4C2-26 2-24 2-18V0Z",1],["M-18-26V-32H-6V-26",0],["M-8-34C0-60 20-84 40-96C34-74 20-50-4-36Z",1],["M-8-34C6-56 22-76 40-96",0],SOL],
+  // Nuh : l'arche sur les flots
+  nuh:[["M-46-26H46L34-6H-34Z",1],["M-22-26V-48H18V-26",1],["M-28-48L-2-64L24-48Z",1],["M-6-40h8v-8h-8z",0],["M-48 0C-40-8-32 8-24 0S-8-8 0 0S16 8 24 0S40-8 48 0",0]],
+  // Hud : le vent qui emporta ʿAd
+  hud:[["M-40-70H10C24-70 30-84 20-92C12-98 2-92 4-84",0],["M-46-48H26C42-48 50-32 40-24C32-18 22-24 24-32",0],["M-36-26H0C12-26 16-14 8-8",0],["M-48 0C-30-12-14-12 0-4C14-12 30-12 48 0",0]],
+  // Salih : le rocher fendu d'où sortit la chamelle
+  salih:[["M-40 0L-34-40L-16-62L8-66L30-48L40 0Z",1],["M-4-66L2-48L-6-34L4-18L-2 0",0],["M-44 0H44",0]],
+  // Ibrahim : la Kaʿba, la qibla
+  ibrahim:[["M-36-14V-62L4-70V-6Z",1],["M4-70L36-60V-14L4-6Z",1],["M-36-62L-4-72L36-60L4-70Z",1],["M-36-50L4-58L36-48",0],["M-26-15V-36L-16-38V-14",0],["M-44 0H44",0]],
+  // Lut : la pluie de pierres
+  lut:[[rond(19,-30,9),1],["M12-36L-30-90M14-26L-20-76M22-38L-14-98",0],[rond(-20,-50,6),1],["M-24-54L-46-86M-16-55L-36-90",0],[rond(38,-70,4),1],["M35-72L24-90",0],["M-46 0H-6C-2-6 6-6 10 0H46",0]],
+  // Ismaʿil : le puits de Zamzam
+  ismail:[["M-28 0V-30H28V0Z",1],["M-28-15H28M-10-30V-15M10-15V0",0],["M-24-30V-66M24-30V-66M-30-66H30M0-66V-50",0],["M-6-50H6L4-40H-4Z",1],SOL],
+  // Ishaq : la tente d'Ibrahim et la descendance promise (étoiles)
+  ishaq:[["M-30 0L0-44L30 0Z",1],["M0-44V-6M-8 0L0-18L8 0",0],[etoile(-24,-74,9),1],[etoile(22,-82,12),1],[etoile(0,-96,5),1],[etoile(40,-58,5),1],SOL],
+  // Yaʿqub : la chemise qui lui rendit la vue
+  yaqub:[["M-14-80L-34-72L-44-50L-32-44L-26-54V0H26V-54L32-44L44-50L34-72L14-80C8-72-8-72-14-80Z",1],["M-10-78L0-66L10-78M-26-10H26",0]],
+  // Yusuf : le songe, le soleil, la lune et onze étoiles
+  yusuf:[[rond(-22,-70,12),1],["M-22-90V-96M-22-50V-44M-42-70H-48M-2-70H4M-36-84L-40-88M-8-56L-4-52M-36-56L-40-52M-8-84L-4-88",0],["M28-86a14 14 0 1 0 0 28a11 11 0 1 1 0-28Z",1],
+    ...[...Array(11)].map((_,k)=>[rond(-44+k*8.8,-24-10*Math.sin(k/10*Math.PI),1.6),1])],
+  // Ayyub : la source qui le guérit
+  ayyub:[["M-40 0C-38-20-24-30-10-28C-4-38 10-38 16-28C30-30 40-18 40 0Z",1],["M0-34C-4-50-14-58-24-60M0-34C4-52 14-58 26-58M0-34V-64",0],["M-46 0C-30 6 30 6 46 0",0]],
+  // Shuʿayb : la balance juste
+  shuayb:[["M-3 0V-74H3V0Z",1],["M-20 0H20L14-6H-14Z",1],["M-40-70H40",0],["M-40-70L-50-36M-40-70L-30-36M40-70L30-36M40-70L50-36",0],["M-52-36C-48-26-32-26-28-36Z",1],["M28-36C32-26 48-26 52-36Z",1],[rond(0,-78,4),1]],
+  // Musa : les tables de la Loi (dix commandements)
+  musa:[["M-42 0V-60A20 20 0 0 1-2-60V0Z",1],["M2 0V-60A20 20 0 0 1 42-60V0Z",1],["M-34-62H-10M-34-50H-10M-34-38H-10M-34-26H-10M-34-14H-10M10-62H34M10-50H34M10-38H34M10-26H34M10-14H34",0],SOL],
+  // Harun : le porte-parole (« plus éloquent que moi »)
+  harun:[["M-24 0V-80C-24-90-12-92-10-84",0],["M2-60C10-52 10-40 2-32M14-68C26-56 26-36 14-24M26-76C42-58 42-34 26-16",0],SOL],
+  // Dhu-l-Kifl : le sablier, la patience et la parole tenue
+  dhulkifl:[["M-20-80C-20-56-4-48-4-40C-4-32-20-24-20 0H20C20-24 4-32 4-40C4-48 20-56 20-80Z",1],["M-28 0H28M-28-80H28M0-40V-14M-12-4H12L0-12Z",0]],
+  // Dawud : la cotte de mailles (le fer assoupli)
+  dawud:[["M0-86C14-78 28-78 36-80C36-40 24-14 0 0C-24-14-36-40-36-80C-28-78-14-78 0-86Z",1],
+    [[[-66,3],[-54,3],[-42,3],[-30,2],[-18,1]].map(([y,n])=>[...Array(2*n+1)].map((_,k)=>rond((k-n)*10,y,4)).join("")).join(""),0]],
+  // Sulayman : l'anneau au sceau
+  sulayman:[[rond(0,-28,24),0],[rond(0,-28,19),0],[etoile(0,-66,16),1],[etoile(0,-66,7),0]],
+  // Ilyas : la pluie revenue après la sécheresse
+  ilyas:[["M-30-50C-44-50-44-72-28-72C-26-88-2-92 6-78C20-86 38-76 32-62C42-58 38-48 28-48Z",1],["M-24-40L-28-28M-10-40L-14-28M4-40L0-28M18-40L14-28M-18-22L-22-10M-4-22L-8-10M10-22L6-10",0],SOL],
+  // al-Yasaʿ : la lampe qui garde le message allumé
+  alyasa:[["M-36-20C-36-6 20-6 28-14L44-24C36-24 28-22 22-20C14-30-28-34-36-20Z",1],["M-36-18C-50-18-50-34-38-30",0],["M42-28C36-36 40-46 44-52C48-44 50-34 42-28Z",1],["M-14-8L-18 0H14L10-8",0],SOL],
+  // Yunus : le grand poisson
+  yunus:[["M-46-40C-30-64 20-66 36-44L50-58C48-44 48-36 50-22L36-34C20-14-30-14-46-40Z",1],[rond(-30,-44,2),0],["M-46-40L-34-38",0],["M-48 0C-36-8-24 8-12 0S12-8 24 0S36 8 48 0",0]],
+  // Zakariya : le mihrab où il priait
+  zakariya:[["M-34 0V-56C-34-76-14-88 0-96C14-88 34-76 34-56V0Z",1],["M-22 0V-50C-22-64-10-72 0-78C10-72 22-64 22-50V0",0],["M0-78V-62",0],["M-5-62H5L3-54H-3Z",1],["M-40 0H40",0]],
+  // Yahya : « prends le Livre avec force »
+  yahya:[["M-24 0V-84H26V0Z",1],["M-16 0V-84",0],[etoile(5,-44,13),0],[etoile(5,-44,5),0],SOL],
+  // ʿIsa : le palmier de Maryam
+  issa:[["M-2 0C-4-24 2-50 4-70H10C8-50 4-24 8 0Z",1],["M7-70C-10-80-28-74-40-60M7-70C-6-90-24-94-34-90M7-70C14-92 30-96 42-88M7-70C24-78 38-72 46-58M7-70C6-84 2-96-6-100",0],[rond(4,-62,3)+rond(11,-60,3),1],SOL],
+  // Muhammad ﷺ : le Coran ouvert sur son pupitre, le croissant au-dessus
+  muhammad:[["M-30 0L20-46M30 0L-20-46",0],["M0-40L-36-54V-72L0-58L36-72V-54Z",1],["M0-58V-40",0],["M6-98a12 12 0 1 0 0 24a9 9 0 1 1 0-24Z",1]]
+};
+const P2={};
+function symbole(id,x,y,ech,op,css){
+  const k=.9*ech,bg=css.getPropertyValue("--bg"),acc=css.getPropertyValue("--acc");
+  g.save();g.translate(x,y);g.scale(k,k);g.globalAlpha=op;g.lineWidth=2.4;g.lineJoin=g.lineCap="round";
+  g.fillStyle=bg;g.strokeStyle=acc;
+  (P2[id]=P2[id]||SYM[id].map(([d,r])=>[new Path2D(d),r])).forEach(([p,r])=>{if(r)g.fill(p);g.stroke(p)});
+  g.restore();
+}
+const maj=()=>{img=img||requestAnimationFrame(dessiner)};
+function aller(){but=idx;passe=Math.max(passe,idx);try{sessionStorage.setItem("nahja-vue",JSON.stringify({idx,vu:passe}))}catch(e){}texte();rail();anime()}
+// colonne de losanges 1 à 25 : un clic amène à l'histoire (sans l'ouvrir)
+function rail(){const r=$("rail");if(!r.children.length&&LST.length){
+    r.innerHTML=LST.map((p,i)=>`<button type="button" data-i="${i}" aria-label="${i+1}"><span>${i+1}</span></button>`).join("");
+    r.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(i!==idx){idx=i;aller()}}}
+  [...r.children].forEach((b,i)=>{b.classList.toggle("on",i===idx);b.classList.toggle("vu",i<=passe);b.title=i<=passe?LST[i].nom.replace(/ \(.*\)$/,""):""})}
+function texte(){const p=LST[idx];if(p)$("cpt").textContent=p.nom.replace(/ \(.*\)$/,"")+" · "+(idx+1)+" / "+LST.length}
+let vit=0,tprec=0;
+function anime(){
+  if(boucle)return;tprec=performance.now();
+  // ressort amorti : démarre et s'arrête en douceur, et enchaîne les passages sans à-coup
+  const tic=t=>{
+    const dt=Math.min((t-tprec)/1000,.05);tprec=t;
+    if(calme){pos=but;vit=0}else{vit+=((but-pos)*70-vit*16.7)*dt;pos+=vit*dt}
+    if(Math.abs(but-pos)<.0008&&Math.abs(vit)<.003){pos=but;vit=0}
+    dessiner();boucle=pos!==but||vit?requestAnimationFrame(tic):0;
+  };
+  boucle=requestAnimationFrame(tic);
+}
+const pas=d=>{const n=borne(idx+d,0,pts.length-1);if(n!==idx){idx=n;aller()}};
+/* ---- shader : lumière féerique autour de la fiche active ---- */
+const gl=lc.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false});let prog=null,U={},dl=1;
+if(gl){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  try{
+    prog=gl.createProgram();
+    gl.attachShader(prog,sh(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
+    gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform vec2 R;uniform vec4 B;uniform vec3 C;uniform float T,K,M,S;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float sd(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+void main(){
+  vec2 p=vec2(gl_FragCoord.x,R.y*S-gl_FragCoord.y)/S-B.xy;
+  float d=sd(p,B.zw,12.);
+  float halo=exp(-max(d,0.)/(24.+9.*sin(T*.9)*M))*(.86+.14*sin(T*1.6)*M);
+  float rim=exp(-abs(d)/2.5);
+  float sp=0.;
+  vec2 id=floor(p/22.);
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){
+    vec2 c=id+vec2(float(i),float(j));
+    float r=h(c);
+    vec2 o=vec2(h(c+3.1),h(c+7.7));
+    vec2 q=(c+.1+.8*o)*22.+vec2(sin(T*.6+r*6.28),cos(T*.5+r*9.))*5.*M;
+    float life=.5+.5*sin(T*(1.2+r*2.)+r*40.);
+    float zone=1.-smoothstep(0.,70.,max(sd(q,B.zw,12.),0.));
+    sp+=zone*step(.5,r)*life*life*(1.-smoothstep(0.,2.8,length(p-q)))*1.4;
+  }
+  float a=clamp((halo*.5+sp)*K,0.,1.);
+  vec3 col=mix(C,vec3(1.),clamp(sp*.7,0.,1.));
+  gl_FragColor=vec4(col*a,a);
+}`));
+    gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw gl.getProgramInfoLog(prog);
+    gl.useProgram(prog);
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    ["R","B","C","T","K","M","S"].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+  }catch(e){console.warn("shader",e);prog=null}
+}
+if(!prog)scene.classList.add("sanslueur");
+const COUL={bleu:[.65,.8,1],sepia:[.78,.5,.1],bordeaux:[1,.75,.55],green:[1,.84,.45],gray:[1,.97,.88],black:[.95,.92,.82],light:[.86,.6,.12]};
+let lumIdx=-1;
+function lueur(t){
+  requestAnimationFrame(lueur);
+  if(!prog||document.hidden||!W)return;
+  if(cible){if(!lum)lum={k:0};Object.assign(lum,cible);if(lumIdx!==idx){lumIdx=idx;lum.k=0}lum.k+=(1-lum.k)*(calme?1:.1)}
+  else if(lum)lum.k*=.85;
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(!lum||lum.k<.01)return;
+  const c=COUL[document.documentElement.dataset.theme]||COUL.green;
+  gl.uniform2f(U.R,W,H);gl.uniform4f(U.B,lum.x,lum.y,lum.w,lum.h);gl.uniform3f(U.C,c[0],c[1],c[2]);
+  gl.uniform1f(U.T,(t/1000)%600);gl.uniform1f(U.K,lum.k);gl.uniform1f(U.M,calme?0:1);gl.uniform1f(U.S,dl);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+}
+function taille(){
+  const r=scene.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;
+  cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  dl=Math.min(d,1.5);lc.width=W*dl;lc.height=H*dl;if(gl)gl.viewport(0,0,lc.width,lc.height);maj();
+}
+new ResizeObserver(taille).observe(scene);
+/* ---- navigation : molette, balayage tactile, clavier ---- */
+let derniere=0,dernierPas=0;
+scene.addEventListener("wheel",e=>{
+  if(e.ctrlKey)return;e.preventDefault();
+  const t=performance.now(),gap=t-derniere,ad=Math.abs(e.deltaY);derniere=t;
+  // un événement isolé (cran de molette, début d'un geste) = une histoire tout de suite ;
+  // les événements très rapprochés (traîne d'inertie du pavé tactile) sont ignorés
+  if((gap>45||e.deltaMode===1)&&ad>=2&&t-dernierPas>70){pas(e.deltaY>0?1:-1);dernierPas=t}
+},{passive:false});
+let dep=null;
+scene.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")dep=[e.clientX,e.clientY]});
+addEventListener("pointerup",e=>{if(!dep)return;const dx=e.clientX-dep[0],dy=e.clientY-dep[1];dep=null;if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx)*1.2)pas(dy<0?1:-1)});
+addEventListener("keydown",e=>{
+  const d={ArrowDown:1,ArrowRight:1,PageDown:1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];
+  if(d){e.preventDefault();pas(d)}else if(e.key==="Home"){idx=0;aller()}else if(e.key==="End"){idx=pts.length-1;aller()}
+});
+scene.addEventListener("click",e=>{
+  const c=e.target.closest(".card");if(!c)return;
+  const i=cartes.indexOf(c);
+  if(i!==idx){e.preventDefault();idx=i;aller()}   // un premier clic éclaire la fiche, le second l'ouvre
+});
+scene.addEventListener("dragstart",e=>e.preventDefault());
+charger().then(P=>{
+  LST=P;let v=0,x=0,s=1,gr=7;const r=()=>((gr=(gr*9301+49297)%233280)/233280);
+  idx=borne(idx,0,P.length-1);pos=but=idx;
+  // route sinueuse : le décalage latéral et l'espacement varient d'une histoire à l'autre
+  // virages marqués et irréguliers (tirage fixe, les mêmes qu'en v47) : le chemin part franchement d'un côté,
+  // parfois deux fois de suite du même côté ; profondeur entre deux fiches selon les années écoulées
+  pts=P.map((p,i)=>{
+    // longueur ≈ 2 fois celle d'avant, avec ±20 % au hasard en plus des années : jamais deux tronçons pareils
+    if(i){v+=(200+48*Math.log(1+(ANS[p.id]??100)))*(1.6+r()*.8);if(r()<.75||Math.abs(x)>.95)s=-Math.sign(x||1);x=borne(x+s*(.6+r()*1),-1.3,1.3)}
+    return[x,v]});
+  scene.insertAdjacentHTML("beforeend",P.map((p,i)=>fiche(p,i,"a",`href="recit.html#${p.id}"`)).join(""));
+  cartes=[...scene.querySelectorAll(".card")];
+  cartes.forEach((c,i)=>c.addEventListener("focus",()=>{scene.scrollTop=scene.scrollLeft=0;if(c.matches(":focus-visible")&&i!==idx){idx=i;aller()}}));
+  texte();rail();taille();requestAnimationFrame(lueur);
+}).catch(()=>{$("aide").textContent=L("Récits indisponibles : vérifiez que « prophetes.json » est en ligne.","Stories unavailable: check that “prophetes.json” is online.")});
+</script>
+</body>
+</html>
