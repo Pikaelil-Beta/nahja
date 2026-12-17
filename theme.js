@@ -4,10 +4,12 @@
         Lt="--c1:#b06800;--c2:#1560b8;--c3:#c0452f;--c4:#b4204f;--c5:#0b8070;--c6:#6a3fc4;--c7:#3a8316;--c8:#7b848a";
   const st=document.createElement("style");
   st.textContent=
-   `[data-theme=bleu]{--bg:#0e1726;--card:#162235;--ink:#dfe6f2;--mute:#93a1b8;--line:#2a3b55;--acc:#8fb4e8;--hl:#1d3050;--hl2:rgba(143,180,232,.17);${D}}`+
-   `[data-theme=sepia]{--bg:#f3ead8;--card:#ebe0c8;--ink:#2b2218;--mute:#6b5d48;--line:#d6c7a6;--acc:#8a5a1c;--hl:#e6d8b8;--hl2:rgba(138,90,28,.14);${Lt}}`+
+   // Solaire (v239) : le contraire de Lunaire, une lumière dorée qui tombe d'en haut (fond crème doré, encre brun profond, or ambré)
+   `[data-theme=solaire]{--bg:#fbf0d2;--card:#fff7e0;--ink:#3a2405;--mute:#86622a;--line:#ebd49c;--acc:#b56a00;--hl:#f7e0a2;--hl2:rgba(214,148,18,.2);${Lt}}`+
+   `[data-theme=solaire] body,.pv[data-theme=solaire]{background:radial-gradient(ellipse 110% 65% at 50% -12%,#fffdf2 0%,#fff3c9 32%,rgba(251,240,210,0) 72%) fixed,var(--bg)}`+
+   `.pv[data-theme=solaire]{background-attachment:scroll}`+
    `[data-theme=bordeaux]{--bg:#1f0f14;--card:#2a161d;--ink:#ecd9d2;--mute:#a98a86;--line:#432630;--acc:#d9a07a;--hl:#3a1d27;--hl2:rgba(217,160,122,.17);${D}}`+
-   `[data-theme=sepia] .duo .dessous{color:#c2410c}`;
+   `[data-theme=solaire] .duo .dessous{color:#c2410c}`;
   document.head.appendChild(st);
 
   // ----- cadres floraux (dessin original) : coins ornés -----
@@ -125,6 +127,9 @@
    Object.keys(FR).map(K=>mk(big(K),`var(--o-${K}) 0 0/100% 100% no-repeat`)+mk(`html[data-cadre=${K}] details.cadre::after,.fp[data-cadre=${K}]::after`,`var(--o-${K}-s) 0 0/100% 100% no-repeat`)).join("")+
    // lianes : le dessin est décalé pour que la liane tombe pile sur le trait du cadre (10 px, ou 6,2 px en petit)
    [["liane",9.5,5.7],["grimpe",15.5,9.4]].map(([K,a,b])=>`${big(K)}{inset:-${a}px}html[data-cadre=${K}] details.cadre::after,.fp[data-cadre=${K}]::after{inset:-${b}px}`).join("")+
+   // lianes : dessin lourd (une feuille de vigne = un masque) ; sur sa propre couche, il n'est peint qu'une fois
+   // au lieu d'à chaque survol d'une porte (liane grimpante : 48 → 480 images/s en promenant la souris sur l'accueil)
+   `${big("liane")},${big("grimpe")}{will-change:transform}`+
    // liane grimpante : les cadres voisins (portes de l'accueil…) et les fenêtres prennent une autre variante, pour ne jamais se ressembler
    mk(`html[data-cadre=grimpe] .cadre:not(details):nth-child(3n+2)::after,html[data-cadre=grimpe] .pnw::after`,`var(--o-grimpe-2) 0 0/100% 100% no-repeat`)+
    mk(`html[data-cadre=grimpe] .cadre:not(details):nth-child(3n+3)::after,html[data-cadre=grimpe] #wc::after`,`var(--o-grimpe-3) 0 0/100% 100% no-repeat`)+
@@ -146,11 +151,38 @@
   window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars};
   window.applyTheme=function(S){
     if(S.theme==="pourpre"||S.theme==="grenat")S.theme="bordeaux";   // styles retirés en v33 : on passe au plus proche
+    S.theme={gray:"black",bleu:"black",light:"solaire",sepia:"solaire"}[S.theme]||S.theme;   // styles retirés en v239
     if(S.cadre==="vigne")S.cadre="liane";                             // « vigne » renommée en v38
-    const d=document.documentElement,s=d.style;names.forEach(n=>s.removeProperty(n));d.dataset.cadre=S.cadre||"coins";
+    const d=document.documentElement,s=d.style;names.forEach(n=>s.removeProperty(n));d.dataset.cadre=S.cadre||"grimpe";
     const c=S.theme==="custom"&&S.cust&&hex2(S.cust.bg)&&hex2(S.cust.ink)&&hex2(S.cust.mute)&&hex2(S.cust.acc)?S.cust:null;
-    if(!c){d.dataset.theme=S.theme==="custom"?"green":S.theme;return}
+    if(!c){d.dataset.theme=S.theme==="custom"?"black":S.theme;return}
     d.dataset.theme=lum(c.bg)>.4?"light":"black";   // palette des couleurs du tajwid adaptée au fond
     const v=vars(c);for(const k in v)s.setProperty(k,v[k]);
   };
+})();
+/* ----- une fois par visite (v159) -----
+   NJ.uneFois(k) : true la 1re fois dans la visite (puis false), pour les animations d'arrivée (page Coran, chemin des prophètes).
+   Une nouvelle visite commence : dans un nouvel onglet (sessionStorage vide), après 20 min sans rien faire sur le site, ou quand
+   on revient d'un autre site (la page est chargée depuis une adresse qui n'est pas NAHJĀ). */
+(()=>{const SS=sessionStorage,ACT="nahja-actif",VU="nahja-vu-",INACTIF=20*60e3;
+  const lit=k=>{try{return SS.getItem(k)}catch(e){return null}},met=(k,v)=>{try{SS.setItem(k,v)}catch(e){}};
+  const nouvelle=()=>{try{Object.keys(SS).filter(k=>k.startsWith(VU)).forEach(k=>SS.removeItem(k))}catch(e){}};
+  let ext=false;try{ext=!document.referrer||new URL(document.referrer).origin!==location.origin}catch(e){ext=true}
+  const nav=(performance.getEntriesByType&&performance.getEntriesByType("navigation")[0])||{};
+  if(ext&&nav.type!=="reload")nouvelle();   // (arrivée d'ailleurs ; un simple rechargement ne compte pas)
+  let der=0;const vit=()=>{const n=Date.now();if(n-der<5000)return;der=n;
+    if(n-(+lit(ACT)||0)>INACTIF)nouvelle();met(ACT,String(n))};
+  vit();["pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,vit,{passive:true,capture:true}));
+  NJ.uneFois=k=>{const n=Date.now();if(n-(+lit(ACT)||0)>INACTIF)nouvelle();met(ACT,String(n));der=n;
+    if(lit(VU+k))return false;met(VU+k,"1");return true};
+})();
+/* ----- polices (v269) : la machine à écrire (Courier Prime, --fx) pour tout le texte en français, sur toutes les pages ;
+   les titres en Fraunces (--ft), car la machine à écrire rend mal en gros titre. L'arabe garde ses polices (classes .ar, .a, lang=ar).
+   (Avant v269, la machine à écrire n'était que dans les parties « techniques » et dans Apprendre.) ----- */
+(()=>{
+  const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap";document.head.appendChild(l);
+  const s=document.createElement("style");
+  s.textContent=`:root{--fx:"Courier Prime","UthmanicHafs","Noto Naskh Arabic","Courier New",monospace;--ft:Fraunces,Georgia,"UthmanicHafs",serif}
+    :is(h1,h2,h3,h4,.door b,.haut h1,#titre):not(.ar,.a,[lang=ar]){font-family:var(--ft)!important}`;
+  document.head.appendChild(s);
 })();

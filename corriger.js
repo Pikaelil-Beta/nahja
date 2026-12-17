@@ -168,9 +168,9 @@ const st=document.createElement("style");st.textContent=`
 .cc-mots button{padding:.15rem .6rem;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:1.35rem "Amiri Quran",serif;cursor:pointer}
 .cc-mots button.on{border-color:var(--acc);background:var(--hl);color:var(--acc)}
 .cc-b{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin-bottom:.5rem;font-size:.8rem}
-.cc-b button,.cc-pied button{padding:.35rem .6rem;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:600 .78rem Manrope,system-ui,sans-serif;cursor:pointer}
+.cc-b button,.cc-pied button{padding:.35rem .6rem;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:600 .78rem var(--fx);cursor:pointer}
 .cc-b button:disabled{opacity:.4;cursor:default}
-.cc-b kbd{padding:0 .25rem;border:1px solid var(--line);border-radius:4px;font-size:.6rem;color:var(--mute)}
+.cc-b kbd{padding:0 .25rem;border:1px solid var(--line);border-radius:4px;font-size:.75rem;color:var(--mute)}
 .cc-seg{display:inline-flex;gap:2px;padding:2px;border-radius:11px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cc-seg button{border:0!important;background:none!important}
 .cc-seg button.on{background:var(--card)!important;color:var(--acc);box-shadow:0 1px 3px #0003}

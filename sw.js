@@ -1,5 +1,6 @@
-const V = "nahja-shell-v107";
-const SHELL = ["./", "index.html", "theme.js", "manifest.json", "trace.js", "corriger.js", "patrons.json"];
+const V = "nahja-shell-v300";
+const SHELL = ["./", "index.html", "basmala.png", "theme.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "hadith.js",
+  "img/coran3d/plat.webp", "img/coran3d/dos-face.webp", "img/coran3d/dos.webp", "img/coran3d/dedans.webp"];   // (v283 : les images du Coran 3D, gardées dès l installation)
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((f) => c.add(f).catch(() => {})))));

@@ -1,0 +1,26 @@
+{
+ "id": "idris",
+ "parties": [
+  {
+   "titre": "Idrīs",
+   "texte": [
+    "Idrīs est cité deux fois dans le Coran : « Il était véridique et prophète, et Nous l’avons élevé à un haut rang. » (sourate 19, versets 56 et 57) Il est compté parmi les patients (sourate 21, verset 85).",
+    "Le Prophète ﷺ l’a rencontré au quatrième ciel pendant le Voyage nocturne (al-Bukhārī et Muslim).",
+    "Les livres d’histoire disent qu’il vécut entre Adam et Nūḥ, qu’il fut le premier à écrire avec le calame et à coudre des vêtements. Ces détails ne viennent pas du Coran ni de hadiths sûrs."
+   ],
+   "refs": [
+    [
+     19,
+     56,
+     57
+    ],
+    [
+     21,
+     85,
+     86
+    ]
+   ]
+  }
+ ],
+ "sources": "Le Coran ; hadiths d’al-Bukhārī et Muslim ; la Sīra (Ibn Hishām) ; récits des livres d’histoire (signalés dans le texte). — D’après le découpage de la série « L’histoire des prophètes » du cheikh Nabil al-Awadi (VF Voix Offor Islam)."
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="green">
+<html lang="fr" data-theme="black" data-cadre="grimpe">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -10,25 +10,55 @@
 <link rel="stylesheet" href="prophetes.css">
 </head>
 <body class="">
+<canvas id="fil" class="fil" aria-hidden="true"></canvas>
 <header class="haut"><a class="pil" id="ret" href="prophetes.html"></a><h1 id="titre"></h1><span style="width:4.5rem"></span></header>
 <main class="recit" id="recit">…</main>
 <script src="theme.js"></script>
 <script src="prophetes-commun.js"></script>
 <script>
-function afficher(P){
+// (v178) le récit long d'un prophète, s'il existe : recits/<id>.json, en parties (titre, paragraphes, versets).
+// Dans les paragraphes, « ## » ouvre un intertitre, « > » une leçon à retenir (encadrée).
+/* (v300) le fil du chemin descend aussi le long du récit, dans la marge de gauche : il se trace pendant qu'on lit
+   et fait un petit tour à chaque partie ; les paragraphes apparaissent quand ils entrent dans l'écran (rien ne change dans le texte). */
+const calme=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(!calme)document.body.classList.add("anim");
+let fil=null,att=0;
+function filRecit(){
+  const R=$("recit").getBoundingClientRect(),sy=scrollY,gx=R.left-48,c=$("recit").querySelector(".card");
+  $("fil").hidden=gx<16||!c;if($("fil").hidden)return;
+  fil=fil||Fil($("fil"),{poussiere:18});
+  const y=e=>{const b=e.getBoundingClientRect();return b.top+b.height/2+sy},P=[{x:gx,y:y(c)}];let k=0;
+  $("recit").querySelectorAll(".partie>h2,#recit>h2").forEach(h=>{P.push({x:gx,y:y(h),r:11,cote:k%2?-1:1,ecart:(k%2?1:-1)*28});k++});
+  const a=$("recit").querySelector(".avert");if(a)P.push({x:gx,y:a.getBoundingClientRect().top+sy,ecart:(k%2?1:-1)*20});
+  fil.trace(P);
+}
+const vue=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vu");vue.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"});
+function apparitions(){if(calme)return;$("recit").querySelectorAll("#recit>:not(div),#recit>div>:not(section),.partie>*").forEach(e=>{e.classList.add("ap");vue.observe(e)})}
+new ResizeObserver(()=>{att=att||requestAnimationFrame(()=>{att=0;filRecit()})}).observe($("recit"));
+const LONG={};
+const long=id=>LONG[id]||(LONG[id]=fetch(`recits/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null));
+const versets=R=>`<p class="refs">${R.map(([s,a,b])=>`<a class="pil" data-r href="index.html#s${s}:${a}">${L("Sourate","Surah")} ${s}, ${a===b?L("verset","verse")+" "+a:L("versets","verses")+" "+a+"–"+b}</a>`).join("")}</p>`;
+const para=x=>x.startsWith("## ")?`<h3>${esc(x.slice(3))}</h3>`:x.startsWith("> ")?`<p class="lecon">${esc(x.slice(2))}</p>`:`<p>${esc(x)}</p>`;
+async function afficher(P){
   const i=Math.max(0,P.findIndex(p=>p.id===location.hash.slice(1))),p=P[i];
-  document.title=p.nom+" · NAHJĀ";
+  document.title=p.nom+" · NAHJĀ";const h0=location.hash,lg=await long(p.id);if(location.hash!==h0)return;
+  const corps=lg&&lg.parties?`${lg.parties.length>1?`<nav class="parts">${lg.parties.map((x,k)=>`<a class="pil" href="#${p.id}" data-part="${k}">${k+1}. ${esc(x.titre)}</a>`).join("")}</nav>`:""}
+    ${lg.parties.map((x,k)=>`<section class="partie" id="partie-${k}"><h2><small>${L("Partie","Part")} ${k+1}</small>${esc(x.titre)}</h2>${x.texte.map(para).join("")}
+      <p class="mu">${L("À lire dans le Coran","Read it in the Quran")}</p>${versets(x.refs||[])}</section>`).join("")}
+    ${lg.sources?`<p class="sources">${L("Sources","Sources")} : ${esc(lg.sources)}</p>`:""}`
+    :`${p.texte.map(x=>`<p>${esc(x)}</p>`).join("")}`;
   const voisin=(k,txt)=>P[k]?`<a class="pil" href="#${P[k].id}">${txt(P[k].nom)}</a>`:"<span></span>";
   $("recit").innerHTML=`${fiche(p,i,"div","")}
   <p>${i===P.length-1?"ﷺ — صلى الله عليه وسلم":"عليه السلام — "+L("paix sur lui","peace be upon him")}</p>
-  ${ST.lang==="fr"?"":"<p><i>Stories are available in French only for now.</i></p>"}<div lang="fr" dir="ltr">${p.texte.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
-  <h2>${L("À lire dans le Coran","Read it in the Quran")}</h2><p class="refs">${p.refs.map(([s,a,b])=>`<a class="pil" data-r href="index.html#s${s}:${a}">${L("Sourate","Surah")} ${s}, ${a===b?L("verset","verse")+" "+a:L("versets","verses")+" "+a+"–"+b}</a>`).join("")}</p>
+  ${ST.lang==="fr"?"":"<p><i>Stories are available in French only for now.</i></p>"}<div lang="fr" dir="ltr">${corps}</div>
+  ${lg&&lg.parties?"":`<h2>${L("À lire dans le Coran","Read it in the Quran")}</h2>${versets(p.refs)}`}
   <p class="avert">${L("Seul Allah, le Très-Haut, connaît parfaitement le sens de Sa parole. L’être humain ne sait que ce qu’on lui enseigne, et l’erreur est humaine. Ce récit n’a pas encore été relu par une personne de science : ne vous arrêtez donc pas à ce que vous lisez ni à la facilité, vérifiez, approfondissez et interrogez-vous. Et Allah sait mieux. (والله أعلم)","Only Allah, the Most High, fully knows the meaning of His words. A human only knows what he has been taught, and to err is human. This story has not yet been reviewed by a person of knowledge: do not stop at what you read, verify and learn more. And Allah knows best. (والله أعلم)")}</p>
   <p class="suite">${voisin(i-1,n=>"‹ "+esc(n))}${voisin(i+1,n=>esc(n)+" ›")}</p>`;
-  scrollTo(0,0);
+  scrollTo({top:0,behavior:"instant"});apparitions();filRecit();if(fil)fil.saute();
 }
-$("ret").textContent="‹ "+L("Le chemin","The path");$("titre").textContent=L("Récit","Story");
-$("recit").onclick=e=>{if(e.target.closest("[data-r]"))try{sessionStorage.setItem("nahja-recit",location.hash)}catch(x){}};
+$("ret").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'+L("Le chemin","The path");$("titre").textContent=L("Récit","Story");
+$("recit").onclick=e=>{const pt=e.target.closest("[data-part]");if(pt){e.preventDefault();document.getElementById("partie-"+pt.dataset.part)?.scrollIntoView({behavior:"smooth"});return}
+  if(e.target.closest("[data-r]"))try{sessionStorage.setItem("nahja-recit",location.hash)}catch(x){}};
 charger().then(P=>{afficher(P);addEventListener("hashchange",()=>afficher(P))}).catch(()=>{$("recit").textContent=L("Récit indisponible.","Story unavailable.")});
 </script>
 </body>
