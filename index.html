@@ -6352,7 +6352,7 @@ function roule(el,txt){const old=el.dataset.v!==undefined?el.dataset.v:el.textCo
   if(!txt){el.textContent="";return}if(old===txt&&el.textContent===txt)return;
   el.innerHTML=`<span class="rn">${esc(txt)}</span>`;
   if(!old){el.classList.remove("nait");void el.offsetWidth;el.classList.add("nait")}}
-async function open(s){
+async function ouvreSourate(s){   // (v303) surtout pas « open » : ce nom remplace window.open, dont la fenêtre Google a besoin
   view="r";sur=s;stop();progP=0;epCache();$("hcg").hidden=$("hcd").hidden=true;   /* (v196) les liens de la page Coran ne restent pas dans la barre */
   $("dpg").style.setProperty("--p",0);document.body.classList.add("rd");$("dock").hidden=false;roule($("dk"),"");roule($("dsno"),String(s));const dn=$("dsn");dn.classList.remove("lance");void dn.offsetWidth;dn.classList.add("lance");
   app.innerHTML=`<p class="wrap mu" style="text-align:center;margin-top:2rem">…</p>`;scrollTo({top:0,behavior:"instant"});
@@ -6700,7 +6700,7 @@ $("dnx").onclick=()=>play(cur<0?firstVis():cur+1);
 // (v182) la progression de la sourate : versets lus + part du verset en cours, sur tous les versets (la Basmala d'en-tête
 // n'en est pas un). Un clic ou un glissé mène au début du verset visé ; au survol, son numéro s'affiche. Flèches : verset ±1.
 const progN=()=>{const b=V.length&&V[0].bas?1:0;return{b,n:Math.max(1,V.length-b)}};
-var progP=0;   // (var : open() peut la remettre à 0 avant que cette ligne soit lue)
+var progP=0;   // (var : ouvreSourate() peut la remettre à 0 avant que cette ligne soit lue)
 function progMaj(){const g=$("dpg");if(!g)return;let p=0;
   if(view==="r"&&V.length&&cur>=0){const{b,n}=progN(),v=V[cur],t0=(v.t0||0)/1000,d=v.stop?v.stop/1000-t0:au.duration,f=d&&isFinite(d)&&d>0?Math.max(0,Math.min(1,(au.currentTime-t0)/d)):0;p=v.bas?0:(cur-b+f)/n}
   else if(view==="r"&&V.length)p=progP;
@@ -6953,7 +6953,7 @@ function route(){
     rpSave("lu",{s:+m[1],v:+m[2]||1});
     let de="";try{de=m[2]?sessionStorage.getItem("nahja-recit")||"":"";sessionStorage.removeItem("nahja-recit")}catch(e){}
     if(de)navd=true;
-    open(+m[1]).then(()=>{
+    ouvreSourate(+m[1]).then(()=>{
       if(location.hash!==h)return;
       if(m[2])$("v"+(+m[2]-1+(V[0]&&V[0].bas?1:0)))?.scrollIntoView({block:"start",behavior:"instant"});
       if(de&&$("bk"))$("bk").lastChild.textContent=L("Le récit","The story");

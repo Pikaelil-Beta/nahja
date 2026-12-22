@@ -1,4 +1,4 @@
-const V = "nahja-shell-v302";
+const V = "nahja-shell-v303";
 const SHELL = ["./", "index.html", "basmala.png", "compte.js", "compte-config.js", "synchro.js", "theme.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "hadith.js",
   "img/coran3d/plat.webp", "img/coran3d/dos-face.webp", "img/coran3d/dos.webp", "img/coran3d/dedans.webp"];   // (v283 : les images du Coran 3D, gardées dès l installation)
 self.addEventListener("install", (e) => {
