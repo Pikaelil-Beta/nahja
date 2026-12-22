@@ -36,3 +36,6 @@ Dessins en volume (figures/, v279)
 Bibliothèque 3D (bibliotheque.js, v285)
 - three.js r170 (https://threejs.org, les auteurs de three.js), licence MIT : lib/three/ (three.module.min.js, addons/loaders/GLTFLoader.js, addons/utils/BufferGeometryUtils.js), avec sa licence dans lib/three/LICENSE.
 - La pièce, le meuble, la lampe, les livres, le ciel, le tapis et les dorures sont faits en code par NAHJĀ. La mise en scène (lumière, gestes) s'inspire de « Interaction Library » (https://library.jjangik.kr/) ; rien n'est copié de son code ni de ses images.
+
+Comptes et sauvegarde en ligne (synchro.js, v302)
+- Firebase JavaScript SDK (https://github.com/firebase/firebase-js-sdk, Google), licence Apache 2.0 : lib/firebase/nahja-firebase.js (seulement les parties utiles, réunies en un fichier), avec sa licence dans lib/firebase/LICENSE.

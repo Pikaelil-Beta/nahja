@@ -1082,7 +1082,7 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 .cpw{position:relative;width:min(100%,24rem);display:flex;flex-direction:column;align-items:center}
 .cpe{display:flex;align-items:center;gap:.5rem;align-self:stretch;height:0;padding:0 .9rem;overflow:hidden;opacity:0;color:#ff5a5f;font:500 .86rem var(--fx);
  transform:translateY(1.6rem);transition:height .32s cubic-bezier(.3,1.2,.4,1),transform .32s cubic-bezier(.3,1.2,.4,1),opacity .2s,padding .32s}
-.cpe.on{height:2.4rem;opacity:1;transform:none;padding:0 .9rem .3rem}
+.cpe.on{height:var(--h,2.4rem);opacity:1;transform:none;padding:0 .9rem .3rem}   /* (v301 : --h, la hauteur du texte, posée par erreur()) */
 .cpei{display:grid;place-items:center;flex:none;width:1rem;height:1rem;border-radius:50%;background:#e5484d;color:#fff;font:700 .75rem/1 var(--fx)}
 .cpc{position:relative;z-index:1;align-self:stretch;display:flex;flex-direction:column;gap:.85rem;padding:1.3rem 1.2rem 1.2rem;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:14px;
  background:color-mix(in srgb,var(--ink) 4%,var(--bg));box-shadow:0 20px 50px -25px #000;transition:box-shadow .35s}
@@ -1104,7 +1104,35 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 .cpbas{margin:1.1rem 0 0;color:var(--mute);font:500 .86rem var(--fx);text-align:center}.cpbas .cplk{color:var(--ink);font-weight:600}
 .cploc{margin:2.2rem 0 0;color:var(--mute);font:500 .76rem var(--fx);text-align:center;opacity:.8}.cploc .cplk{font-size:.76rem;text-decoration:underline dotted;text-underline-offset:3px}
 .cpok{min-height:1.2em;margin:.4rem 0 0;color:var(--acc);font:500 .8rem var(--fx)}
-@media(prefers-reduced-motion:reduce){.cpe{transition:opacity .2s}}
+/* (v301) les comptes marchent (compte.js) : la case « mettre dans ce compte les progrès déjà faits ici » ; « Continuer sans compte » ;
+   connecté, la carte du compte (initiale, prénom, e-mail ; Entrer, Se déconnecter ; Supprimer) ; le bouton « Compte » prend un point */
+.cpcase{display:flex;align-items:flex-start;gap:.55rem;color:var(--mute);font:500 .82rem/1.4 var(--fx);cursor:pointer}
+.cpcase input{flex:none;width:1rem;height:1rem;margin:.12rem 0 0;accent-color:var(--acc)}
+.cpgo:disabled{opacity:.6;cursor:progress}
+.cpsans{display:inline-flex;align-items:center;gap:.5rem;margin:1.3rem 0 0;padding:.55rem 1.15rem;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:999px;background:none;color:var(--ink);font:600 .88rem var(--fx);cursor:pointer;transition:background-color .15s,border-color .15s}
+.cpsans:hover,.cpsans:focus-visible{background:color-mix(in srgb,var(--ink) 7%,transparent);border-color:color-mix(in srgb,var(--ink) 28%,transparent);outline:0}
+.cpsans span{transition:transform .15s}.cpsans:hover span{transform:translateX(3px)}
+.cpin{align-items:center;gap:.55rem;padding-top:1.6rem;text-align:center}
+.cpin .cpgo,.cpin .cpgg{align-self:stretch}.cpin .cpgo{margin-top:.6rem}
+.cpav{display:grid;place-items:center;width:3.4rem;height:3.4rem;border-radius:50%;background:color-mix(in srgb,var(--acc) 18%,var(--bg));color:var(--acc);font:700 1.4rem/1 var(--fx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 35%,transparent)}
+.cpnm{color:var(--ink);font:700 1.15rem var(--fx)}
+.cpml{margin-top:-.35rem;color:var(--mute);font:500 .84rem var(--fx);overflow-wrap:anywhere}
+.cpsou{color:var(--acc);font:500 .8rem/1.45 var(--fx)}
+.cpdel{margin:.9rem 0 0}.cpdel .cplk,.cpdel .cplk:hover{color:#e5484d;font-size:.78rem}
+#bcp.in{position:relative}
+#bcp.in::after{content:"";position:absolute;top:.3rem;right:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+/* (v302) « Rester connecté » (piste grise, petit bouton bleu) ; la page « Confirmez votre adresse » ; l'avis « Mettre à jour » (synchro.js) */
+.cprs{display:flex;align-items:center;gap:.6rem;align-self:flex-start;padding:.2rem 0;border:0;background:none;color:var(--mute);font:500 .86rem var(--fx);cursor:pointer}
+.cprs:hover,.cprs[aria-checked=true]{color:var(--ink)}
+.cprs i{position:relative;flex:none;width:2.5rem;height:1.15rem;border-radius:999px;background:#474747;transition:background-color .25s}
+.cprs i::after{content:"";position:absolute;top:.2rem;left:.2rem;width:.75rem;height:.75rem;border-radius:50%;background:#257ddf;transition:transform .25s,background-color .25s}
+.cprs[aria-checked=true] i{background:#257ddf}.cprs[aria-checked=true] i::after{transform:translateX(1.35rem);background:#fff}
+.cpc button:disabled{opacity:.6;cursor:progress}
+.cph{margin:0;font-size:1.15rem;text-align:left}.cptx{margin:0;color:var(--ink);font:500 .9rem/1.5 var(--fx);overflow-wrap:anywhere}.cptx.mu{color:var(--mute)}
+.cpet{color:var(--mute);font:500 .78rem/1.45 var(--fx)}
+.synav{position:fixed;z-index:60;left:50%;bottom:1.2rem;transform:translateX(-50%);display:flex;align-items:center;gap:.9rem;width:max-content;max-width:calc(100vw - 2rem);padding:.6rem .7rem .6rem 1rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:500 .86rem var(--fx);box-shadow:0 14px 40px -14px #000}
+.synav button{flex:none;padding:.45rem .8rem;border:0;border-radius:8px;background:var(--ink);color:var(--bg);font:600 .84rem var(--fx);cursor:pointer}
+@media(prefers-reduced-motion:reduce){.cpe{transition:opacity .2s}.cprs i,.cprs i::after{transition:none}}
 /* (v242) nom « Tajwid » / « Phonétique » qui ouvre son cours ; la fenêtre du cours ; le cours des lettres solaires et lunaires */
 .cours{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help}
 .cours:hover{color:var(--acc)}
@@ -2285,7 +2313,10 @@ html.ntmouv{overflow:hidden}
 </div>
 <div id="ov" class="ovl" hidden></div>
 
+<script src="compte.js"></script>
 <script src="theme.js"></script>
+<script src="compte-config.js"></script>
+<script src="synchro.js"></script>
 <script>
 const $=i=>document.getElementById(i),A="https://api.quran.com/api/v4",VB="https://verses.quran.com/",WB="https://audio.qurancdn.com/",app=$("app"),au=new Audio(),wa=new Audio();
 const ST={theme:"black",lang:"fr",tj:false,tr:true,ph:false,sg:false,cadre:"grimpe",saved:[]};   /* (v240) par défaut : Lunaire, liane grimpante */
@@ -4945,7 +4976,7 @@ $("catt").onclick=()=>{const A=attLis();if(!A.length)return;if(A.every(f=>f.fait
   <p>${L("Vous pouvez continuer à vous servir du site. Quand c'est fait, une fenêtre vous propose de recharger.","You can keep using the site. When it is done, a window offers to reload.")}</p>
   <div class="cfait"><button id="cok">${L("D'accord","OK")}</button><button id="cstop">${L("Ne plus attendre","Stop waiting")}</button></div>`);
   $("cok").onclick=()=>{$("ov").hidden=true};$("cstop").onclick=()=>{attMet([]);attMaj();$("ov").hidden=true}};
-addEventListener("storage",e=>{if(e.key===ATT)attMaj()});
+addEventListener("storage",e=>{if(NJC.logique(e.key)===ATT)attMaj()});   // (v301 : connecté, la clé porte le nom du compte)
 // (au chargement : ce qui était prêt est maintenant dans le site, puisque la page vient d'être rechargée)
 attMet(attLis().filter(f=>!f.fait));attMaj();if(attLis().length)setTimeout(attVerif,2000);
 const NOMS={"ـ":"tatwīl","لا":"lām-alif","لله":"lām, lām, hāʾ (Allah)","ٮ":"bāʾ","ں":"nūn","ڡ":"fāʾ","ٯ":"qāf","ک":"kāf","ا":"alif","ب":"bāʾ","ت":"tāʾ","ث":"thāʾ","ج":"jīm","ح":"ḥāʾ","خ":"khāʾ","د":"dāl","ذ":"dhāl","ر":"rāʾ","ز":"zāy","س":"sīn","ش":"shīn","ص":"ṣād","ض":"ḍād","ط":"ṭāʾ","ظ":"ẓāʾ","ع":"ʿayn","غ":"ghayn","ف":"fāʾ","ق":"qāf","ك":"kāf","ل":"lām","م":"mīm","ن":"nūn","ه":"hāʾ","و":"wāw","ي":"yāʾ","ى":"alif maqṣūra","ة":"tāʾ marbūṭa","أ":"alif","إ":"alif","آ":"alif","ٱ":"alif","ؤ":"wāw","ئ":"yāʾ","ء":"hamza"};
@@ -5054,10 +5085,13 @@ function becTrace(g,t,B,f=0,j=1){const w=t.k?B.w2:B.w,ca=Math.cos(B.a),sa=Math.s
 const ECB=(()=>{try{return JSON.parse(localStorage.getItem("nahja-ecrit")||"{}")}catch(e){return{}}})();
 const ecbSave=()=>{try{localStorage.setItem("nahja-ecrit",JSON.stringify(ECB))}catch(e){}};
 const EDB=(()=>{let p=null;
-  const ouvre=()=>p||(p=new Promise((ok,ko)=>{const r=indexedDB.open("nahja",1);r.onupgradeneeded=()=>r.result.createObjectStore("ecrit");r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;ko(r.error)}}));
+  const ouvre=()=>p||(p=NJC.pret.then(()=>new Promise((ok,ko)=>{const r=indexedDB.open(NJC.base(),1);r.onupgradeneeded=()=>r.result.createObjectStore("ecrit");r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;ko(r.error)}})));   // (v301 : la base du compte ouvert, compte.js)
   const tx=(m,f)=>ouvre().then(db=>new Promise((ok,ko)=>{const t=db.transaction("ecrit",m),r=f(t.objectStore("ecrit"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)}));
-  return{get:k=>tx("readonly",s=>s.get(k)),put:(k,v)=>tx("readwrite",s=>s.put(v,k)),del:k=>tx("readwrite",s=>s.delete(k)),
-    vide:n=>tx("readwrite",s=>s.delete(IDBKeyRange.bound(n+":",n+":\uffff"))),
+  const ec=f=>tx("readwrite",f).then(r=>{CPT.modif();return r});   // (v302) un changement : à sauvegarder en ligne
+  return{get:k=>tx("readonly",s=>s.get(k)),put:(k,v)=>ec(s=>s.put(v,k)),del:k=>ec(s=>s.delete(k)),
+    vide:n=>ec(s=>s.delete(IDBKeyRange.bound(n+":",n+":\uffff"))),
+    // (v302, synchro.js) tout lire ; écrire un lot [[clé, verset ou null]]
+    tout:()=>tx("readonly",s=>s.getAll()),lot:P=>tx("readwrite",s=>{let r={};for(const[k,v]of P)r=v===null?s.delete(k):s.put(v,k);return r}),
     sourate:n=>tx("readonly",s=>s.getAll(IDBKeyRange.bound(n+":",n+":￿")))}})();
 // un trait ↔ ce qu'on garde : simplifié (sa forme reste juste à 0,4 % de la taille de police près), en entiers
 const rdp=(P,e)=>{if(P.length<3)return P;const a=P[0],b=P[P.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);let im=0,dm=0;
@@ -7186,8 +7220,9 @@ $("bl").onclick=()=>{
   $("ov").querySelector(".lgs").onclick=e=>{const b=e.target.closest("button");if(!b)return;ST.lang=b.dataset.l;save();ui();$("ov").hidden=true;route()};
 };
 
-/* ----- compte (v241) ----- l'idée : se faire connaître et garder ses progrès. Sans serveur pour l'instant : le prénom (« nahja-profil »)
-   et un fichier de sauvegarde avec tout ce que le site garde dans ce navigateur (clés localStorage « nahja… ») ; « Reprendre » le remet. */
+/* ----- compte (v241) ----- l'idée : se faire connaître et garder ses progrès. Un fichier de sauvegarde avec tout ce que le site garde
+   (clés localStorage « nahja… ») ; « Reprendre » le remet. (v301) Les vrais comptes, sans serveur, sur cet ordinateur : compte.js
+   (NJC) ; la page : pageCompte, plus bas. */
 /* (v250) copier un verset (lecteur) : arabe, traduction affichée, et son numéro */
 const CPYI='<svg viewBox="0 0 24 24" aria-hidden="true"><g class="cp1"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/></g><path class="ck2" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest(".cpy");if(!b)return;e.stopPropagation();
@@ -7200,50 +7235,121 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 
 /* (v247) la page « Se connecter » (#compte), d'après la vidéo de l'utilisateur (côté droit seulement) : une carte au milieu d'une page
    sombre (e-mail, mot de passe et « oublié ? », Continuer en clair, OU, Continuer avec Google ; dessous, S'inscrire). Une erreur fait
-   glisser un bandeau rouge au-dessus de la carte, qui rougeoie en haut. Pas encore de serveur : rien n'est envoyé ni gardé (le mot de
-   passe est effacé aussitôt) ; une adresse valide reçoit « bientôt ». Dessous, la sauvegarde des progrès dans un fichier (v241). */
-let cpMode="in";
+   glisser un bandeau rouge au-dessus de la carte, qui rougeoie en haut.
+   (v301) Les comptes marchent, sans serveur : ils restent sur cet ordinateur (compte.js, NJC). S'inscrire (prénom, e-mail, mot de
+   passe ; « mettre dans ce compte les progrès déjà faits ici ») ou se connecter : la page se recharge, dans le compte. Connecté : la
+   carte du compte (Entrer dans le site, Se déconnecter, Supprimer ce compte). Sans compte, c'est la première page de chaque visite
+   (au démarrage, tout en bas) ; « Continuer sans compte » entre dans le site. Dessous : la sauvegarde des progrès dans un fichier
+   (v241), ceux du compte ouvert.
+   (v302) En ligne (synchro.js, CPT) dès que compte-config.js est rempli : mot de passe à confirmer, mail de confirmation, mot de passe
+   oublié, Google ; « Rester connecté » en bas du formulaire. Sinon, les comptes de cet ordinateur, comme en v301. */
+let cpMode="in",cpMail="",cpReste=false;
 $("bcp").onclick=()=>{location.hash="#compte"};
-function pageCompte(){
-  leave("compte");
-  let P={};try{P=JSON.parse(localStorage.getItem("nahja-profil")||"{}")||{}}catch(e){}
-  const up=cpMode==="up";
-  app.innerHTML=`<div class="cpg"><div class="cpw">
-    <div class="cpe" id="cpe" role="alert"><span class="cpei" aria-hidden="true">×</span><span id="cpem"></span></div>
-    <form class="cpc" id="cpc" novalidate>
-      ${up?`<label class="cpl">${L("Prénom","First name")}<input id="cpn" maxlength="40" autocomplete="given-name" value="${esc(P.nom||"")}" placeholder="${L("Votre prénom","Your first name")}"></label>`:""}
-      <label class="cpl">${L("E-mail","Email")}<input id="cpm" type="email" autocomplete="email" placeholder="${L("vous@exemple.com","you@example.com")}"></label>
-      <label class="cpl"><span class="cplh">${L("Mot de passe","Password")}${up?"":`<button type="button" class="cplk" id="cpo2">${L("Mot de passe oublié ?","Forgot password?")}</button>`}</span><input id="cpp" type="password" autocomplete="${up?"new-password":"current-password"}" placeholder="${L("Votre mot de passe…","Enter your password…")}"></label>
-      <button class="cpgo" type="submit">${up?L("Créer mon compte","Create my account"):L("Continuer","Continue")}</button>
-      <div class="cpou"><span>${L("OU","OR")}</span></div>
-      <button class="cpgg" type="button" id="cpgg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2z"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z"/></svg>${L("Continuer avec Google","Continue with Google")}</button>
-    </form>
-    <p class="cpbas">${up?L("Vous avez déjà un compte ?","Already have an account?"):L("Vous n’avez pas encore de compte ?","You don’t have an account yet?")} <button type="button" class="cplk" id="cpsw">${up?L("Se connecter","Sign in"):L("S’inscrire","Sign up")}</button></p>
-    <p class="cploc">${L("En attendant, vos progrès sont gardés dans ce navigateur :","Meanwhile, your progress is kept in this browser:")} <button type="button" class="cplk" id="cps">${L("les sauvegarder","save them")}</button> · <button type="button" class="cplk" id="cpr">${L("reprendre une sauvegarde","restore a backup")}</button></p>
-    <input type="file" id="cpf" accept=".json,application/json" hidden><p class="cpok" id="cpok" role="status"></p>
-  </div></div>`;
-  const E=$("cpe"),C=$("cpc"),o=$("cpok");
-  const erreur=m=>{$("cpem").textContent=m;E.classList.remove("on");C.classList.remove("err");void E.offsetWidth;E.classList.add("on");C.classList.add("err")};
-  const bientot=()=>erreur(L("La connexion arrive bientôt : vos progrès restent dans ce navigateur.","Sign-in is coming soon: your progress stays in this browser."));
-  C.onsubmit=e=>{e.preventDefault();const m=$("cpm").value.trim(),p=$("cpp");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){erreur(L("Adresse e-mail invalide","Invalid email address"));$("cpm").focus();return}
-    if(!p.value){erreur(L("Entrez votre mot de passe","Enter your password"));p.focus();return}
-    p.value="";bientot()};
-  $("cpgg").onclick=bientot;if($("cpo2"))$("cpo2").onclick=bientot;
-  $("cpsw").onclick=()=>{cpMode=up?"in":"up";pageCompte()};
-  if($("cpn"))$("cpn").oninput=e=>{P.nom=e.target.value.trim();try{localStorage.setItem("nahja-profil",JSON.stringify(P))}catch(x){}};
-  $("cps").onclick=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^nahja/.test(k))d[k]=localStorage.getItem(k)}
+{const c=NJC.compte();if(c){const b=$("bcp"),t=L("Mon compte","My account")+" · "+(c.nom||c.mail);b.classList.add("in");b.title=t;b.setAttribute("aria-label",t)}}
+// changer de compte : la page se recharge (h : la page où arriver)
+const cpRecharge=h=>{history.replaceState(null,"",location.pathname+location.search+(h||""));location.reload()};
+// la sauvegarde des progrès dans un fichier, et la reprise : ceux du compte ouvert (ou « sans compte »)
+const cpSauveHTML=t=>`<p class="cploc">${t} <button type="button" class="cplk" id="cps">${L("les sauvegarder","save them")}</button> · <button type="button" class="cplk" id="cpr">${L("reprendre une sauvegarde","restore a backup")}</button></p>
+    <input type="file" id="cpf" accept=".json,application/json" hidden><p class="cpok" id="cpok" role="status"></p>`;
+function cpSauvegarde(){const o=$("cpok");
+  $("cps").onclick=()=>{const d={};for(const k of NJC.cles())d[k]=localStorage.getItem(k);
     const a=document.createElement("a"),j=new Date().toISOString().slice(0,10);a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"nahja",v:1,date:j,data:d})],{type:"application/json"}));
     a.download=`nahja-progres-${j}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);o.textContent=L("Fichier enregistré.","File saved.")};
   $("cpr").onclick=()=>$("cpf").click();
   $("cpf").onchange=async e=>{const f=e.target.files[0];if(!f)return;
     try{const s=JSON.parse(await f.text());if(!s||s.app!=="nahja"||typeof s.data!=="object")throw 0;
-      if(!confirm(L("Remplacer les progrès de ce navigateur par ceux de la sauvegarde ?","Replace this browser’s progress with the backup?")))return;
-      for(const k in s.data)if(/^nahja/.test(k)&&typeof s.data[k]==="string")localStorage.setItem(k,s.data[k]);location.reload()}
-    catch(x){o.textContent=L("Ce fichier n’est pas une sauvegarde NAHJĀ.","This file is not a NAHJĀ backup.")}};
-};
+      if(!confirm(NJC.id()?L("Remplacer les progrès de ce compte par ceux de la sauvegarde ?","Replace this account’s progress with the backup?"):L("Remplacer les progrès de ce navigateur par ceux de la sauvegarde ?","Replace this browser’s progress with the backup?")))return;
+      for(const k in s.data)if(/^nahja/.test(k)&&!/^nahja[#@]/.test(k)&&typeof s.data[k]==="string")localStorage.setItem(k,s.data[k]);location.reload()}
+    catch(x){o.textContent=L("Ce fichier n’est pas une sauvegarde NAHJĀ.","This file is not a NAHJĀ backup.")}}}
+function pageCompte(){
+  leave("compte");
+  const moi=NJC.compte();if(moi)return cpOuvert(moi);if(CPT.page())return;
+  let P={};try{P=JSON.parse(localStorage.getItem("nahja-profil")||"{}")||{}}catch(e){}
+  const up=cpMode==="up",avant=up&&NJC.cles().length>0;
+  app.innerHTML=`<div class="cpg"><div class="cpw">
+    <div class="cpe" id="cpe" role="alert"><span class="cpei" aria-hidden="true">×</span><span id="cpem"></span></div>
+    <form class="cpc" id="cpc" novalidate>
+      ${up?`<label class="cpl">${L("Prénom","First name")}<input id="cpn" maxlength="40" autocomplete="given-name" value="${esc(P.nom||"")}" placeholder="${L("Votre prénom","Your first name")}"></label>`:""}
+      <label class="cpl">${L("E-mail","Email")}<input id="cpm" type="email" autocomplete="email" value="${esc(cpMail)}" placeholder="${L("vous@exemple.com","you@example.com")}"></label>
+      <label class="cpl"><span class="cplh">${L("Mot de passe","Password")}${up?"":`<button type="button" class="cplk" id="cpo2">${L("Mot de passe oublié ?","Forgot password?")}</button>`}</span><input id="cpp" type="password" autocomplete="${up?"new-password":"current-password"}" placeholder="${up?L("8 caractères au moins","At least 8 characters"):L("Votre mot de passe…","Enter your password…")}"></label>
+      ${up?`<label class="cpl">${L("Confirmez le mot de passe","Confirm password")}<input id="cpp2" type="password" autocomplete="new-password" placeholder="${L("Le même, encore une fois","The same one again")}"></label>`:""}
+      ${avant?`<label class="cpcase"><input type="checkbox" id="cpk" checked><span>${L("Mettre dans ce compte les progrès déjà faits ici","Put the progress already made here into this account")}</span></label>`:""}
+      <button class="cpgo" type="submit" id="cpgo">${up?L("Créer mon compte","Create my account"):L("Continuer","Continue")}</button>
+      <div class="cpou"><span>${L("OU","OR")}</span></div>
+      <button class="cpgg" type="button" id="cpgg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.2z"/><path d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path d="M6.4 14a6 6 0 0 1 0-3.9V7.5H3.1a10 10 0 0 0 0 9z"/><path d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z"/></svg>${L("Continuer avec Google","Continue with Google")}</button>
+      <button class="cprs" type="button" id="cprs" role="switch" aria-checked="${cpReste}"><i aria-hidden="true"></i>${L("Rester connecté","Stay signed in")}</button>
+    </form>
+    <p class="cpbas">${up?L("Vous avez déjà un compte ?","Already have an account?"):L("Vous n’avez pas encore de compte ?","You don’t have an account yet?")} <button type="button" class="cplk" id="cpsw">${up?L("Se connecter","Sign in"):L("S’inscrire","Sign up")}</button></p>
+    <button type="button" class="cpsans" id="cpsans">${L("Continuer sans compte","Continue without an account")}<span aria-hidden="true">→</span></button>
+    ${cpSauveHTML(CPT.actif()?L("Sans compte, vos progrès restent sur cet appareil :","Without an account, your progress stays on this device:"):L("Le compte reste sur cet ordinateur, avec vos progrès :","The account stays on this computer, with your progress:"))}
+  </div></div>`;
+  const E=$("cpe"),C=$("cpc"),go=$("cpgo");
+  // (le bandeau prend la hauteur de son texte : une ou deux lignes)
+  const erreur=m=>{$("cpem").textContent=m;E.classList.remove("on");C.classList.remove("err");E.style.setProperty("--h",`max(2.4rem,${$("cpem").scrollHeight+12}px)`);
+    void E.offsetWidth;E.classList.add("on");C.classList.add("err")};
+  const choix=()=>({nom:up?$("cpn").value.trim():"",prendre:!!$("cpk")?.checked,reste:cpReste});
+  // (v302) une demande en ligne : le formulaire attend ; une erreur le rend
+  const enLigne=async(f,m)=>{const B=[...C.querySelectorAll("button")],t0=go.textContent;B.forEach(b=>b.disabled=true);go.textContent="…";E.classList.remove("on");C.classList.remove("err");
+    try{await f()}catch(x){const c=x&&x.code||"";
+      if(!/popup-closed|cancelled-popup/.test(c))erreur(!up&&m&&/invalid-credential|user-not-found/.test(c)&&NJC.seulIci(m)?L("Ce compte n’est encore que sur cet ordinateur : inscrivez-vous avec la même adresse, ses progrès seront repris.","This account is only on this computer so far: sign up with the same address and its progress will carry over."):CPT.dit(x))}
+    B.forEach(b=>b.disabled=false);go.textContent=t0};
+  $("cprs").onclick=e=>{cpReste=!cpReste;e.currentTarget.setAttribute("aria-checked",cpReste)};
+  $("cpm").oninput=e=>{cpMail=e.target.value.trim()};
+  C.onsubmit=async e=>{e.preventDefault();if(go.disabled)return;const m=$("cpm").value.trim(),p=$("cpp");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){erreur(L("Adresse e-mail invalide","Invalid email address"));$("cpm").focus();return}
+    if(!p.value){erreur(L("Entrez votre mot de passe","Enter your password"));p.focus();return}
+    if(up&&p.value.length<8){erreur(L("Mot de passe : 8 caractères au moins","Password: at least 8 characters"));p.focus();return}
+    if(up&&p.value!==$("cpp2").value){erreur(L("Les deux mots de passe sont différents","The two passwords don’t match"));$("cpp2").focus();return}
+    cpMail=m;
+    if(CPT.actif())return enLigne(()=>CPT.envoi({up,m,p:p.value,...choix()}),m);
+    const t0=go.textContent;go.disabled=true;go.textContent="…";
+    try{if(up)await NJC.inscrire({nom:$("cpn").value,mail:m,mdp:p.value,...choix()});else await NJC.connecter(m,p.value,cpReste);
+      p.value="";cpRecharge()}
+    catch(x){go.disabled=false;go.textContent=t0;const c=x&&x.message;
+      erreur(c==="pris"?L("Cette adresse a déjà un compte ici : connectez-vous","This address already has an account here: sign in")
+        :c==="inconnu"?L("Aucun compte avec cette adresse sur cet ordinateur","No account with this address on this computer")
+        :c==="mdp"?L("Mot de passe incorrect","Wrong password")
+        :c==="crypto"?L("Impossible sur cette page : ouvrez le site par son adresse https","Not possible on this page: open the site through its https address")
+        :L("Le compte n’a pas pu être enregistré","The account could not be saved"));
+      if(c==="mdp"){p.value="";p.focus()}}};
+  $("cpgg").onclick=()=>CPT.actif()?enLigne(()=>CPT.google(choix())):erreur(L("Pas encore avec Google : utilisez votre e-mail","Not with Google yet: use your email"));
+  if($("cpo2"))$("cpo2").onclick=()=>{if(CPT.actif()){const m=$("cpm").value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){erreur(L("Écrivez d’abord votre adresse e-mail","Enter your email address first"));$("cpm").focus();return}
+      enLigne(async()=>{await CPT.oubli(m);$("cpok").textContent=L("Si cette adresse a un compte, un mail pour changer le mot de passe vient de partir.","If this address has an account, a password reset email is on its way.")});return}
+    erreur(L("Sans serveur, un mot de passe oublié ne peut pas être retrouvé : créez un autre compte, et reprenez-y une sauvegarde de vos progrès.","Without a server, a forgotten password can’t be recovered: create another account, and restore a backup of your progress into it."))};
+  $("cpsw").onclick=()=>{cpMode=up?"in":"up";pageCompte()};
+  $("cpsans").onclick=()=>{location.hash=""};
+  cpSauvegarde();
+}
+// connecté : la carte du compte
+function cpOuvert(c){
+  const nom=c.nom||c.mail.split("@")[0];
+  app.innerHTML=`<div class="cpg"><div class="cpw">
+    <div class="cpc cpin">
+      <span class="cpav" aria-hidden="true">${esc([...nom][0].toUpperCase())}</span>
+      <b class="cpnm">${esc(nom)}</b><span class="cpml">${esc(c.mail)}</span>
+      ${c.souci?`<small class="cpsou">${L("Vos progrès d’avant sont restés « sans compte » : il n’y avait pas assez de place pour les déplacer.","Your earlier progress stayed “without an account”: there wasn’t enough room to move it.")}</small>`:""}
+      ${CPT.enLigne()?`<small class="cpet" id="cpet" role="status"></small>`:""}
+      <button class="cpgo" type="button" id="cpent">${L("Entrer dans le site","Enter the site")}</button>
+      <button class="cpgg" type="button" id="cpout">${L("Se déconnecter","Sign out")}</button>
+    </div>
+    ${cpSauveHTML(CPT.enLigne()?L("Une copie de vos progrès dans un fichier :","A copy of your progress in a file:"):L("Ce compte reste sur cet ordinateur. Ses progrès :","This account stays on this computer. Its progress:"))}
+    <p class="cpdel"><button type="button" class="cplk" id="cpdel">${L("Supprimer ce compte","Delete this account")}</button></p>
+  </div></div>`;
+  $("cpent").onclick=()=>{location.hash=""};
+  if(CPT.enLigne())CPT.affiche();
+  $("cpout").onclick=async e=>{e.currentTarget.disabled=true;if(CPT.enLigne())await CPT.sors();NJC.deconnecter();cpRecharge("#compte")};
+  $("cpdel").onclick=async()=>{
+    if(CPT.enLigne()){if(!confirm(L("Supprimer ce compte et tous ses progrès, en ligne et sur cet appareil ? On ne pourra pas revenir en arrière.","Delete this account and all its progress, online and on this device? This can’t be undone.")))return;
+      try{await CPT.supprime()}catch(x){$("cpok").textContent=x&&(x.message==="ancien"||/recent-login/.test(x.code||""))?L("Par sécurité, déconnectez-vous, reconnectez-vous, puis supprimez le compte dans les minutes qui suivent.","For security, sign out, sign in again, then delete the account within a few minutes."):L("Le compte n’a pas pu être supprimé. Réessayez avec Internet.","The account couldn’t be deleted. Try again with internet.");return}
+      NJC.supprimer();cpRecharge("#compte");return}
+    if(confirm(L("Supprimer ce compte et tous ses progrès sur cet ordinateur ? On ne pourra pas revenir en arrière.","Delete this account and all its progress on this computer? This can’t be undone."))){NJC.supprimer();cpRecharge("#compte")}};
+  cpSauvegarde();
+}
 
-ui();route();
+// (v301) sans compte, la première page de chaque visite est « Mon compte » (pas pour un lien vers une page précise : #quran…)
+if(!NJC.id()&&!location.hash&&(!window.NJ||!NJ.uneFois||NJ.uneFois("compte")))history.replaceState(null,"","#compte");
+ui();route();CPT.demarre();
 // (v272) rappels des prières : s'ils sont demandés, pratique.js se charge tout de suite pour les planifier
 try{const o=JSON.parse(localStorage.getItem("nahja-horaires")||"{}");if(o&&o.rap>=0&&o.lieu)chargePRAT().then(()=>PRAT.rappels()).catch(()=>{})}catch(e){}
 // (on demande aussi une mise à jour à chaque visite : sans elle, un ancien service worker pouvait rester des jours)
