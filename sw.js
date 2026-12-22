@@ -1,5 +1,6 @@
-const V = "nahja-shell-v303";
-const SHELL = ["./", "index.html", "basmala.png", "compte.js", "compte-config.js", "synchro.js", "theme.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "hadith.js",
+const V = "nahja-shell-v304";
+const MOTEUR = "moteur-tilawa-1";
+const SHELL = ["./", "index.html", "basmala.png", "compte.js", "compte-config.js", "synchro.js", "theme.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "reciter.js", "hadith.js",
   "img/coran3d/plat.webp", "img/coran3d/dos-face.webp", "img/coran3d/dos.webp", "img/coran3d/dedans.webp"];   // (v283 : les images du Coran 3D, gardées dès l installation)
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -7,13 +8,18 @@ self.addEventListener("install", (e) => {
 });
 // supprime les anciennes versions, sinon l'ancien site resterait affiché
 self.addEventListener("activate", (e) => e.waitUntil(
-  caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("nahja-") && k !== V).map((k) => caches.delete(k))))
+  caches.keys().then((ks) => Promise.all(ks.filter((k) => (k.startsWith("nahja-") && k !== V) || (k.startsWith("moteur-tilawa-") && k !== MOTEUR)).map((k) => caches.delete(k))))
     .then(() => self.clients.claim())
 ));
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   // (les corrections — envoi, et « est-ce fait ? » — vont toujours tout droit au serveur, jamais au cache)
   if (u.origin !== location.origin || e.request.method !== "GET" || u.pathname.startsWith("/corrections")) return;
+  // (v304) le moteur de récitation (18 Mo) : gardé à part, pour ne pas le retélécharger à chaque version du site. S'il change : monter le numéro.
+  if (u.pathname.includes("/lib/tilawa/")) {
+    e.respondWith(caches.open(MOTEUR).then((c) => c.match(e.request).then((r) => r || fetch(e.request).then((n) => { if (n.ok) c.put(e.request, n.clone()); return n; }))));
+    return;
+  }
   const keep = (n) => { if (n.ok) { const k = n.clone(); caches.open(V).then((c) => c.put(e.request, k)); } return n; };
   // la page, les scripts, les styles et les données : réseau d'abord (mises à jour visibles tout de suite,
   // même si un ancien service worker traîne encore), cache si hors ligne ; le reste (sons, images) : cache d'abord

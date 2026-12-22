@@ -6,7 +6,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&qu
 const $=i=>document.getElementById(i);
 // (v269) la même pilule que sur les autres pages : une icône et son nom ; « Prophètes » est la page en cours
 {const h=document.querySelector(".haut"),r=$("ret");if(h&&r&&!$("ong")){
-  const O=[["index.html","home","Accueil","Home"],["index.html#notes","notebook","Carnet","Notes"],["index.html#quran","livre-ouvert","Coran","Quran"]];   // (v297 : plus d'onglets Apprendre, Adoration, Prophètes, Hadiths)
+  const O=[["index.html","home","Accueil","Home"],["index.html#notes","notebook","Carnet","Notes"],["index.html#quran","livre-ouvert","Coran","Quran"],["index.html#reciter","micro","Réciter","Recite"]];   // (v297 : plus d'onglets Apprendre, Adoration, Prophètes, Hadiths)
   const n=document.createElement("nav");n.className="ong";n.id="ong";n.setAttribute("aria-label","Sections");
   n.innerHTML=O.map(([u,i,f,e])=>{const on=u==="prophetes.html";return`<a class="og${on?" on":""}" href="${u}"${on?' aria-current="page"':""}><i style="--ic:url(img/icones/${i}.svg)" aria-hidden="true"></i><span class="ogn">${L(f,e)}</span></a>`}).join("");
   r.after(n);

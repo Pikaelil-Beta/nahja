@@ -39,3 +39,9 @@ Bibliothèque 3D (bibliotheque.js, v285)
 
 Comptes et sauvegarde en ligne (synchro.js, v302)
 - Firebase JavaScript SDK (https://github.com/firebase/firebase-js-sdk, Google), licence Apache 2.0 : lib/firebase/nahja-firebase.js (seulement les parties utiles, réunies en un fichier), avec sa licence dans lib/firebase/LICENSE.
+
+Réciter (reciter.js, v304)
+- Moteur de reconnaissance de la récitation : Tilawa 2.5.1 (https://github.com/yazinsai/tilawa, https://tilawa.dev), licence MIT : lib/tilawa/, avec sa licence (LICENSE) et les sources de ses données (NOTICE.md). Le modèle est téléchargé depuis tilawa.dev.
+- Texte du Coran (lib/tilawa/ref-v3.json) : Tanzil, Uthmani (https://tanzil.net), par quran-transcript (MIT).
+- ONNX Runtime Web 1.30.0 (https://github.com/microsoft/onnxruntime, Microsoft), licence MIT : lib/tilawa/ort-1.30.0/.
+- Icône du micro (img/icones/micro.svg) : dessinée par NAHJĀ.

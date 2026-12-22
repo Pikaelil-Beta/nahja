@@ -1121,6 +1121,40 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 .cpdel{margin:.9rem 0 0}.cpdel .cplk,.cpdel .cplk:hover{color:#e5484d;font-size:.78rem}
 #bcp.in{position:relative}
 #bcp.in::after{content:"";position:absolute;top:.3rem;right:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
+/* (v304) « Réciter » (reciter.js) : la page qui s'écrit. Un mot pas encore récité garde sa place, invisible (.rcp.txt : en filigrane) */
+.rcopt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8rem 1.4rem;margin:0 0 1.2rem}
+.rcmo{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;border-radius:12px;background:var(--card)}
+.rcmo button{padding:.5rem .9rem;border:0;border-radius:9px;background:none;color:var(--mute);font:600 .84rem var(--fx);cursor:pointer}
+.rcmo button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
+.rcch{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem 1.1rem}.rcch label{color:var(--mute);font:500 .84rem var(--fx)}
+.rcch input{width:4.6rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 .9rem var(--fx)}
+.rec button:disabled,.rcch input:disabled{opacity:.5;cursor:default}
+.rcp{min-height:14rem;padding:1.6rem 1.6rem 2rem;border-radius:16px;background:var(--card)}
+.rct{display:flex;flex-direction:column;align-items:center;gap:.2rem;margin:0 0 .8rem}.rct .ar{color:var(--acc);font-size:1.7rem;font-weight:400;line-height:1.6}.rct small{color:var(--mute);font:500 .8rem var(--fx)}
+.rcs+.rcs{margin-top:2rem}
+.rctx{margin:0;color:var(--ar,var(--ink));font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:2.3;text-align:justify;text-align-last:center}
+.rcm{opacity:0;border-radius:.3em;transition:opacity .35s,color .25s,background-color .25s}
+.rcp.txt .rcm{opacity:.28}.rcp .rcm.aide{opacity:.55}.rcp .rcm.vu{opacity:1}
+.rcp .rcm.ici{color:var(--acc)}
+.rcp .rcm.faux,.rcp .rcm.oubli{opacity:1;color:#e5484d;background:#e5484d1f}.rcp .rcm.oubli{text-decoration:underline dotted;text-underline-offset:.35em}
+.rcp .rcm.ajout{background:#d9912b2e}
+.rcn{color:var(--acc);font-size:.62em;opacity:.6;margin:0 .25em}.rcn::before{content:"﴿"}.rcn::after{content:"﴾"}
+.rcvide{margin:4rem auto;max-width:26rem;color:var(--mute);text-align:center}
+.rcbas{position:sticky;bottom:.8rem;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6rem;width:fit-content;max-width:100%;margin:1.2rem auto 0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 14px 40px -18px #000}
+.rcet{color:var(--mute);font:500 .86rem/1.4 var(--fx);text-align:center}.rcet:empty{display:none}
+.rcbar{width:15rem;max-width:100%;height:.35rem;border-radius:99px;background:var(--line);overflow:hidden}.rcbar i{display:block;width:0;height:100%;background:var(--acc);transition:width .2s}
+.rcact{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
+.rcgo{--niv:0;display:inline-flex;align-items:center;gap:.6rem;padding:.75rem 1.3rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 .95rem var(--fx);cursor:pointer}
+.rcgo i{width:1.2rem;height:1.2rem;background:currentColor;-webkit-mask:url(img/icones/micro.svg) center/contain no-repeat;mask:url(img/icones/micro.svg) center/contain no-repeat}
+.rcgo[data-e=ecoute]{background:#e5484d;color:#fff;box-shadow:0 0 0 calc(var(--niv)*.7rem) #e5484d40;transition:box-shadow .08s linear}
+.rcind{padding:.6rem 1rem;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 .86rem var(--fx);cursor:pointer}
+.rec [hidden]{display:none}
+.rcbil{margin:1.2rem 0 0;color:var(--ink);font-family:var(--fx);text-align:center}.rcbil p{margin:.5rem 0;color:var(--mute)}
+.rcbil ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:0;padding:0;list-style:none}
+.rcbil li button{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .9rem .6rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.rcbil li .ar{font-size:1.5rem;line-height:1.7}.rcbil li small{color:var(--mute);font:500 .74rem var(--fx)}
+@media(max-width:640px){.rcp{padding:1.1rem .9rem 1.4rem}}
+@media(prefers-reduced-motion:reduce){.rcm,.rcgo{transition:none}}
 /* (v302) « Rester connecté » (piste grise, petit bouton bleu) ; la page « Confirmez votre adresse » ; l'avis « Mettre à jour » (synchro.js) */
 .cprs{display:flex;align-items:center;gap:.6rem;align-self:flex-start;padding:.2rem 0;border:0;background:none;color:var(--mute);font:500 .86rem var(--fx);cursor:pointer}
 .cprs:hover,.cprs[aria-checked=true]{color:var(--ink)}
@@ -2291,7 +2325,7 @@ html.ntmouv{overflow:hidden}
 <body>
 <header class="nav" id="nav">
  <div class="hl" id="hl"></div>
- <div class="hc"><a class="hcl" id="hcg" href="#mots" hidden><span class="ar" lang="ar">كَلِمَات</span><span>Les 50 mots les plus fréquents</span></a><nav class="ong" id="ong" aria-label="Sections"><div class="og" id="bh" role="link" tabindex="0" data-o="accueil"><i style="--ic:url(img/icones/home.svg)"></i></div><a class="og" href="#notes" data-o="notes"><i style="--ic:url(img/icones/notebook.svg)"></i></a><a class="og" href="#quran" data-o="coran"><i style="--ic:url(img/icones/livre-ouvert.svg)"></i></a></nav><!-- (v297 : plus d'onglets Apprendre, Adoration, Prophètes, Hadiths : on y va par les cartes de l'accueil) --><a class="hcl" id="hcd" href="#noms" hidden><span class="ar" lang="ar">ٱلْأَسْمَاء</span><span>99 noms d’Allah</span></a><span id="hsn"></span></div>
+ <div class="hc"><a class="hcl" id="hcg" href="#mots" hidden><span class="ar" lang="ar">كَلِمَات</span><span>Les 50 mots les plus fréquents</span></a><nav class="ong" id="ong" aria-label="Sections"><div class="og" id="bh" role="link" tabindex="0" data-o="accueil"><i style="--ic:url(img/icones/home.svg)"></i></div><a class="og" href="#notes" data-o="notes"><i style="--ic:url(img/icones/notebook.svg)"></i></a><a class="og" href="#quran" data-o="coran"><i style="--ic:url(img/icones/livre-ouvert.svg)"></i></a><a class="og" href="#reciter" data-o="reciter"><i style="--ic:url(img/icones/micro.svg)"></i></a></nav><!-- (v304 : Réciter) (v297 : plus d'onglets Apprendre, Adoration, Prophètes, Hadiths : on y va par les cartes de l'accueil) --><a class="hcl" id="hcd" href="#noms" hidden><span class="ar" lang="ar">ٱلْأَسْمَاء</span><span>99 noms d’Allah</span></a><span id="hsn"></span></div>
  <div class="hr"><span id="htb"></span><span class="ops"><button class="catt" id="catt" hidden></button><button class="ib ibacc" id="bl2" aria-label="Langue" title="Langue"><svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.5 3 2.5 5.5 6 7.5M11 5c-.6 3.5-3 6.5-7 8.5M13 20l4-9 4 9M14.5 17h5"/></svg></button><button class="ib ibacc" id="bt2" aria-label="Personnalisation" title="Personnalisation"><i style="--ic:url(img/icones/moon.svg)"></i></button><button class="ib" id="bcp" aria-label="Compte" title="Compte"><i style="--ic:url(img/icones/user.svg)"></i></button><span class="ogw" id="ogw"><button class="ib" id="ogo" aria-label="Options" title="Options" aria-expanded="false" aria-controls="ongop"><i style="--ic:url(img/icones/engrenage.svg)"></i></button><span class="ongop" id="ongop" hidden><button class="ib" id="bl" aria-label="Language"><svg viewBox="0 0 24 24"><path d="M3 5h9M7.5 3v2M5 5c.5 3 2.5 5.5 6 7.5M11 5c-.6 3.5-3 6.5-7 8.5M13 20l4-9 4 9M14.5 17h5"/></svg></button><button class="ib" id="bt" aria-label="Theme"><i style="--ic:url(img/icones/moon.svg)"></i></button><button class="ib" id="bson" aria-label="Sons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="o1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="mx" d="M16 10l4 4M20 10l-4 4"/></svg></button></span></span></span></div>
  <a class="ruban" id="rub" href="#quran" aria-label="Mushaf" title="Mushaf" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 3.7 4.5-.8-.8 4.5L22 12l-3.7 2.6.8 4.5-4.5-.8L12 22l-2.6-3.7-4.5.8.8-4.5L2 12l3.7-2.6-.8-4.5 4.5.8z"/></svg><span>Mushaf</span></a>
 </header>
@@ -2527,7 +2561,8 @@ const PHO=[["ā ī ū","Voyelle longue : on l’allonge.","Long vowel: lengthen 
 /* ---------- accueil : quatre entrées ---------- */
 const retour=(h,txt)=>`<p class="ret"><a href="#${h}"><svg class="flip" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${esc(txt)}</a></p>`;
 const porte=(h,ar,titre,desc,cl="")=>`<a class="door cadre${cl}" href="${h.includes(".")?h:"#"+h}"><span class="ar">${ar}</span><b>${esc(titre)}</b>${desc?`<small>${esc(desc)}</small>`:""}</a>`;
-function leave(v){b3fin();view=v;epCache();stop();if(window.speechSynthesis)speechSynthesis.cancel();document.body.classList.remove("rd");$("dock").hidden=true;$("rub").hidden=true;$("hcg").hidden=$("hcd").hidden=true;
+function leave(v){b3fin();if(pREC&&typeof REC!=="undefined")REC.quitte();   // (v304) le micro se coupe en quittant « Réciter »
+  view=v;epCache();stop();if(window.speechSynthesis)speechSynthesis.cancel();document.body.classList.remove("rd");$("dock").hidden=true;$("rub").hidden=true;$("hcg").hidden=$("hcd").hidden=true;
   if(v!=="mushaf"){ZENTRE=false;document.body.classList.remove("zentre","zsort")}}   // (la lumière d'entrée dans Mon mushaf ne survit pas ailleurs)
 // (v286) la bibliothèque 3D sous l'accueil : B3D = la pièce (bibliotheque.js), ACC = ce qui la relie à la page (molette,
 // clavier, barre du haut) ; b3fin libère tout en quittant l'accueil
@@ -2536,6 +2571,12 @@ function b3fin(){if(ACC){ACC();ACC=null}if(B3D){B3D.fin();B3D=null}document.docu
 /* ----- pratique et vocabulaire (#priere, #ablutions, #horaires, #noms, #mots) : pratique.js, chargé à la demande ----- */
 let pPRAT=null;
 const chargePRAT=()=>pPRAT||(pPRAT=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="pratique.js";s.onload=ok;s.onerror=()=>{pPRAT=null;s.remove();ko()};document.head.appendChild(s)}));
+// (v304) « Réciter » : reciter.js, à la demande
+var pREC=null;   // (var : leave() peut le lire avant cette ligne)
+const chargeREC=()=>pREC||(pREC=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="reciter.js";s.onload=ok;s.onerror=()=>{pREC=null;s.remove();ko()};document.head.appendChild(s)}));
+async function reciter(n){leave("reciter");app.innerHTML=`<div class="wrap">${retour("",nv(0))}<p class="mu">…</p></div>`;
+  try{await chargeREC()}catch(e){if(/^#reciter/.test(location.hash))err();return}
+  if(/^#reciter/.test(location.hash))REC.page(n)}
 // le retour de ces pages : les actes d'adoration ; les mots essentiels → la page Coran ; les 99 noms → d'où l'on vient (Coran ou adoration)
 let PRAT_RET=["",""],H_PREC="";
 addEventListener("hashchange",e=>{try{H_PREC=new URL(e.oldURL).hash}catch(x){H_PREC=""}});   // (avant route : voir plus bas)
@@ -6961,6 +7002,7 @@ function route(){
   }
   else if(h==="#quran"){restore=navd;navd=false;list()}
   else if(/^#(priere|ablutions|horaires|noms|mots)$/.test(h)){navd=false;pratique(h.slice(1));scrollTo({top:0,behavior:"instant"})}
+  else if(/^#reciter(\/\d+)?$/.test(h)){navd=false;reciter(+h.split("/")[1]||0);scrollTo({top:0,behavior:"instant"})}
   else if(h==="#notes"){navd=false;notes();scrollTo({top:0,behavior:"instant"})}
   else if(h==="#compte"){navd=false;pageCompte();scrollTo({top:0,behavior:"instant"})}
   else if(h==="#adoration"){navd=false;adoration();scrollTo({top:0,behavior:"instant"})}
@@ -7002,10 +7044,10 @@ $("bh").onclick=()=>{if(location.hash&&location.hash!=="#"){navd=false;location.
 $("bh").onkeydown=e=>{if(e.key==="Enter")$("bh").click()};
 /* (v230) pilule d'icônes de la barre : nom de chaque section (survol, lecteurs d'écran) et section où l'on est, surlignée */
 // (v269) court : le nom écrit sous l'icône ; le nom complet reste pour les lecteurs d'écran
-const ONGC={notes:["Carnet","Notes"],accueil:["Accueil","Home"],coran:["Coran","Quran"],apprendre:["Apprendre","Learn"],adoration:["Adoration","Worship"],prophetes:["Prophètes","Prophets"],hadith:["Hadiths","Hadiths"]};
-const ONG={notes:["Mon Carnet","My Notebook"],options:["Options","Options"],accueil:["Accueil","Home"],coran:["Coran","Quran"],apprendre:["Apprendre l’arabe","Learn Arabic"],adoration:["Actes d’adoration","Acts of worship"],prophetes:["Histoires des prophètes","Stories of the prophets"],hadith:["Hadiths","Hadiths"]};
+const ONGC={notes:["Carnet","Notes"],reciter:["Réciter","Recite"],accueil:["Accueil","Home"],coran:["Coran","Quran"],apprendre:["Apprendre","Learn"],adoration:["Adoration","Worship"],prophetes:["Prophètes","Prophets"],hadith:["Hadiths","Hadiths"]};
+const ONG={notes:["Mon Carnet","My Notebook"],reciter:["Réciter le Coran","Recite the Quran"],options:["Options","Options"],accueil:["Accueil","Home"],coran:["Coran","Quran"],apprendre:["Apprendre l’arabe","Learn Arabic"],adoration:["Actes d’adoration","Acts of worship"],prophetes:["Histoires des prophètes","Stories of the prophets"],hadith:["Hadiths","Hadiths"]};
 function ongMaj(){
-  const h=location.hash,k=view==="r"||/^#(s\d|quran|mushaf|mots|noms)/.test(h)?"coran":/^#(apprendre|ecrire)/.test(h)?"apprendre":/^#(adoration|priere|ablutions|horaires)/.test(h)?"adoration":/^#hadith/.test(h)?"hadith":/^#notes/.test(h)?"notes":/^#compte/.test(h)?"":"accueil";
+  const h=location.hash,k=view==="r"||/^#(s\d|quran|mushaf|mots|noms)/.test(h)?"coran":/^#(apprendre|ecrire)/.test(h)?"apprendre":/^#(adoration|priere|ablutions|horaires)/.test(h)?"adoration":/^#hadith/.test(h)?"hadith":/^#notes/.test(h)?"notes":/^#reciter/.test(h)?"reciter":/^#compte/.test(h)?"":"accueil";
   document.body.classList.toggle("ongAcc",!!document.querySelector("#app>.wrap.home"));
   document.body.classList.toggle("ongNo",k==="notes"||/^#compte/.test(h));   // (v254) ni dans le carnet, ni dans le compte
   document.body.classList.toggle("pgNotes",k==="notes");
