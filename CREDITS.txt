@@ -40,8 +40,12 @@ Bibliothèque 3D (bibliotheque.js, v285)
 Comptes et sauvegarde en ligne (synchro.js, v302)
 - Firebase JavaScript SDK (https://github.com/firebase/firebase-js-sdk, Google), licence Apache 2.0 : lib/firebase/nahja-firebase.js (seulement les parties utiles, réunies en un fichier), avec sa licence dans lib/firebase/LICENSE.
 
-Réciter (reciter.js, v304)
-- Moteur de reconnaissance de la récitation : Tilawa 2.5.1 (https://github.com/yazinsai/tilawa, https://tilawa.dev), licence MIT : lib/tilawa/, avec sa licence (LICENSE) et les sources de ses données (NOTICE.md). Le modèle est téléchargé depuis tilawa.dev.
-- Texte du Coran (lib/tilawa/ref-v3.json) : Tanzil, Uthmani (https://tanzil.net), par quran-transcript (MIT).
+Réciter (reciter.js, reciter-juge.js, v305)
+- Première oreille, qui suit la récitation : Tilawa 2.5.1 (https://github.com/yazinsai/tilawa, https://tilawa.dev), licence MIT : lib/tilawa/oreille.js (seulement les parties utiles, réunies en un fichier), avec sa licence (LICENSE) et les sources de ses données (NOTICE.md). Le modèle (v3, léger) est téléchargé depuis tilawa.dev.
+- Deuxième oreille, pour les lettres et le tajwid : Tajweed v2 de HisnLabs (https://huggingface.co/Hisnlabs/tajweed-v2), licence Apache 2.0, bâti sur whisper-base-ar-quran de Tarteel (https://huggingface.co/tarteel-ai/whisper-base-ar-quran), licence Apache 2.0, lui-même bâti sur Whisper d’OpenAI. Téléchargé depuis Hugging Face, sans changement.
+- Le juge, les explications et le bilan (reciter-juge.js, reciter.js) sont faits en code par NAHJĀ.
+- Texte du Coran et règles attendues (lib/tilawa/ref-v3.json) : Tanzil, Uthmani (https://tanzil.net), par quran-transcript (https://github.com/obadx/quran-transcript, MIT).
 - ONNX Runtime Web 1.30.0 (https://github.com/microsoft/onnxruntime, Microsoft), licence MIT : lib/tilawa/ort-1.30.0/.
+- Réglé (hors du site) sur des enregistrements ouverts : everyayah de Tarteel, Quranic Audio Dataset de RetaSy, QDAT. Aucun n’est dans le site.
+- « Écouter le mot » : Mishary Rashid Alafasy, par Quran.com.
 - Icône du micro (img/icones/micro.svg) : dessinée par NAHJĀ.

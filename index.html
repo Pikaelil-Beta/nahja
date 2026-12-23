@@ -1121,40 +1121,64 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 .cpdel{margin:.9rem 0 0}.cpdel .cplk,.cpdel .cplk:hover{color:#e5484d;font-size:.78rem}
 #bcp.in{position:relative}
 #bcp.in::after{content:"";position:absolute;top:.3rem;right:.3rem;width:.45rem;height:.45rem;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card)}
-/* (v304) « Réciter » (reciter.js) : la page qui s'écrit. Un mot pas encore récité garde sa place, invisible (.rcp.txt : en filigrane) */
-.rcopt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.8rem 1.4rem;margin:0 0 1.2rem}
-.rcmo{display:inline-flex;flex-wrap:wrap;gap:.25rem;padding:.25rem;border-radius:12px;background:var(--card)}
+/* (v305) « Réciter » (reciter.js) : la page qui s'écrit. Un mot pas encore récité garde sa place, invisible (.rcp.txt : en filigrane). États d'un mot : vu + juste, doute, faux, oubli, corrige, passe ;
+   ici : le mot attendu (souligné), dit : on est en train de le dire. Le texte se cache par sa couleur de remplissage, pas par l'opacité : le trait du mot attendu reste visible. */
+.rec{--rou:#e5484d;--ora:#d9912b;--ver:#3a9d6a}
+.rcopt{display:flex;flex-direction:column;align-items:center;gap:.9rem;margin:0 0 1.2rem}
+.rcmo{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:.25rem;padding:.25rem;border-radius:12px;background:var(--card)}
 .rcmo button{padding:.5rem .9rem;border:0;border-radius:9px;background:none;color:var(--mute);font:600 .84rem var(--fx);cursor:pointer}
 .rcmo button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
-.rcch{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem 1.1rem}.rcch label{color:var(--mute);font:500 .84rem var(--fx)}
+.rcch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.6rem 1.1rem}.rcch:empty{display:none}.rcch label{color:var(--mute);font:500 .84rem var(--fx)}
+.rec .msur{display:inline-flex;align-items:center;gap:.75rem;padding:.35rem 1.4rem;border:1px solid var(--acc);border-radius:10px;background:var(--hl);color:var(--ink);font:600 .92rem var(--fx)}.rec .msur svg{flex:none;width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--mute)}
 .rcch input{width:4.6rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 .9rem var(--fx)}
-.rec button:disabled,.rcch input:disabled{opacity:.5;cursor:default}
+.rcex{display:flex;flex-direction:column;align-items:center;gap:.45rem}.rcex small{color:var(--mute);font:500 .84rem/1.45 var(--fx);text-align:center}
+.rcplus{color:var(--mute);font:500 .84rem var(--fx);text-align:center}.rcplus summary{padding:.2rem .4rem;cursor:pointer}.rcplus>div{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;margin-top:.6rem;text-align:start}
+.rec button:disabled,.rec input:disabled{opacity:.5;cursor:default}
+.rec[data-e=ecoute] :is(.intro,.rcopt,.rcleg,.note){display:none}   /* pendant l'écoute : le texte, et rien d'autre */
 .rcp{min-height:14rem;padding:1.6rem 1.6rem 2rem;border-radius:16px;background:var(--card)}
 .rct{display:flex;flex-direction:column;align-items:center;gap:.2rem;margin:0 0 .8rem}.rct .ar{color:var(--acc);font-size:1.7rem;font-weight:400;line-height:1.6}.rct small{color:var(--mute);font:500 .8rem var(--fx)}
-.rcs+.rcs{margin-top:2rem}
+.rcs+.rcs{margin-top:2rem}.rcba{margin:0 0 .5rem;color:var(--ar,var(--ink));font-size:clamp(1.4rem,2.8vw,1.8rem);line-height:2.1;text-align:center}
 .rctx{margin:0;color:var(--ar,var(--ink));font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:2.3;text-align:justify;text-align-last:center}
-.rcm{opacity:0;border-radius:.3em;transition:opacity .35s,color .25s,background-color .25s}
-.rcp.txt .rcm{opacity:.28}.rcp .rcm.aide{opacity:.55}.rcp .rcm.vu{opacity:1}
-.rcp .rcm.ici{color:var(--acc)}
-.rcp .rcm.faux,.rcp .rcm.oubli{opacity:1;color:#e5484d;background:#e5484d1f}.rcp .rcm.oubli{text-decoration:underline dotted;text-underline-offset:.35em}
-.rcp .rcm.ajout{background:#d9912b2e}
+.rcm{padding:0 .08em;border-radius:.3em;scroll-margin-top:24vh;transition:color .25s,background-color .25s}
+.rcm:not(.vu){-webkit-text-fill-color:transparent;user-select:none;-webkit-user-select:none}
+.rcp.txt .rcm:not(.vu){-webkit-text-fill-color:color-mix(in srgb,var(--ink) 28%,transparent)}.rcp .rcm.aide:not(.vu){-webkit-text-fill-color:color-mix(in srgb,var(--ink) 60%,transparent)}
+.rcm.vu{cursor:pointer;animation:rcvu .35s}@keyframes rcvu{from{opacity:0}}
+.rcm.ici{background:linear-gradient(var(--acc),var(--acc)) 50% 100%/100% 2px no-repeat}.rcm.ici.dit{background-size:100% 4px}
+.rcp .rcm:is(.faux,.oubli),.rcp .rcm:is(.faux,.oubli) .tj{color:var(--rou)}.rcm:is(.faux,.oubli){background-color:color-mix(in srgb,var(--rou) 14%,transparent)}
+.rcm:is(.oubli,.doute,.corrige,.passe){text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:.35em}.rcm.doute{text-decoration-color:var(--ora)}.rcm.corrige{text-decoration-color:var(--ver)}.rcm.passe{opacity:.5}
+.rcleg{margin:.7rem 0 0;color:var(--mute);font:500 .8rem/1.5 var(--fx);text-align:center}.rcleg b{font-weight:700;text-underline-offset:.3em}.rcleg b:nth-of-type(1){color:var(--rou)}.rcleg b:nth-of-type(2){text-decoration:underline dotted 2px var(--ora)}.rcleg b:nth-of-type(3){text-decoration:underline dotted 2px var(--ver)}
 .rcn{color:var(--acc);font-size:.62em;opacity:.6;margin:0 .25em}.rcn::before{content:"﴿"}.rcn::after{content:"﴾"}
 .rcvide{margin:4rem auto;max-width:26rem;color:var(--mute);text-align:center}
-.rcbas{position:sticky;bottom:.8rem;z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6rem;width:fit-content;max-width:100%;margin:1.2rem auto 0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 14px 40px -18px #000}
-.rcet{color:var(--mute);font:500 .86rem/1.4 var(--fx);text-align:center}.rcet:empty{display:none}
+.rcbas{position:sticky;bottom:calc(.8rem + env(safe-area-inset-bottom));z-index:5;display:flex;flex-direction:column;align-items:center;gap:.6rem;width:fit-content;max-width:min(100%,34rem);margin:1.2rem auto 0;padding:.8rem 1rem;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 14px 40px -18px #000}
+.rcet{color:var(--mute);font:500 .86rem/1.4 var(--fx);text-align:center}.rcet:empty{display:none}.rcet[data-t=non]{color:var(--ink);font-weight:700}
 .rcbar{width:15rem;max-width:100%;height:.35rem;border-radius:99px;background:var(--line);overflow:hidden}.rcbar i{display:block;width:0;height:100%;background:var(--acc);transition:width .2s}
 .rcact{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem}
 .rcgo{--niv:0;display:inline-flex;align-items:center;gap:.6rem;padding:.75rem 1.3rem;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:700 .95rem var(--fx);cursor:pointer}
-.rcgo i{width:1.2rem;height:1.2rem;background:currentColor;-webkit-mask:url(img/icones/micro.svg) center/contain no-repeat;mask:url(img/icones/micro.svg) center/contain no-repeat}
-.rcgo[data-e=ecoute]{background:#e5484d;color:#fff;box-shadow:0 0 0 calc(var(--niv)*.7rem) #e5484d40;transition:box-shadow .08s linear}
+.rcgo i{flex:none;width:1.2rem;height:1.2rem;background:currentColor;-webkit-mask:url(img/icones/micro.svg) center/contain no-repeat;mask:url(img/icones/micro.svg) center/contain no-repeat}
+.rcgo[data-e=ecoute]{background:var(--rou);color:#fff;box-shadow:0 0 0 calc(var(--niv)*.7rem) color-mix(in srgb,var(--rou) 25%,transparent);transition:box-shadow .08s linear}
 .rcind{padding:.6rem 1rem;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font:600 .86rem var(--fx);cursor:pointer}
+/* la carte d'un mot : ce qui ne va pas, et de quoi le corriger */
+.rcf{width:100%;max-height:52vh;overflow-y:auto;padding:.2rem .2rem .8rem;border-bottom:1px solid var(--line);text-align:center;font-family:var(--fx);--et:var(--rou)}.rcf[data-e=doute]{--et:var(--ora)}.rcf[data-e=juste]{--et:var(--ver)}
+.rcfh{display:flex;align-items:center;justify-content:center;gap:.6rem;position:relative;min-height:1.8rem}.rcfh b{color:var(--et);font-size:.86rem;letter-spacing:.04em}.rcfh small{color:var(--mute);font-size:.78rem}
+.rcfx{position:absolute;right:0;top:0;width:2rem;height:2rem;padding:0;border:0;color:var(--mute);font-size:1.4rem;line-height:1}
+.rcfm{margin:.1rem 0 .3rem;color:var(--ar,var(--ink));font-size:2.5rem;line-height:1.9}.rcfm mark{background:none;color:var(--et)}
+.rcfs{margin:0 0 .4rem;color:var(--mute);font-size:.84rem}
+.rcfl{display:flex;flex-direction:column;gap:.55rem;width:fit-content;max-width:100%;margin:0 auto .8rem;padding:0;list-style:none;text-align:start}
+.rcfl li{display:flex;gap:.6rem;font-size:.9rem;line-height:1.45}.rcfl .dot{margin-top:.35rem}.rcfl p{margin:.1rem 0 0;color:var(--mute)}.rcfl .ar{font-size:1.25em;line-height:1.3;color:var(--ink)}
+.rcfb{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem}.rcfb button{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem .85rem;font-size:.82rem}
+.rcfb svg{flex:none;width:.95rem;height:.95rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rcfb.aide #rcf1{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* le bilan */
+.rcbil{margin:1.2rem 0 0;padding:1.4rem 1.2rem 1.6rem;border-radius:16px;color:var(--ink);font-family:var(--fx);text-align:center}.rcbil p{margin:.4rem 0;color:var(--mute)}.rcbil h3{margin:1.6rem 0 .7rem;font:700 1rem var(--fx)}
+.rcnote b{color:var(--ink);font-size:2.4rem;line-height:1.1}.rcnote span{font-size:1.2rem}
+.rcrg{display:grid;gap:.6rem;max-width:30rem;margin:0 auto;padding:0;list-style:none;text-align:start}.rcrg li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.2rem .6rem;font-size:.88rem}
+.rcjg{grid-column:2/4;height:.3rem;border-radius:99px;background:var(--line);overflow:hidden}.rcjg i{display:block;height:100%;background:var(--acc)}
+.rcmots{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:0;padding:0;list-style:none}
+.rcmots button{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .9rem .6rem;border:1px solid var(--line);border-bottom:2px solid var(--rou);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}.rcmots.doute button{border-bottom-color:var(--ora)}
+.rcmots .ar{font-size:1.5rem;line-height:1.7}.rcmots small{color:var(--mute);font:500 .76rem var(--fx)}
+.rcexpo{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding-top:1.2rem}.rcexpo small{max-width:26rem;font-size:.8rem;line-height:1.45}
 .rec [hidden]{display:none}
-.rcbil{margin:1.2rem 0 0;color:var(--ink);font-family:var(--fx);text-align:center}.rcbil p{margin:.5rem 0;color:var(--mute)}
-.rcbil ul{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:0;padding:0;list-style:none}
-.rcbil li button{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.4rem .9rem .6rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
-.rcbil li .ar{font-size:1.5rem;line-height:1.7}.rcbil li small{color:var(--mute);font:500 .74rem var(--fx)}
-@media(max-width:640px){.rcp{padding:1.1rem .9rem 1.4rem}}
-@media(prefers-reduced-motion:reduce){.rcm,.rcgo{transition:none}}
+@media(max-width:640px){.rcp{padding:1.1rem .9rem 1.4rem}.rcbas{padding:.7rem .8rem}.rcfm{font-size:2.1rem;line-height:1.75}}
+@media(prefers-reduced-motion:reduce){.rcm,.rcgo{transition:none}.rcm.vu{animation:none}}
 /* (v302) « Rester connecté » (piste grise, petit bouton bleu) ; la page « Confirmez votre adresse » ; l'avis « Mettre à jour » (synchro.js) */
 .cprs{display:flex;align-items:center;gap:.6rem;align-self:flex-start;padding:.2rem 0;border:0;background:none;color:var(--mute);font:500 .86rem var(--fx);cursor:pointer}
 .cprs:hover,.cprs[aria-checked=true]{color:var(--ink)}
@@ -2571,9 +2595,9 @@ function b3fin(){if(ACC){ACC();ACC=null}if(B3D){B3D.fin();B3D=null}document.docu
 /* ----- pratique et vocabulaire (#priere, #ablutions, #horaires, #noms, #mots) : pratique.js, chargé à la demande ----- */
 let pPRAT=null;
 const chargePRAT=()=>pPRAT||(pPRAT=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="pratique.js";s.onload=ok;s.onerror=()=>{pPRAT=null;s.remove();ko()};document.head.appendChild(s)}));
-// (v304) « Réciter » : reciter.js, à la demande
+// (v304) « Réciter » : reciter.js, à la demande ; avec lui, son juge (v305 : reciter-juge.js, que des calculs)
 var pREC=null;   // (var : leave() peut le lire avant cette ligne)
-const chargeREC=()=>pREC||(pREC=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="reciter.js";s.onload=ok;s.onerror=()=>{pREC=null;s.remove();ko()};document.head.appendChild(s)}));
+const chargeREC=()=>pREC||(pREC=Promise.all(["reciter-juge.js","reciter.js"].map(f=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=f;s.async=false;s.onload=ok;s.onerror=()=>{s.remove();ko()};document.head.appendChild(s)}))).catch(e=>{pREC=null;throw e}));
 async function reciter(n){leave("reciter");app.innerHTML=`<div class="wrap">${retour("",nv(0))}<p class="mu">…</p></div>`;
   try{await chargeREC()}catch(e){if(/^#reciter/.test(location.hash))err();return}
   if(/^#reciter/.test(location.hash))REC.page(n)}
