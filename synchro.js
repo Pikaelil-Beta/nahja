@@ -74,7 +74,7 @@ const CPT=(()=>{
       for(let i=0;i<k;i++)g.set(FB.doc(FB.db,"comptes",uid,"progres",i?id+"~"+i:id),{v:v.slice(i*MORC,(i+1)*MORC),n:k,maj});
       await g.commit()}
     if(b)await b.commit()}
-  const calme=()=>/^(#|#compte)?$/.test(location.hash)&&!ntBr&&Date.now()-(+sessionStorage.getItem("nahja#rech")||0)>1e4;
+  const calme=()=>/^(#|#compte)?$/.test(location.hash)&&!ntBr&&!document.getElementById("ntp")&&Date.now()-(+sessionStorage.getItem("nahja#rech")||0)>1e4;   // (pas pendant qu'on écrit : brouillon, ou carnet ouvert à gauche)
 
   // o.prend : appliquer tout de suite ce qui vient du compte ; o.ferme : seulement envoyer (avant de se déconnecter)
   async function passe(o){const u=pret();if(!u||gele)return;

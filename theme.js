@@ -6,8 +6,7 @@
   st.textContent=
    // Solaire (v239) : le contraire de Lunaire, une lumière dorée qui tombe d'en haut (fond crème doré, encre brun profond, or ambré)
    `[data-theme=solaire]{--bg:#fbf0d2;--card:#fff7e0;--ink:#3a2405;--mute:#86622a;--line:#ebd49c;--acc:#b56a00;--hl:#f7e0a2;--hl2:rgba(214,148,18,.2);${Lt}}`+
-   `[data-theme=solaire] body,.pv[data-theme=solaire]{background:radial-gradient(ellipse 110% 65% at 50% -12%,#fffdf2 0%,#fff3c9 32%,rgba(251,240,210,0) 72%) fixed,var(--bg)}`+
-   `.pv[data-theme=solaire]{background-attachment:scroll}`+
+   `html[data-theme=solaire]{--lum1:radial-gradient(110vw 70vh at 50% -12vh,#fffdf2 0%,#fff3c9 32%,rgba(251,240,210,0) 72%)}.pv[data-theme=solaire]{--lum1:radial-gradient(ellipse 110% 65% at 50% -12%,#fffdf2 0%,#fff3c9 32%,rgba(251,240,210,0) 72%)}`+
    `[data-theme=bordeaux]{--bg:#1f0f14;--card:#2a161d;--ink:#ecd9d2;--mute:#a98a86;--line:#432630;--acc:#d9a07a;--hl:#3a1d27;--hl2:rgba(217,160,122,.17);${D}}`+
    `[data-theme=solaire] .duo .dessous{color:#c2410c}`;
   document.head.appendChild(st);
@@ -104,7 +103,58 @@
   const F3={tw:36,th:14,cs:26,
     tile:'<path d="M0 5H36"/><path d="M0 8.5H36" stroke-width=".5"/><path d="M18 2.2L20.2 5 18 7.8 15.8 5Z" fill="#000" stroke="none"/>',
     corner:'<path d="M26 5H5V26"/><path d="M26 8.5H8.5V26" stroke-width=".5"/><rect x="11" y="11" width="8" height="8" stroke-width=".9"/><rect x="11" y="11" width="8" height="8" transform="rotate(45 15 15)" stroke-width=".9"/><circle cx="15" cy="15" r="1.2" fill="#000" stroke="none"/><path d="M5 1.8L8.2 5 5 8.2 1.8 5Z" fill="#000" stroke="none"/>'};
-  const FR={liane:F1,grimpe:F2(0),etoiles:F3};
+  // 4) mushaf (v307) : le trait du cadre, et un filet fin dedans qui se creuse dans chaque coin autour d'une petite étoile à 8 branches
+  const et8=(x,y,R,k=.74)=>`<path d="M${Array.from({length:16},(_,i)=>{const a=(i*22.5-90)*Math.PI/180,q=i%2?R*k:R;return(x+q*Math.cos(a)).toFixed(2)+" "+(y+q*Math.sin(a)).toFixed(2)}).join("L")}Z" fill="#000" stroke="none"/>`;
+  const F4={tw:36,th:16,cs:40,tile:'<path d="M0 11.5H36" stroke-width=".9"/>',
+    corner:'<path d="M40 11.5H27A15.5 15.5 0 0 1 11.5 27V40" stroke-width=".9"/>'+et8(16.8,16.8,4.4)};
+  const FR={mushaf:F4,liane:F1,grimpe:F2(0),etoiles:F3};
+
+  // ----- cadre d'un nom de sourate (v307) -----
+  // Un bandeau comme en tête des sourates dans les mushafs (dessin original) : deux filets, un cartouche au milieu et, à chaque bout, un panneau :
+  // une amande avec l'étoile à 8 branches, un croissant, une rosace. Tout est calculé pour une hauteur de 100. Trois morceaux : les deux bouts
+  // gardent leurs proportions, le milieu (les filets) s'étire ; le bandeau prend donc n'importe quelle largeur (.cds, .cs dans index.html).
+  // long : le bout complet (2,66 de large pour 1 de haut) ; court : la rosace seule (1,44) ; num : la place de l'étoile du numéro (1,44)
+  const CDS=(()=>{
+    const tour=(d,n,o=0,p="")=>Array.from({length:n},(_,i)=>`<path transform="rotate(${o+i*360/n})"${p} d="${d}"/>`).join("");
+    const pts=a=>a.map(([x,y,q=1.7])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#000" stroke="none"/>`).join("");
+    const mir=c=>c+`<g transform="matrix(1 0 0 -1 0 100)">${c}</g>`,t13=' stroke-width="1.3"';   // (le bas : reflet du haut)
+    const rosace=m=>`<g transform="translate(${m} 50)"><circle r="30"/>${tour("M0-5.1C6-10.8 5.1-18 0-22.8C-5.1-18-6-10.8 0-5.1Z",8,0,t13)}${tour("M0-18.9V-19.1",8,22.5,' stroke-width="3.2"')}<circle r="3.9"${t13}/></g>`;
+    const bord=w=>`<path d="M${w} 2H11A9 9 0 0 0 2 11V89A9 9 0 0 0 11 98H${w}" stroke-width="2.4"/>`;
+    const bout=(c,w)=>`<path d="M${w} 12H${c+17}L${c+8} 20H${c}A30 30 0 0 0 ${c} 80H${c+8}L${c+17} 88H${w}" stroke-width="1.9"/>`;   // le bout rond du cartouche, et sa petite marche
+    const panneau=m=>`<path d="M19 12H${m}A38 38 0 0 1 ${m} 88H19L12 81V19Z" stroke-width="1.9"/>`;
+    const coin=m=>mir(`<path d="M${m+25} 13.5H${m+73}C${m+59} 17 ${m+49} 25 ${m+42} 36.5C${m+38.5} 26.5 ${m+33} 19 ${m+25} 13.5Z"${t13}/>`+pts([[m+44,21,1.8]]));   // entre le panneau et le cartouche
+    const S=(w,c)=>[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 100" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">`,c,"</svg>"];
+    const long=S(266,bord(266)+panneau(172)+
+      `<path d="M20 50C35 28 52 19.5 72 19.5S107 28 121 50C107 72 92 80.5 72 80.5S35 72 20 50Z"/><path d="M29.5 50C42 33 56 26 72 26S101 33 111.5 50C101 67 88 74 72 74S42 67 29.5 50Z" stroke-width="1.1"/>`+
+      `<path d="M60.5 38.5H83.5V61.5H60.5Z"/><path transform="rotate(45 72 50)" d="M60.5 38.5H83.5V61.5H60.5Z"/><circle cx="72" cy="50" r="5"/>`+pts([[72,50,1.8],[45,50,1.8],[98.5,50,1.8]])+
+      mir(`<path d="M20 18H50C38 22 28 29 20 39.5Z"${t13}/><path d="M95 18H137C130.5 24.5 126 32 124 41C116.5 31.5 107 23.5 95 18Z"${t13}/>`+pts([[27,24.5],[122,25,1.8]]))+
+      `<path d="M146 21.5C133 33 126.5 41 126.5 50S133 67 146 78.5C138.5 69 135.5 60 135.5 50S138.5 31 146 21.5Z"${t13}/>`+rosace(172)+coin(172)+bout(246,266));
+    const court=S(144,bord(144)+panneau(50)+mir(`<path d="M18 18H33C26.5 21.5 21.5 26.5 18 33Z"${t13}/>`)+rosace(50)+coin(50)+bout(124,144));
+    const num=S(144,bord(144)+mir(`<path d="M11 11H30C22 15 15 22 11 30Z"${t13}/><path d="M72 12H123C109 16 99 24.5 92 37C88 26 81 17.5 72 12Z"${t13}/>`+pts([[16.5,16.5,1.6],[93,21,1.8]]))+bout(124,144));
+    const g=a=>a.join(""),d=(a,w)=>`${a[0]}<g transform="matrix(-1 0 0 1 ${w} 0)">${a[1]}</g>${a[2]}`;   // (à droite : le même, retourné)
+    return{lg:g(long),ld:d(long,266),cg:g(court),cd:d(court,144),ng:g(num),nd:d(num,144),
+      m:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 100" preserveAspectRatio="none" fill="none" stroke="#000"><path d="M0 2H10M0 98H10" stroke-width="2.4"/><path d="M0 12H10M0 88H10" stroke-width="1.9"/></svg>'};
+  })();
+
+  // ----- le fond (v307) : des traits de construction, comme sur le plan d'un architecte ou la trame d'un tissu -----
+  // Une tuile de 20 × 16 cases de 68 px qui se répète sans raccord : de longs traits tirés à la règle, des bandes de cases hachurées, quelques repères en croix.
+  // Toujours le même dessin (tirage fixe). Il est dans le fond de la page, comme imprimé sur le papier : il défile avec elle et ne coûte rien.
+  // c = couleur des traits, K = leur force ; nx, ny = nombre de cases (une petite tuile pour les vignettes de la fenêtre Personnalisation)
+  const plan=(c,K,nx=20,ny=16)=>{
+    const r=rnd(77),P=68,W=P*nx,H=P*ny,T=["","","",""],ent=(a,b)=>Math.floor(a+r()*(b-a+1)),
+      h=(x,y,l,k)=>T[k]+=`M${x} ${y}.5h${l}`,v=(x,y,l,k)=>T[k]+=`M${x}.5 ${y}v${l}`;
+    for(let x=ent(20,70);x<W-10;x+=ent(70,190)){v(x,0,H,r()<.3?2:1);if(r()<.35)v(x+ent(4,7),0,H,0)}
+    for(let y=ent(20,70);y<H-10;y+=ent(70,190)){h(0,y,W,r()<.3?2:1);if(r()<.35)h(0,y+ent(4,7),W,0)}
+    const bv=[2,3,9,14,18],bh=[2,6,7,11,14];
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=bv.includes(i),b=bh.includes(j);if(r()>(a&&b?.92:a?.5:b?.42:.05))continue;
+      const X=i*P,Y=j*P,f=()=>r()<.7?0:r()<.8?1:2;
+      if(a||r()<.6)for(let x=ent(1,5);x<P;x+=ent(5,9))v(X+x,Y,P,f());
+      if(b||r()<.6)for(let y=ent(1,5);y<P;y+=ent(5,9))h(X,Y+y,P,f())}
+    for(let n=0;n<nx*ny/36;n++){const x=ent(1,nx-1)*P,y=ent(1,ny-1)*P;h(x-6,y,13,3);v(x,y-6,13,3)}
+    const g=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" fill="none" stroke="${c}">${T.map((d,k)=>`<path d="${d}" stroke-opacity="${(K*[.5,.85,1.3,2][k]).toFixed(3)}"/>`).join("")}</svg>`;
+    return`url("data:image/svg+xml,${g.replace(/"/g,"'").replace(/[%#<>]/g,encodeURIComponent)}")`};
+  // la couleur et la force des traits de chaque style ; un style créé prend sa couleur d'accent
+  const TR={green:["#d2b565",.075],black:["#c9c9c5",.07],solaire:["#b56a00",.1],bordeaux:["#d9a07a",.08]};
 
   // séparateur central (même vocabulaire floral) et pétale du curseur de volume
   const LH='<path d="M25 8C21 8 19.5 5 15.5 5.2C12 5.4 11 9 13.8 10C16 10.8 17.2 8.5 15.6 7.6"/><path d="M23 7.3C22 4.3 18.7 2.8 15.8 3.3C16.8 5.8 19.8 7.3 23 7.3Z" fill="#000"/><path d="M20.5 8.8C19.5 11.6 16.5 13 13.5 12.5C14.5 10.2 17 8.8 20.5 8.8Z"/>';
@@ -119,7 +169,12 @@
   const big=K=>`html[data-cadre=${K}] .pnw::after,html[data-cadre=${K}] #wc::after,html[data-cadre=${K}] .cadre::after,.pvc[data-cadre=${K}]::after`;
   const fs=document.createElement("style");
   fs.textContent=`:root{--o-tl:${U(corner(""))};--o-tr:${U(corner("matrix(-1 0 0 1 64 0)"))};--o-bl:${U(corner("matrix(1 0 0 -1 0 64)"))};--o-br:${U(corner("matrix(-1 0 0 -1 64 64)"))};`+
-     Object.keys(FR).map(K=>`--o-${K}:${U(frame(FR[K]))};--o-${K}-s:${U(frame(FR[K],.62))};`).join("")+`--o-grimpe-2:${U(frame(F2(1)))};--o-grimpe-3:${U(frame(F2(2)))};--o-div:${U(div)};--o-fl:${U(fl)}}`+
+     Object.keys(FR).map(K=>`--o-${K}:${U(frame(FR[K]))};--o-${K}-s:${U(frame(FR[K],.62))};`).join("")+`--o-grimpe-2:${U(frame(F2(1)))};--o-grimpe-3:${U(frame(F2(2)))};--o-div:${U(div)};--o-fl:${U(fl)};${Object.keys(CDS).map(k=>`--o-c${k}:${U(CDS[k])}`).join(";")}}`+
+   // le fond de la page (--fond ; il sert aussi aux écrans entiers : Réciter, menu du carnet) : une lumière douce en haut à gauche, une autre, couleur d'accent, à droite tous les deux écrans, et les traits de construction
+   `:root{--lum1:radial-gradient(54rem 30rem at 0 0,color-mix(in srgb,var(--ink) 5%,transparent),transparent);--lum2:radial-gradient(62vw 46% at 100% 50%,color-mix(in srgb,var(--acc) 7%,transparent),transparent);--fond:var(--lum1) 0 0/100% 110vh no-repeat,var(--lum2) 0 0/100% 210vh repeat-y,var(--plan,linear-gradient(transparent,transparent)) 0 0/1360px 1088px,var(--bg)}`+
+   `html{background:var(--fond);transition:background-color .25s}html>body{background:none}`+
+   `.pv,.pvc{--lum1:linear-gradient(transparent,transparent);background:var(--lum1),var(--plan,linear-gradient(transparent,transparent)) 0 0/204px 170px,var(--bg)}`+
+   `@media print{html{background:none}}`+
    `.pnw,.pvc,.cadre,.fp{position:relative}`+
    `${SEL}{content:"";position:absolute;inset:-6px;pointer-events:none;z-index:2;background:var(--orn,var(--fr,var(--acc)))}`+
    mk(SEL,m1)+
@@ -133,6 +188,9 @@
    // liane grimpante : les cadres voisins (portes de l'accueil…) et les fenêtres prennent une autre variante, pour ne jamais se ressembler
    mk(`html[data-cadre=grimpe] .cadre:not(details):nth-child(3n+2)::after,html[data-cadre=grimpe] .pnw::after`,`var(--o-grimpe-2) 0 0/100% 100% no-repeat`)+
    mk(`html[data-cadre=grimpe] .cadre:not(details):nth-child(3n+3)::after,html[data-cadre=grimpe] #wc::after`,`var(--o-grimpe-3) 0 0/100% 100% no-repeat`)+
+   // mushaf (v307) : les deux filets ont le même ton, adouci ; en petit, le filet reste à 4 px du bord
+   `${big("mushaf")}{opacity:.6}html[data-cadre=mushaf] .cadre{border-color:color-mix(in srgb,var(--fr,var(--acc)) 62%,transparent)}`+
+   `html[data-cadre=mushaf] details.cadre::after,.fp[data-cadre=mushaf]::after{inset:-3.7px;opacity:.75}`+
    `${big("min")},.fp[data-cadre=min]::after{display:none}`+
    `#wc::after{inset:-6px}`+
    // légende du tajwid : toujours « coins ornés », quel que soit le contour choisi
@@ -148,16 +206,30 @@
   // variables CSS déduites des 4 couleurs choisies (+ texte arabe optionnel)
   const vars=c=>{const a=hex2(c.acc);return{"--bg":c.bg,"--ink":c.ink,"--mute":c.mute,"--acc":c.acc,"--card":mixc(c.bg,c.ink,.07),"--line":c.line||mixc(c.bg,c.ink,.18),"--hl":mixc(c.bg,c.acc,.14),"--hl2":`rgba(${a[0]},${a[1]},${a[2]},.17)`,"--ar":c.ar||c.ink,...(hex2(c.fr)?{"--fr":c.fr}:{}),...(hex2(c.orn)?{"--orn":c.orn}:{})}};
   const names=["--bg","--card","--ink","--mute","--line","--acc","--hl","--hl2","--ar","--fr","--orn"];
-  window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars};
+  // les traits de construction d'un style (son nom, ou ses couleurs) ; mini = la petite tuile des vignettes
+  const MEM={};let traitsVus="";
+  const traits=(x,mini)=>{const[c,k]=typeof x==="string"?TR[x]||TR.black:[hex2(x.acc)?rgb2(hex2(x.acc)):"#888888",lum(x.bg)>.4?.1:.075],n=c+k+(mini?"m":"");
+    const f=()=>mini?plan(c,k*1.7,6,5):plan(c,k);return typeof x==="string"?MEM[n]||(MEM[n]=f()):f()};
+  window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars,traits};
+  /* ----- la neige (v307) ----- du 1er décembre au 6 janvier, si on l'a choisie (engrenage > « Neige », S.neige) : neige.js, chargé seulement alors.
+     NJ.hiver() : est-ce la période ? NJ.neige(S,tombe) : elle tombe ou s'arrête, aux couleurs du thème (applyTheme l'appelle à chaque page et à chaque
+     changement de thème) ; tombe : on vient de la choisir, elle arrive par le haut. NJ.neigeV : ce qu'on veut (0 non, 1 oui, 2 par le haut), lu par neige.js. */
+  NJ.hiver=()=>{const d=new Date(),m=d.getMonth();return m===11||m===0&&d.getDate()<7};
+  NJ.neige=(S,tombe)=>{NJ.neigeV=S&&S.neige&&NJ.hiver()?tombe?2:1:0;if(window.NEIGE){NJ.neigeV?NEIGE.part(tombe):NEIGE.arrete();return}
+    if(!NJ.neigeV||document.getElementById("neigejs"))return;const s=document.createElement("script");s.id="neigejs";s.src="neige.js";s.onerror=()=>s.remove();document.head.appendChild(s)};
   window.applyTheme=function(S){
     if(S.theme==="pourpre"||S.theme==="grenat")S.theme="bordeaux";   // styles retirés en v33 : on passe au plus proche
     S.theme={gray:"black",bleu:"black",light:"solaire",sepia:"solaire"}[S.theme]||S.theme;   // styles retirés en v239
     if(S.cadre==="vigne")S.cadre="liane";                             // « vigne » renommée en v38
-    const d=document.documentElement,s=d.style;names.forEach(n=>s.removeProperty(n));d.dataset.cadre=S.cadre||"grimpe";
+    const d=document.documentElement,s=d.style;names.forEach(n=>s.removeProperty(n));
+    if(!S.neuf307){S.neuf307=1;S.cadre="mushaf"}                      // (v307) les thèmes refaits : tout le monde passe une fois au contour « Mushaf » ; les anciens restent au choix
+    d.dataset.cadre=S.cadre||"mushaf";
     const c=S.theme==="custom"&&S.cust&&hex2(S.cust.bg)&&hex2(S.cust.ink)&&hex2(S.cust.mute)&&hex2(S.cust.acc)?S.cust:null;
-    if(!c){d.dataset.theme=S.theme==="custom"?"black":S.theme;return}
+    const traits=NJ.traits(c||(S.theme==="custom"?"black":S.theme));if(traits!==traitsVus)s.setProperty("--plan",traitsVus=traits);
+    if(!c){d.dataset.theme=S.theme==="custom"?"black":S.theme;NJ.neige(S);return}
     d.dataset.theme=lum(c.bg)>.4?"light":"black";   // palette des couleurs du tajwid adaptée au fond
     const v=vars(c);for(const k in v)s.setProperty(k,v[k]);
+    NJ.neige(S);
   };
 })();
 /* ----- une fois par visite (v159) -----
@@ -175,6 +247,8 @@
   vit();["pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,vit,{passive:true,capture:true}));
   NJ.uneFois=k=>{const n=Date.now();if(n-(+lit(ACT)||0)>INACTIF)nouvelle();met(ACT,String(n));der=n;
     if(lit(VU+k))return false;met(VU+k,"1");return true};
+  // (v307) déjà fait pendant cette visite ? (sans le noter)
+  NJ.dejaVu=k=>{if(Date.now()-(+lit(ACT)||0)>INACTIF)nouvelle();return!!lit(VU+k)};
 })();
 /* ----- polices (v269) : la machine à écrire (Courier Prime, --fx) pour tout le texte en français, sur toutes les pages ;
    les titres en Fraunces (--ft), car la machine à écrire rend mal en gros titre. L'arabe garde ses polices (classes .ar, .a, lang=ar).

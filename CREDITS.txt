@@ -40,7 +40,14 @@ Bibliothèque 3D (bibliotheque.js, v285)
 Comptes et sauvegarde en ligne (synchro.js, v302)
 - Firebase JavaScript SDK (https://github.com/firebase/firebase-js-sdk, Google), licence Apache 2.0 : lib/firebase/nahja-firebase.js (seulement les parties utiles, réunies en un fichier), avec sa licence dans lib/firebase/LICENSE.
 
-Réciter (reciter.js, reciter-juge.js, v305)
+Thèmes (theme.js, v307)
+- Cadres des noms de sourates, contour « Mushaf » et traits de construction du fond : dessinés en code par NAHJĀ. L’idée vient de Tarteel (https://tarteel.ai) ; rien de ses dessins n’est repris.
+
+Réciter (reciter.js, reciter-juge.js, v305 et v306)
+- Page du mushaf : polices QCF V1 du Complexe du roi Fahd pour l’impression du Saint Coran (mushaf de Médine, 1405 H), téléchargées par le navigateur depuis Quran.com (verses.quran.foundation), sans changement. Aucune n’est dans le site.
+- Plan des pages (mushaf-pages.json) : calculé par NAHJĀ à partir de ces polices ; seul l’endroit où chaque ligne change vient de mushaf-layout (https://github.com/zonetecde/mushaf-layout).
+- Icônes de l’écran : dessinées par NAHJĀ.
+- La disposition de l’écran est inspirée de l’application Tarteel (https://tarteel.ai). NAHJĀ n’a aucun lien avec Tarteel ; ni son nom, ni son logo, ni ses images, ni son code ne sont repris.
 - Première oreille, qui suit la récitation : Tilawa 2.5.1 (https://github.com/yazinsai/tilawa, https://tilawa.dev), licence MIT : lib/tilawa/oreille.js (seulement les parties utiles, réunies en un fichier), avec sa licence (LICENSE) et les sources de ses données (NOTICE.md). Le modèle (v3, léger) est téléchargé depuis tilawa.dev.
 - Deuxième oreille, pour les lettres et le tajwid : Tajweed v2 de HisnLabs (https://huggingface.co/Hisnlabs/tajweed-v2), licence Apache 2.0, bâti sur whisper-base-ar-quran de Tarteel (https://huggingface.co/tarteel-ai/whisper-base-ar-quran), licence Apache 2.0, lui-même bâti sur Whisper d’OpenAI. Téléchargé depuis Hugging Face, sans changement.
 - Le juge, les explications et le bilan (reciter-juge.js, reciter.js) sont faits en code par NAHJĀ.

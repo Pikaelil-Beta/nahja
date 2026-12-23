@@ -1,4 +1,4 @@
-let ST={theme:"black",lang:"fr",cadre:"grimpe"};
+let ST={theme:"black",lang:"fr",cadre:"mushaf"};
 try{Object.assign(ST,JSON.parse(localStorage.getItem("nahja")||"{}"))}catch(e){}
 window.applyTheme?applyTheme(ST):(document.documentElement.dataset.theme=ST.theme);
 const L=(fr,en)=>ST.lang==="fr"?fr:en;

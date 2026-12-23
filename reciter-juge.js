@@ -55,7 +55,7 @@ const JUGE=(()=>{
 
   /* ---- 3. le suiveur ---- le meilleur chemin (Viterbi) dans les sons attendus : on a le droit de se tromper, de reprendre et de sauter, mais ça coûte.
      Il ne décide pas si un mot est juste ; il dit seulement lequel on vient de dire, et quand. */
-  const PRIX={C:4,D:3.5,G:2.2,X:2.5,faisceau:3,recul:5,debut:3.5,saut:5,parMot:1.2,maxSaut:12,avant:20,arriere:60,muet:4};
+  const PRIX={C:4,D:3.5,G:2.2,X:2.5,faisceau:3,tu:7,serre:2,recul:5,debut:3.5,saut:5,parMot:1.2,maxSaut:12,avant:20,arriere:60,muet:4};
   class Suiveur{
     constructor(M,o){this.M=M;this.o={...PRIX,...o};const n=M.length;this.ch=[];this.dep=M.map(()=>[]);let e=0;
       M.forEach((m,w)=>{const vu=new Map(),met=(u,f,pre)=>{const k=suiteDe(u)+pre;if(!u.length||vu.has(k))return;vu.set(k,1);this.dep[w].push(this.ch.length);this.ch.push({w,f,pre,u,L:u.length,e0:e});e+=2*u.length-1};
@@ -92,7 +92,8 @@ const JUGE=(()=>{
       return this.engage(w0,w1)}
     suite(r){const o=[];while(r>=0&&r!==this.fait){o.push(r);r=this.R[r].prev}return r===this.fait?o.reverse():null}
     // les mots sur lesquels tous les chemins encore possibles sont d'accord
-    engage(w0,w1){const viv=new Map(),met=(s,h)=>{if(s>-this.o.faisceau){const v=viv.get(h);if(v===undefined||s>v)viv.set(h,s)}};this.N.forEach((s,v)=>met(s,this.NH[v]));
+    // (on s'est tu : rien ne viendra plus les départager ; un chemin un peu moins bon ne fait plus attendre le dernier mot)
+    engage(w0,w1){const viv=new Map(),F=this.sil>this.o.tu?this.o.serre:this.o.faisceau,met=(s,h)=>{if(s>-F){const v=viv.get(h);if(v===undefined||s>v)viv.set(h,s)}};this.N.forEach((s,v)=>met(s,this.NH[v]));
       const tous=F=>{for(let w=w0;w<=w1;w++)for(const i of this.dep[w]){const c=this.ch[i];for(let x=c.e0;x<c.e0+2*c.L-1;x++)F(x)}};tous(x=>met(this.S[x],this.H[x]));
       const L=[...viv].sort((a,b)=>b[1]-a[1]).map(([h])=>this.suite(h)).filter(Boolean);if(!L.length)return[];const m=L[0];let k=0;while(k<m.length&&L.every(x=>k<x.length&&this.R[x[k]].w===this.R[m[k]].w))k++;
       const out=m.slice(0,k).map(r=>this.R[r]).map(r=>({w:r.w,t0:r.t0,t1:r.t1,f:this.ch[r.c].f,pre:this.ch[r.c].pre}));if(!k)return out;
@@ -105,6 +106,9 @@ const JUGE=(()=>{
     // le mot en train d'être dit, selon le meilleur chemin : w, i son atteint, t0 début
     encours(){let b=-1e9,x=-1,c0=null;this.N.forEach(s=>{if(s>b)b=s});const w0=Math.max(0,this.cur-this.o.arriere),w1=Math.min(this.M.length-1,this.cur+this.o.avant);for(let w=w0;w<=w1;w++)for(const i of this.dep[w]){const c=this.ch[i];for(let y=c.e0;y<c.e0+2*c.L-1;y++)if(this.S[y]>b){b=this.S[y];x=y;c0=c}}
       return x<0?null:{w:c0.w,i:(x-c0.e0)>>1,t0:this.T[x],pre:c0.pre,L:c0.L}}
+    // où commence le mot qui suit le dernier mot rendu, selon le meilleur chemin (ou null) : le silence qui vient après ce mot-là n'est pas une pause du mot d'avant
+    suivant(){let b=-1e9,h=-1,t=-1;this.N.forEach((s,v)=>{if(s>b){b=s;h=this.NH[v]}});const w0=Math.max(0,this.cur-this.o.arriere),w1=Math.min(this.M.length-1,this.cur+this.o.avant);for(let w=w0;w<=w1;w++)for(const i of this.dep[w]){const c=this.ch[i];for(let y=c.e0;y<c.e0+2*c.L-1;y++)if(this.S[y]>b){b=this.S[y];h=this.H[y];t=this.T[y]}}
+      const s=this.suite(h);return s&&s.length?this.R[s[0]].t0:t<0?null:t}
     // fin de l'écoute : le meilleur chemin l'emporte
     fin(){let b=-1e9,h=-1;this.N.forEach((s,v)=>{if(s>b){b=s;h=this.NH[v]}});this.ch.forEach((c,i)=>{const x=c.e0+2*c.L-2;if(this.S[x]>b){b=this.S[x];this.R.push({w:c.w,c:i,t0:this.T[x],t1:this.t,prev:this.H[x]});h=this.R.length-1}});
       const s=this.suite(h)||[];if(s.length){this.fait=s[s.length-1];this.cur=this.R[this.fait].w}return s.map(r=>this.R[r]).map(r=>({w:r.w,t0:r.t0,t1:r.t1,f:this.ch[r.c].f,pre:this.ch[r.c].pre}))}
@@ -232,7 +236,7 @@ const JUGE=(()=>{
     entend(b){const s=Uint8Array.from(b.db,d=>this.tait(d));this.lp.ajoute(b.lp);this.i1.ajoute(b.i1);this.gem.ajoute(b.gem);this.taf.ajoute(b.taf);this.sil.ajoute(s);const N=this.S.pousse(b.lp,s.length,s);this.n+=s.length;return this.range(N)}
     fin(){const N=this.range(this.S.fin(),1);return N}
     range(N,fini){const C=this.C;for(const c of N){const p=C[C.length-1];if(p&&p.ap===undefined)this.arretApres(p,c.t0+1,1);C.push({...c,m:this.M[c.w],av:p?p.ap:2})}
-      const d=C[C.length-1];if(d&&d.ap===undefined)this.arretApres(d,this.n,fini?2:0);return N}
+      const d=C[C.length-1];if(d&&d.ap===undefined){const s=fini?null:this.S.suivant();this.arretApres(d,s===null?this.n:Math.min(this.n,s+1),fini?2:0)}return N}
     // (un madd ou un son du nez tenu n'est pas une pause, ni la petite fermeture de la hamza qui suit)
     // une pause : 5 trames (200 ms) de silence ; 9 si le mot finit par une lettre qui se ferme (qalqala, lettre doublée) : son silence à elle n'est pas une pause, et son rebond vient après
     arretApres(c,f,su){const u=(c.m||this.M[c.w]).j,d=u[u.length-1],q0=this.M[c.w+1],tenu=LONG.includes(d.c)||d.n===2,hz=LONG.includes(d.c)&&q0&&q0.j[0].c==="ء";let k=u.length-1;while(k>0&&!CONS.includes(u[k].c))k--;const min=k>=0&&(QAL.includes(u[k].c)||u[k].g&&"ءتضكق".includes(u[k].c))&&u.length-k<3?9:5;
@@ -255,7 +259,7 @@ const JUGE=(()=>{
   }
   /* ---- 8. la leçon ---- ce qu'on montre, et ce qu'on exige.
      Un mot ne se montre que si les deux oreilles l'ont reconnu. strict : on reste sur le mot faux ou oublié tant qu'il n'est pas dit juste ; les mots dits après, justes, attendent et se montrent ensuite.
-     zero : même un doute (orange) compte comme une faute. Rend ce qui a changé : {w, e, c, v} avec e = juste, doute, faux, oubli, corrige, passe ; et {fin} quand tout est dit. */
+     zero : même un doute (orange) compte comme une faute. flou : le début du passage n'est pas sûr. Rend ce qui a changé : {w, e, c, v} avec e = juste, doute, faux, oubli, corrige, passe ; et {fin} quand tout est dit. */
   // pas ce mot-là : trop loin de ce qu'on entend, ou plus de la moitié des sons faux
   function autreChose(c,v){if(v<0||!c.foi)return true;const m=(c.foi[1]+c.foi[2])/2,k=new Set((c.F||[]).filter(f=>f.v===2&&f.r==="son").map(f=>f.k)).size;return v<2?m<-9:m<-7||k>c.u.length*.5||c.u.length<4&&k>1}
   class Lecon{
@@ -266,6 +270,8 @@ const JUGE=(()=>{
     // ce qui a été dit plus loin que le mot attendu, juste ou non : gardé une minute
     garde(w,x){this.plus.set(w,x)}
     prend(w){const x=this.plus.get(w);this.plus.delete(w);return x&&this.E.n-x.c.t1<1500?x:null}
+    // rien n'a encore été récité de ce passage (la basmala, dite avant, ne compte pas)
+    get neuf(){return this.pos===this.E.d0&&!this.e[this.pos]}
     // le mot attendu est passé : on avance, en montrant aussi ce qui a déjà été dit plus loin
     avance(o){while(this.pos<this.n&&(/juste|doute|corrige|passe/.test(this.e[this.pos])||!this.o.strict&&this.e[this.pos])){this.pos++;if(this.pos>=this.n||this.e[this.pos])continue;const d=this.prend(this.pos);if(!d)continue;if(d.v===2)this.essais[this.pos]++;this.met(this.pos,d.v===2?"faux":d.v?"doute":"juste",d,o)}
       this.E.S.cible=this.o.strict&&this.pos<this.n&&this.e[this.pos]?this.pos:-1;if(this.pos>=this.n&&!this.fini){this.fini=true;o.push({fin:true})}}
@@ -273,19 +279,24 @@ const JUGE=(()=>{
         if(autreChose(c,v0)){this.bruit++;if(w!==this.pos)continue;this.rates.set(w,c.t1);
           // juste après un mot reconnu, sans pause : c'est bien ce mot qui a été tenté, et mal dit
           if(this.der&&this.der.w===w-1&&c.t0-this.der.t1<30&&!this.e[w]){this.essais[w]++;this.met(w,"faux",{...x,autre:true},o);this.avance(o)}continue}
-        // le tout premier mot, mal dit : est-ce lui, ou parle-t-on d'autre chose ? S'il n'est pas net, on attend d'entendre la suite pour le marquer
-        if(!this.parti&&w===this.pos&&v===2&&(c.foi[1]+c.foi[2])/2<-3.5){this.bruit++;this.att=x;continue}
-        this.bruit=0;this.der=c;
-        if(w<this.pos){if(rouge){if(v===2)this.essais[w]++;this.met(w,v===2?"faux":"corrige",x,o)}continue}
-        if(w>this.pos){const a=this.att;if(!this.parti&&a&&w-this.pos<3&&c.t0-a.c.t1<75){this.essais[this.pos]++;this.met(this.pos,"faux",a,o)}
-          if(w-this.pos<40)this.garde(w,x);this.saut(w,x,o);if(w!==this.pos)continue;this.plus.delete(w)}
+        // le tout premier mot, mal dit : est-ce lui, ou parle-t-on d'autre chose ? S'il n'est pas net (ou si l'on a trouvé le passage en route), on attend d'entendre la suite pour le marquer
+        if(!this.parti&&w===this.pos&&v===2&&(this.o.flou||(c.foi[1]+c.foi[2])/2<-3.5)){this.bruit++;this.att=x;continue}
+        const av=this.der;this.bruit=0;this.der=c;
+        // un mot déjà passé. Rouge : corrigé, ou encore faux. Juste, puis faux en le répétant (à la suite du mot d'avant) : c'est une faute aussi. Redit juste : « redit », rien ne change. Sauté en commençant plus loin : on y revient
+        if(w<this.pos&&!this.e[w]){this.pos=w;this.fini=false}
+        if(w<this.pos){if(rouge||this.e[w]==="passe"){if(v===2)this.essais[w]++;this.met(w,v===2?"faux":"corrige",x,o)}
+          else if(v===2){if(av&&av.w===w-1&&c.t0-av.t1<30&&!this.admis.has(w)){this.essais[w]++;this.v[w]=2;this.premier[w]="faux";this.p[w]=c;this.pF[w]=c.F;this.met(w,"faux",x,o)}}
+          else if(!v&&this.e[w]==="doute")this.met(w,"juste",x,o);else o.push({w,e:"redit",...x});continue}
+        if(w>this.pos){const a=this.att;if(!this.parti&&a&&(!this.o.flou||(a.c.foi[1]+a.c.foi[2])/2>-2.5)&&w-this.pos<3&&c.t0-a.c.t1<75){this.essais[this.pos]++;this.met(this.pos,"faux",a,o);this.avance(o)}}
+        if(w>this.pos){if(w-this.pos<40)this.garde(w,x);this.saut(w,x,o);if(w!==this.pos)continue;this.plus.delete(w)}
         if(v===2)this.essais[w]++;this.met(w,v===2?"faux":rouge?"corrige":v?"doute":"juste",x,o);this.avance(o)}
       return o}
     // un mot plus loin que celui qu'on attendait : oubli certain si deux mots de suite l'ont été plus loin, si le mot dit est long et net, ou si le mot attendu a été dit autrement
     // (dans les secondes d'avant ; et tant que rien n'a été récité, un mot dit autrement ne prouve rien)
-    saut(w,x,o){const p=this.pos;if(/faux|oubli/.test(this.e[p]))return;const d=w-1>p&&this.plus.get(w-1),suite=d&&x.c.t0-d.c.t1<75||x.v<2&&x.c.u.length>5&&(x.c.foi[1]+x.c.foi[2])/2>-2.5,autre=x.c.t0-this.rates.get(p)<125;if(!suite&&!(autre&&this.parti))return;
-      if(this.o.strict){this.essais[p]++;this.met(p,"oubli",{autre},o);this.E.S.cible=p;return}
-      for(let i=p;i<w;i++)if(!this.e[i]){const d=this.prend(i);if(d){if(d.v===2)this.essais[i]++;this.met(i,d.v===2?"faux":d.v?"doute":"juste",d,o)}else{this.essais[i]++;this.met(i,"oubli",{autre:this.rates.has(i)},o)}}
+    // (rien n'a encore été récité, et l'on commence plus de trois mots plus loin, ou l'on a trouvé le passage en route (flou) : on part de là, sans rien compter comme oublié ; deux mots de suite, pour en être sûr)
+    saut(w,x,o){const p=this.pos;if(/faux|oubli/.test(this.e[p]))return;const d=w-1>p&&this.plus.get(w-1),deux=d&&x.c.t0-d.c.t1<75,suite=deux||x.v<2&&x.c.u.length>5&&(x.c.foi[1]+x.c.foi[2])/2>-2.5,autre=x.c.t0-this.rates.get(p)<125,plusLoin=this.neuf&&(w-p>3||this.o.flou);if(plusLoin?!deux:!suite&&!(autre&&this.parti))return;
+      if(this.o.strict&&!plusLoin){this.essais[p]++;this.met(p,"oubli",{autre},o);this.E.S.cible=p;return}
+      for(let i=p;i<w;i++)if(!this.e[i]){const d=this.prend(i);if(d){if(d.v===2)this.essais[i]++;this.met(i,d.v===2?"faux":d.v?"doute":"juste",d,o)}else if(!plusLoin){this.essais[i]++;this.met(i,"oubli",{autre:this.rates.has(i)},o)}}
       this.pos=w}
     // l'élève (ou son professeur) dit que c'était juste ; ou il passe le mot
     accepte(w){const o=[];this.met(w,"juste",{admis:true},o);this.F[w]=undefined;this.admis.add(w);if(w===this.pos)this.avance(o);return o}
@@ -295,12 +306,19 @@ const JUGE=(()=>{
   /* ---- 9. où est-on dans le Coran ? ---- (récitation libre) les suites de 5 sons entendues sont cherchées dans tout le texte ; l'endroit où elles s'alignent est le bon */
   class Repere{
     constructor(ref){this.ref=ref;const n=ref.ayahs.length;this.deb=new Int32Array(n+1);let t=0;ref.ayahs.forEach((y,i)=>{this.deb[i]=t;t+=y.p.length-y.w.length+1});this.deb[n]=t;const S=this.S=new Uint8Array(t);let k=0;for(const y of ref.ayahs)for(const c of y.p)if(c!=="|")S[k++]=VID[c];
-      const C=this.cles=new Uint32Array(t-4),O=this.ordre=new Uint32Array(t-4);for(let i=0;i<t-4;i++){let v=0;for(let j=0;j<5;j++)v=v*38+S[i+j];C[i]=v;O[i]=i}O.sort((a,b)=>C[a]-C[b]);this.tri=Uint32Array.from(O,i=>C[i])}
+      const C=this.cles=new Uint32Array(t-4),O=this.ordre=new Uint32Array(t-4);for(let i=0;i<t-4;i++){let v=0;for(let j=0;j<5;j++)v=v*38+S[i+j];C[i]=v;O[i]=i}O.sort((a,b)=>C[a]-C[b]);this.tri=Uint32Array.from(O,i=>C[i]);
+      this.tete=new Set();this.un=[];ref.ayahs.forEach((y,i)=>{if(y.a===1)this.un[y.s]=i;if(y.a===(y.s===1?2:1))for(const j of[-1,0,1])this.tete.add((this.deb[i]+200>>2)+j)})}   // (tete : le début de chaque sourate, comme cherche() le compte ; un : son premier verset)
     trouve(v){let a=0,b=this.tri.length;while(a<b){const m=a+b>>1;if(this.tri[m]<v)a=m+1;else b=m}return a}
     // sons entendus (« ءaلحaمدu… ») → {s, a, w, i, note} ou null si ce n'est pas encore sûr ; i : où commence ce passage dans ce qui a été entendu. La basmala ne dit pas quelle sourate suit : on cherche après elle. Une suite de sons rare compte plus qu'une courante
-    cherche(txt){let q=txt=txt.replace(/\|/g,"");const bas=Math.max(...["مAنiرaحI","مaنiرaحI"].map(x=>q.lastIndexOf(x)));if(bas>=0&&bas<60)q=q.slice(bas+8).replace(/^[مiI]+/,"");
+    // pres : le verset attendu, {s, a}
+    cherche(txt,pres){let q=txt=txt.replace(/\|/g,"");const bas=Math.max(...["مAنiرaحI","مaنiرaحI"].map(x=>{let p=q.lastIndexOf(x);while(p>0&&!q.slice(Math.max(0,p-8),p).includes("ه"))p=q.lastIndexOf(x,p-1);return p}));   // (« الرحمن الرحيم », sans « الله » devant : c'est le verset 3 d'Al-Fatiha, pas la basmala)
+      if(bas>=0&&bas<60)q=q.slice(bas+8).replace(/^[مiI]+/,"");
       q=[...q].map(c=>VID[c]).slice(-90);const av=txt.length-q.length;if(q.length<9)return null;const V=new Map();for(let i=0;i+5<=q.length;i++){let v=0;for(let j=0;j<5;j++)v=v*38+q[i+j];const a=this.trouve(v);let e=a;while(e<this.tri.length&&this.tri[e]===v&&e-a<1200)e++;if(e-a>=1200)continue;const w=1/Math.sqrt(1+(e-a)/12);for(let k=a;k<e;k++){const d=this.ordre[k]-i+200>>2;V.set(d,(V.get(d)||0)+w)}}
-      const P=[...V.keys()].map(d=>[(V.get(d)||0)+(V.get(d-1)||0)+(V.get(d+1)||0),d]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);if(!P.length)return null;const[n,d]=P[0],r=P.find(x=>Math.abs(x[1]-d)>8),n2=r?r[0]:0;
+      const P=[...V.keys()].map(d=>[(V.get(d)||0)+(V.get(d-1)||0)+(V.get(d+1)||0),d]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);if(!P.length)return null;
+      // juste après la basmala, le début d'une sourate est bien plus probable qu'un passage pareil ailleurs (« الحمد لله رب العالمين »)
+      const H=bas>=0&&bas<60?P.filter(x=>this.tete.has(x[1])):[],h=H.length>0&&H[0][0]>P[0][0]*.95;let[n,d]=h?H[0]:P[0],r=(h?H:P).find(x=>Math.abs(x[1]-d)>8),n2=r?r[0]:0;
+      // les mêmes mots sont dits à plusieurs endroits (« ولقد ضربنا للناس في هذا القرءان ») : c'est sans doute celui qui est près du verset attendu, sinon dans sa sourate
+      if(pres&&n>4.5&&n<n2*1.25+1.2){const p=this.un[pres.s],u=this.deb[p+pres.a-1];for(const[x,y]of[[u-500,u+1000],[this.deb[p],this.deb[this.un[pres.s+1]||this.ref.ayahs.length]]]){const G=(h?H:P).filter(z=>z[1]*4>x+192&&z[1]*4<y+200),g=G[0];if(!g||g[0]<Math.max(4.5,n*.9))continue;const v=G.find(z=>Math.abs(z[1]-g[1])>8),m=v?v[0]:0;if(g[0]>=m*1.25+1.2){[n,d]=g;n2=m;break}}}
       // (deux passages identiques : après une quarantaine de sons, le premier du Coran)
       if(n<4.5||n<n2*1.25+1.2&&!(q.length>42&&n2>n*.97&&n>12))return null;
       // le premier endroit où l'entendu et le texte s'accordent (deux fois de suite) : i0 dans l'entendu, k0 dans le texte. Avant, ce peut être autre chose (la fin du passage d'avant, a'oudhou billah)
@@ -311,7 +329,10 @@ const JUGE=(()=>{
       // un ou deux versets très courts dits juste avant, un peu moins nets (« يسٓ ») : assez de sons en commun pour les reprendre
       for(let e=i0-Math.max(0,k0-this.deb[a]);a>0&&this.ref.ayahs[a-1].s===this.ref.ayahs[a].s;a--){const m=this.deb[a]-this.deb[a-1];if(m>e+2||m>30)break;let P=new Uint8Array(m+1);for(let i=Math.max(0,e-m-2);i<e;i++){const N=new Uint8Array(m+1);for(let j=1;j<=m;j++)N[j]=q[i]===this.S[this.deb[a-1]+j-1]?P[j-1]+1:Math.max(P[j],N[j-1]);P=N}if(P[m]<m*.7)break;e-=m}
       let w=0,x=this.deb[a];const T=this.ref.ayahs[a].p.split("|");if(x<k0-i0-3){const y=k0-Math.min(i0,4);while(w<T.length-1&&x<y)x+=T[w++].length}
-      const z=this.ref.ayahs[a];return{s:z.s,a:z.a,w:w+1,i:av+Math.max(0,i0-Math.max(0,k0-x)),note:n,suivant:n2}}
+      const z=this.ref.ayahs[a];
+      // (la basmala dite juste avant est, dans Al-Fatiha, le premier verset)
+      if(z.s===1&&z.a===2&&!w&&bas>=0)return{s:1,a:1,w:1,i:Math.max(0,txt.lastIndexOf("بiس",bas)),note:n,suivant:n2};
+      return{s:z.s,a:z.a,w:w+1,i:av+Math.max(0,i0-Math.max(0,k0-x)),note:n,suivant:n2}}
   }
   // ce que la première oreille entend, écrit : la meilleure lettre de chaque trame
   const lit=(lp,n,etat)=>{let s="";for(let t=0;t<n;t++){let m=-1e9,k=0;for(let i=0;i<NV;i++)if(lp[t*NV+i]>m){m=lp[t*NV+i];k=i}if(k&&k!==etat.k&&k<37)s+=VOC[k];etat.k=k}return s};
