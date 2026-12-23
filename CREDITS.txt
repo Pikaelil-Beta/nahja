@@ -40,8 +40,11 @@ Bibliothèque 3D (bibliotheque.js, v285)
 Comptes et sauvegarde en ligne (synchro.js, v302)
 - Firebase JavaScript SDK (https://github.com/firebase/firebase-js-sdk, Google), licence Apache 2.0 : lib/firebase/nahja-firebase.js (seulement les parties utiles, réunies en un fichier), avec sa licence dans lib/firebase/LICENSE.
 
-Thèmes (theme.js, v307)
-- Cadres des noms de sourates, contour « Mushaf » et quadrillage du fond : dessinés en code par NAHJĀ. L’idée vient de Tarteel (https://tarteel.ai) ; rien de ses dessins n’est repris.
+Noms des sourates dessinés (noms.js, v310)
+- Tracés tirés de la police Mirza (https://github.com/Tarobish/Mirza, The Mirza Project Authors), licence SIL Open Font License 1.1 (https://openfontlicense.org).
+
+Thèmes (theme.js, v307 et v310)
+- Cadres des noms de sourates, contour « Mushaf » et quadrillage du fond, fleurs, tiges et feuilles : dessinés en code par NAHJĀ. L’idée vient de Tarteel (https://tarteel.ai) ; rien de ses dessins n’est repris.
 
 Réciter (reciter.js, reciter-juge.js, v305 et v306)
 - Page du mushaf : polices QCF V1 du Complexe du roi Fahd pour l’impression du Saint Coran (mushaf de Médine, 1405 H), téléchargées par le navigateur depuis Quran.com (verses.quran.foundation), sans changement. Aucune n’est dans le site.

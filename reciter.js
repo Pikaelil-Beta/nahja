@@ -6,8 +6,8 @@
    1 les réglages et le chargement · 2 le micro · 3 la page du mushaf · 4 la séance · 5 les explications · 6 le petit onglet · 7 réécouter · 8 les fautes et le bilan · 9 l'écran.
    REC.page(sourate) : l'écran ; REC.quitte() : couper le micro (appelé par leave()). */
 const REC=(()=>{
-  /* ---- 1. les réglages et le chargement ---- s, v : d'où l'on récite ; oeil : le texte visible d'avance, en pâle ; cou : couleurs du tajwid ; arret : attendre qu'un mot faux soit redit ; zero : un doute compte comme une faute ; sep : temps du madd séparé ; nuit : page sombre ; pret : moteur déjà téléchargé */
-  const CLE="nahja-reciter",MOT=305,O={s:1,v:1,oeil:false,cou:false,arret:false,zero:false,sep:4,nuit:false,pret:0};try{const x=JSON.parse(localStorage.getItem(CLE))||{};for(const k in O)if(typeof x[k]===typeof O[k])O[k]=x[k]}catch(e){}
+  /* ---- 1. les réglages et le chargement ---- s, v : d'où l'on récite ; oeil : le texte visible d'avance, en pâle ; cou : couleurs du tajwid ; arret : attendre qu'un mot faux soit redit ; zero : un doute compte comme une faute ; sep : temps du madd séparé ; pret : moteur déjà téléchargé */
+  const CLE="nahja-reciter",MOT=305,O={s:1,v:1,oeil:false,cou:false,arret:false,zero:false,sep:4,pret:0};try{const x=JSON.parse(localStorage.getItem(CLE))||{};for(const k in O)if(typeof x[k]===typeof O[k])O[k]=x[k]}catch(e){}
   const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(O))}catch(e){}};
   const HZ=16000,TR=640;   // 16 000 valeurs par seconde ; une trame = 640 valeurs = 40 ms
   let REF=null,X=null,PL=null,DP=null,RP=null,CH=null,A=null,B=null,pBase=null,pMot=null,pPret=null,PCT=0,etat="",Z=null,ATT=null,nZ=0,repos=0;
@@ -54,7 +54,8 @@ const REC=(()=>{
   /* ---- 3. la page du mushaf ----
      Un mot = « sourate:verset:mot » ; la basmala d'en-tête : « b36:1 »… MOTS : les cases de la page affichée (PN). ETAT : ce qui a été récité, mot → {c son état, g le passage, w son numéro, k caché : on le redit}.
      DEB : d'où l'on récite (avant, le texte est en pâle) ; ICI : le mot attendu ; VERT : le dernier mot juste ; AIDE : les mots qu'on a demandé à voir. */
-  let PN=0,PLAN=null,nD=0,MOTS=new Map(),DEB=0,ICI="",VERT="",tTour=0;const ETAT=new Map(),AIDE=new Set(),POL=new Map();
+  // (v311) écran large : le mushaf ouvert, deux pages côte à côte (l'impaire à droite). PS : les pages dessinées ; DB : deux à la fois ; PN : la première des deux
+  let PN=0,PS=[],DB=false,PLAN=null,nD=0,MOTS=new Map(),DEB=0,ICI="",VERT="",tTour=0;const ETAT=new Map(),AIDE=new Set(),POL=new Map();
   const cle=m=>m.s+":"+m.a+":"+m.w,rang=k=>{const p=k.replace("b","").split(":").map(Number);return k[0]==="b"?p[0]*1e6+p[1]:p[0]*1e6+p[1]*1e3+p[2]},verset=(s,a)=>rang(s+":"+a+":1"),deCle=k=>k[0]==="b"?[+k.slice(1).split(":")[0],1]:k.split(":").slice(0,2).map(Number);
   const nomS=s=>{const c=CH&&CH[s-1];return{ar:c?c.name_arabic:nAr(s),fr:c?c.name_simple:s}};
   const pageDe=(s,a)=>{let x=0,y=DP.length-1;while(x<y){const m=x+y+1>>1,[p,q]=DP[m];if(p<s||p===s&&q<=a)x=m;else y=m-1}return x+1},pageMot=k=>pageDe(...deCle(k));
@@ -76,28 +77,32 @@ const REC=(()=>{
   const anime=(e,k,o)=>{if(e.animate&&!calme())e.animate(k,o)};
   const toutMaj=()=>{for(const k of MOTS.keys())maj(k)};
   // dessiner la page n (sens : 1 elle arrive de gauche, -1 de droite). On attend un peu sa police ; si elle tarde, la page s'écrit avec celle du site, et se redessine quand elle arrive
-  async function dessine(n,sens){if(!X||!PL||!ici())return;const z=++nD,P=plan(n),ok=()=>z===nD&&ici();PN=n;MOTS=new Map();let q=!O.cou&&"FontFace"in window;
-    if(q){const F=Promise.all([police(n),P.l.some(x=>x.t==="=")?police(1):0]);q=await Promise.race([F.then(()=>true,()=>false),attends(2500)]);if(!ok())return;if(q===undefined)F.then(()=>{if(ok())dessine(n)},()=>{})}
+  const paire=n=>DB?n%2?[n,n+1]:[n-1,n]:[n],vue=n=>PS.includes(n);
+  async function dessine(n,sens){if(!X||!PL||!ici())return;DB=deux();const z=++nD,ps=paire(n),Q=ps.map(plan),P={l:Q.flatMap(x=>x.l),h:Math.max(...Q.map(x=>x.l.length)),em:Math.max(...Q.map(x=>x.em))},ok=()=>z===nD&&ici();PS=ps;PN=n=ps[0];MOTS=new Map();let q=!O.cou&&"FontFace"in window;
+    if(q){const F=Promise.all([...ps.map(police),P.l.some(x=>x.t==="=")?police(1):0]);q=await Promise.race([F.then(()=>true,()=>false),attends(2500)]);if(!ok())return;if(q===undefined)F.then(()=>{if(ok())dessine(n)},()=>{})}
     if(!q&&document.fonts&&document.fonts.load){const F=document.fonts.load(HAFS,"بسم"),la=await Promise.race([F.then(()=>true,()=>true),attends(1500)]);if(!ok())return;if(!la)F.then(()=>{if(ok())dessine(n)},()=>{})}
-    const mot=(k,t,d)=>`<span class="${classe(k)}" data-k="${k}"${d?` data-d="${d}"`:""}>${t}</span>`,H=P.l.map(x=>x.t==="#"?`<div class="rcl rcban cdx"><span class="ar" lang="ar">سورة ${nomS(x.s).ar}</span></div>`
+    const mot=(k,t,d)=>`<span class="${classe(k)}" data-k="${k}"${d?` data-d="${d}"`:""}>${t}</span>`,H=Q.map(y=>`<div class="rcpq"${q?` style="font-family:qcf${y.n}"`:""}>${y.l.map(x=>x.t==="#"?`<div class="rcl rcban cdx"><span class="ar" lang="ar">${nomVec(x.s,1)}</span></div>`
       :x.t==="="?`<div class="rcl rcbas"${q?' style="font-family:qcf1"':""}>${[1,2,3,4].map(w=>mot(`b${x.s}:${w}`,q?dessin(w-1):uth(X.get(1)[0][w-1]))).join("")}</div>`
-      :`<div class="rcl${x.c?" rcc":""}">${x.m.map(m=>m.g==="a"?mot(cle(m),q?m.h:uth(X.get(m.s)[m.a-1][m.w-1]),q&&m.d):`<span class="rcn" data-v="${m.s}:${m.a}">${q?m.h:m.g==="n"?haf()?nAr(m.a):`﴿${nAr(m.a)}﴾`:m.g==="h"?"۞":"۩"}</span>`).join("")}</div>`).join("");
-    const p=$("rcpa");p.innerHTML=H;p.className="rcpa"+(q?"":" rctx"+(O.cou?" tjon":""))+(O.oeil?" rcvis":"");p.style.fontFamily=q?"qcf"+n:"";if(sens)anime(p,[{opacity:0,transform:`translateX(${sens>0?-28:28}px)`},{opacity:1,transform:"none"}],{duration:280,easing:"ease-out"});p.setAttribute("role","img");p.setAttribute("aria-label","Page "+n);PLAN=P;PLAN.q=q;PLAN.mes=0;
-    for(const e of p.querySelectorAll(".rcw"))MOTS.set(e.dataset.k,e);taille();if(ICI)suis(MOTS.get(ICI));if(q){if(n<604)police(n+1).catch(()=>{})}else couleurs(P,z)}
+      :`<div class="rcl${x.c?" rcc":""}">${x.m.map(m=>m.g==="a"?mot(cle(m),q?m.h:uth(X.get(m.s)[m.a-1][m.w-1]),q&&m.d):`<span class="rcn" data-v="${m.s}:${m.a}">${q?m.h:m.g==="n"?haf()?nAr(m.a):`﴿${nAr(m.a)}﴾`:m.g==="h"?"۞":"۩"}</span>`).join("")}</div>`).join("")}</div>`).join("");
+    const p=$("rcpa");p.innerHTML=H;p.className="rcpa"+(q?"":" rctx"+(O.cou?" tjon":""))+(O.oeil?" rcvis":"")+(DB?" rcdb":"");if(sens)anime(p,[{opacity:0,transform:`translateX(${sens>0?-28:28}px)`},{opacity:1,transform:"none"}],{duration:280,easing:"ease-out"});p.setAttribute("role","img");p.setAttribute("aria-label",ps.length>1?`Pages ${ps.join(", ")}`:"Page "+n);PLAN=P;PLAN.q=q;PLAN.mes=0;
+    for(const e of p.querySelectorAll(".rcw"))MOTS.set(e.dataset.k,e);taille();if(ICI)suis(MOTS.get(ICI));if(q){for(const m of paire(ps[ps.length-1]+1))if(m<=604)police(m).catch(()=>{})}else couleurs(P,z)}
   // sans la police de la page : le texte du lecteur (quran.com), avec ses signes de pause et ses couleurs de tajwid (montrées si on les veut : tjon), quand ses mots tombent juste sur les nôtres
   async function couleurs(P,z){const V=new Map();for(const l of P.l)for(const m of l.m||[])if(m.g==="a")V.set(m.s+":"+m.a,[m.s,m.a]);
     for(const s of new Set([...V.values()].map(v=>v[0])))try{const T=(await mtajw(s)).map(tjWords),f=T.some(v=>v&&v.some(h=>h.includes("\u06E1")))?h=>h:uth;if(z!==nD||!ici())return;for(const[p,a]of V.values())if(p===s&&T[a-1]&&T[a-1].length===X.get(s)[a-1].length)T[a-1].forEach((h,i)=>{const e=MOTS.get(s+":"+a+":"+(i+1));if(e)e.innerHTML=f(h)});P.mes=0;taille()}catch(e){}}
   // la taille des lettres (--f) et des lignes (--pas) : une ligne dans la largeur, quinze dans la hauteur, comme dans le mushaf. Écran trop bas : les lettres rétrécissent un peu, puis la page défile
+  // la place pour le texte, dans son cadre ; deux pages si leurs lettres restent à peu près aussi grandes que sur une seule. PLI : l'écart entre les deux pages
+  const PLI=64,place0=()=>{const z=$("rcp"),d=[z,$("rcliv")].map(e=>getComputedStyle(e)),b=x=>d.reduce((t,c)=>t+(parseFloat(c[x])||0),0);return[z.clientWidth-b("paddingLeft")-b("paddingRight")-b("borderLeftWidth")*2,z.clientHeight-b("paddingTop")-b("paddingBottom")-b("borderTopWidth")*2]};
+  function deux(){if(innerWidth<900)return false;const[W,H]=place0(),h=H/21.3,f=(W-PLI)/29;return W>0&&H>0&&f>=15&&Math.min(h,f)>=.8*Math.min(h,W/14.5)}
   function taille(){const r=$("rec"),z=$("rcp"),p=$("rcpa");if(!r||!z||!p)return;
-    // l'onglet a besoin de 286 pixels à droite de la page : dans une fenêtre étroite, la page se décale un peu vers la gauche ; s'il n'y a vraiment pas la place, il se posera dessus
-    const v=innerWidth-r.firstElementChild.offsetWidth,l=v>=300;r.dataset.l=l?"1":"0";r.style.setProperty("--dx",(l?Math.min(0,Math.round(v/2)-286):0)+"px");
-    if(PLAN){const c=getComputedStyle(z),b=x=>parseFloat(c[x])||0,W=z.clientWidth-b("paddingLeft")-b("paddingRight"),H=z.clientHeight-b("paddingTop")-b("paddingBottom");if(W>0&&H>0){const n=PLAN.l.length>10?15:9;let em=PLAN.em;
-        if(!PLAN.q){if(!PLAN.mes){p.classList.add("rcme");p.style.setProperty("--f","20px");let m=0;for(const l of p.children)if(!l.classList.contains("rcban")){let x=0;for(const e of l.children)x+=e.getBoundingClientRect().width;m=Math.max(m,x)}p.classList.remove("rcme");PLAN.mes=m/20||17}em=PLAN.mes}
+    // écran large (900 et plus) : sous la barre du site (--rnh), les boutons à gauche, le mushaf au milieu, l'onglet à droite ; sinon l'onglet se pose sur la page
+    const l=innerWidth>=900,N=$("nav");r.dataset.l=l?"1":"0";r.style.setProperty("--rnh",(l&&N?N.offsetHeight:0)+"px");if(PLAN&&deux()!==DB){dessine(PN);return}
+    if(PLAN){const[W0,H]=place0(),W=DB?(W0-PLI)/2:W0;if(W>0&&H>0){const n=PLAN.h>10?15:9;let em=PLAN.em;
+        if(!PLAN.q){if(!PLAN.mes){p.classList.add("rcme");p.style.setProperty("--f","20px");let m=0;for(const l of p.querySelectorAll(".rcl"))if(!l.classList.contains("rcban")){let x=0;for(const e of l.children)x+=e.getBoundingClientRect().width;m=Math.max(m,x)}p.classList.remove("rcme");PLAN.mes=m/20||17}em=PLAN.mes}
         let f=W/em,h=H/n;if(h>f*1.9)h=f*1.9;else if(h<f*1.42){f=Math.max(h/1.42,Math.min(f,21));h=Math.max(h,f*1.42)}
         p.style.setProperty("--f",f.toFixed(2)+"px");p.style.setProperty("--pas",h.toFixed(2)+"px");p.style.setProperty("--em",em)}}
     place()}
   // tourner la page, tout de suite ou dans un instant (ms)
-  function versPage(n,ms){clearTimeout(tTour);if(n===PN||n<1||n>604)return;const f=()=>dessine(n,PN?n>PN?1:-1:0);if(ms)tTour=setTimeout(f,ms);else f()}
+  function versPage(n,ms){clearTimeout(tTour);if(vue(n)||n<1||n>604)return;const f=()=>dessine(n,PN?n>PN?1:-1:0);if(ms)tTour=setTimeout(f,ms);else f()}
   // si la page défile (écran bas), elle suit la ligne qu'on récite
   function suis(e){const z=$("rcp");if(!e||!z||z.scrollHeight<=z.clientHeight+4)return;const r=e.getBoundingClientRect(),b=z.getBoundingClientRect();if(r.top<b.top+b.height*.12||r.bottom>b.top+b.height*.72)z.scrollBy({top:r.top-b.top-b.height*.3,behavior:calme()?"instant":"smooth"})}
   const cleDe=(g,w)=>{const m=g.M[w];return m.s?cle(m):m.av0&&m.w?"b"+g.M[g.E.d0].s+":"+m.w:""};
@@ -105,7 +110,7 @@ const REC=(()=>{
   function fil(){const r=$("rec"),f=etat!=="ecoute"||!VERT||Z&&depuis(Z.vif)>5?"1":"0";if(r&&r.dataset.f!==f)r.dataset.f=f}
   function marque(k){if(k===ICI)return;const a=ICI;ICI=k;if(a)maj(a);if(k)maj(k);titre()}
   function vert(k){if(k===VERT)return;const a=VERT;VERT=k;if(a)maj(a);if(k)maj(k);fil()}
-  function titre(){const t=$("rctit");if(!t)return;const[s,a]=ICI?deCle(ICI):VERT?deCle(VERT):[O.s,O.v];t.querySelector("b").textContent=L("Sourate ","Surah ")+nomS(s).fr;t.querySelector("small").textContent=`${L("Sourate","Surah")} ${s} | ${L("Verset","Verse")} ${a}`}
+  function titre(){const t=$("rctit");if(!t)return;const[s,a]=ICI?deCle(ICI):VERT?deCle(VERT):[O.s,O.v],d=$("rccd");if(d.dataset.s!=s){d.dataset.s=s;d.firstElementChild.innerHTML=nomVec(s,1)}t.querySelector("b").textContent=L("Sourate ","Surah ")+nomS(s).fr;t.querySelector("small").textContent=`${L("Sourate","Surah")} ${s} | ${L("Verset","Verse")} ${a}`}
 
   /* ---- 4. la séance ----
      Z : id, n valeurs envoyées, tr trames reçues, db niveau de chaque trame, son la bobine, T les dernières trames, g le passage en cours, vif la trame du dernier mot, ent ce qui s'entend (pour chercher le passage).
@@ -154,18 +159,18 @@ const REC=(()=>{
   function avant(g,c,v){const k=cleDe(g,c.w);if(!ETAT.has(k))Z.vif=Z.tr;   // (redite, ce peut être le verset 3 d'Al-Fatiha)
     const t=v===2?"faux":v?"doute":"juste",m=g.M[g.E.d0];if(neuf(g)&&!bloque())dit("");if(!k||m.a!==1||m.w!==1)return;
     if(v===2&&k.slice(-1)>1&&!ETAT.has(k.slice(0,-1)+(k.slice(-1)-1)))return;   // (un « Allah » dit en passant n'est pas la basmala)
-    const n=pageMot(k);if(n!==PN)versPage(n);Z.fini0=0;
+    versPage(pageMot(k));Z.fini0=0;
     g.lec.met(c.w,t,{c,v},[]);ETAT.set(k,{c:t,g,w:c.w});if(v===2){maj(k);compte();onglet(k)}else vert(k)}
   // d'où part la récitation (tout début : c'est aussi là que « Recommencer » ramène)
   function part(m){DEB=rang(cle(m));if(!ETAT.size)DEP={s:m.s,v:m.a}}
   // le mot attendu ; la page se tourne un instant après son dernier mot. (La sourate d'après, proposée : on ne tourne pas tant qu'elle n'est pas commencée)
-  function attend(){const g=Z.g,p=g&&!g.lec.fini?g.lec.pos:-1;let k=p<0?"":cleDe(g,p);if(k&&Z.fini0&&pageMot(k)!==PN)k="";if(k===ICI)return;marque(k);if(!k)return;const n=pageMot(k);if(n!==PN)versPage(n,800);else suis(MOTS.get(k))}
+  function attend(){const g=Z.g,p=g&&!g.lec.fini?g.lec.pos:-1;let k=p<0?"":cleDe(g,p);if(k&&Z.fini0&&!vue(pageMot(k)))k="";if(k===ICI)return;marque(k);if(!k)return;const n=pageMot(k);if(!vue(n))versPage(n,800);else suis(MOTS.get(k))}
   function ouEnEst(){attend();fil();if(etat!=="ecoute"||Z.fini0||bloque())return;const t=depuis(Z.vif);
     if(Z.lent>=12)dit(L("Votre appareil a du mal à suivre : récitez plus lentement.","Your device is struggling to keep up: recite more slowly."),"non");
     else if(t>6&&Z.fort<-50)dit(L("Je vous entends mal : rapprochez-vous du micro.","I can barely hear you: move closer to the microphone."),"non");
     else if(t>10&&Z.fort>-40)dit(neuf(Z.g)?L("Je ne reconnais pas encore ce passage.","I don’t recognise this passage yet."):L("Je ne reconnais pas la suite. Reprenez au fil vert.","That isn’t what I was expecting. Pick up at the green line."),"non")}
   // un mot jugé s'écrit sur la page (i : son rang, quand plusieurs arrivent ensemble)
-  function montre(g,c,i){if(c.fin)return finie(g);const m=g.M[c.w],k=cleDe(g,c.w),rouge=estRouge(c.e);Z.vif=Z.tr;if(g===Z.g&&!g.lec.fini)Z.fini0=0;if(!k)return;const n=pageMot(k);if(rang(k)<DEB){DEB=rang(k);toutMaj()}if(n!==PN)versPage(n);
+  function montre(g,c,i){if(c.fin)return finie(g);const m=g.M[c.w],k=cleDe(g,c.w),rouge=estRouge(c.e);Z.vif=Z.tr;if(g===Z.g&&!g.lec.fini)Z.fini0=0;if(!k)return;const n=pageMot(k);if(rang(k)<DEB){DEB=rang(k);toutMaj()}if(!vue(n))versPage(n);
     if(c.e==="redit"){vert(k);return}
     // déjà récité, faux, dans une écoute d'avant : la faute reste celle du premier essai
     const x=ETAT.get(k),f=x&&x.g!==g&&estFaute(x);AIDE.delete(k);ETAT.set(k,f&&!rouge?{c:"corrige",g:x.g,w:x.w}:{c:c.e,g,w:c.w});if(rouge){if(k===VERT)vert("");if(navigator.vibrate)navigator.vibrate(c.e==="oubli"?[40,60,40]:70)}else if(c.e!=="passe")vert(k);maj(k,i);compte();attend();
@@ -186,7 +191,7 @@ const REC=(()=>{
     // on a sauté un verset ou deux : ses mots sont oubliés. Et ce qu'on avait pris pour l'ancien passage depuis ce moment-là était déjà le nouveau
     if(!peu(g)&&d0>0&&d0<41){const o=[];for(let i=l.pos;i<w-(r.w>1?3:0);i++)if(!l.e[i])l.met(i,"oubli",{},o);for(const e of o)ETAT.set(cleDe(g,e.w),{c:"oubli",g,w:e.w})}
     else for(const[y,e]of ETAT){const c=e.g===g&&l.c[e.w];if(c&&c.t0+g.o>=x-4)ETAT.delete(y)}
-    if(!ETAT.has(VERT))VERT="";part(r);compte();dit("");if(n===PN)toutMaj();else versPage(n);commence(M,t0,b,0,r.w>1||k<2)}
+    if(!ETAT.has(VERT))VERT="";part(r);compte();dit("");if(vue(n))toutMaj();else versPage(n);commence(M,t0,b,0,r.w>1||k<2)}
 
   // le bouton du micro : prêt, en attente du moteur, à l'écoute, ou en train de finir
   function bouton(){const b=$("rcgo");if(!b)return;const e=etat==="ecoute"||etat==="arret"?etat:ATT?"attente":"",t=e==="ecoute"?L("Arrêter","Stop"):e==="attente"?L("Annuler","Cancel"):L("Réciter","Recite");b.dataset.e=$("rec").dataset.e=e;b.disabled=e==="arret";b.setAttribute("aria-label",t);b.title=t;if(e!=="ecoute")b.style.setProperty("--niv",0);fil();$("rcch").hidden=e!=="ecoute"||!Z.on}
@@ -200,7 +205,7 @@ const REC=(()=>{
   function ecoute(m){const z=Z=nouvelle(),d=verset(O.s,O.v);z.mic=m;etat="ecoute";MEM=null;ferme();
     // là où l'on s'était arrêté, on continue : ce verset se redit. Ailleurs, on recommence une page blanche
     if(REP===d)for(const[k,x]of ETAT){if(rang(k)>=d)x.k=1}else{ETAT.clear();DEP={s:O.s,v:O.v}}
-    REP=0;AIDE.clear();VERT="";DEB=d;ICI="";const n=pageDe(O.s,O.v);if(n===PN)toutMaj();else versPage(n);compte();bouton();
+    REP=0;AIDE.clear();VERT="";DEB=d;ICI="";const n=pageDe(O.s,O.v);if(vue(n))toutMaj();else versPage(n);compte();bouton();
     for(const w of[A,B])w.postMessage({t:"debut",z:z.id});dit("");setTimeout(()=>{if(Z===z&&etat==="ecoute"&&!z.on)dit(L("Autorisez le micro pour ce site.","Allow the microphone for this site."))},900);commence(JUGE.passage(REF,O.s,O.v,X.get(O.s).length),0);const h=$("rcch").lastElementChild;h.textContent="00:00";
     return branche(m,x=>{if(Z===z)duMicro(x)},()=>{if(Z===z&&etat==="ecoute")arrete()}).then(()=>{if(Z!==z||etat!=="ecoute")return m.ferme();z.on=true;bouton();dit(L("J’écoute, récitez.","Listening, recite."));
       const t0=Date.now();z.tic=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000),t=[Math.floor(s/60),s%60].map(x=>String(x).padStart(2,"0")).join(":");if(h.textContent!==t)h.textContent=t},250);
@@ -221,7 +226,7 @@ const REC=(()=>{
     etat="";if(!ici())return;clearTimeout(tTour);dit("");
     // la prochaine fois : au verset où l'on s'est arrêté ; sourate finie, au départ
     const l=z.g.lec;if(l.fini||z.fini0){O.s=DEP.s;O.v=DEP.v;REP=0}else{if(!l.neuf){const m=z.g.M[l.pos];O.s=m.s;O.v=m.a}REP=ETAT.size?verset(O.s,O.v):0}for(const x of ETAT.values())x.k=0;garde();vert("");bouton();repose();liste(true)}
-  function quitte(){removeEventListener("keydown",clavier,true);removeEventListener("resize",taille);clearTimeout(tTour);if(ATT){ATT.ferme();ATT=null}coupeSon();if(Z){coupe();Z=null}PAN=null;PN=0;MOTS=new Map();ETAT.clear();AIDE.clear();REP=0;DEP=MEM=null;ICI=VERT="";DISC=false;if(etat!=="charge")etat="";dort()}
+  function quitte(){removeEventListener("keydown",clavier,true);removeEventListener("resize",taille);clearTimeout(tTour);if(ATT){ATT.ferme();ATT=null}coupeSon();if(Z){coupe();Z=null}PAN=null;PN=0;PS=[];PLAN=null;MOTS=new Map();ETAT.clear();AIDE.clear();REP=0;DEP=MEM=null;ICI=VERT="";DISC=false;if(etat!=="charge")etat="";dort()}
 
   /* ---- 5. les explications ---- ce qu'on dit d'une faute : couleur de la règle (1 à 8, comme le lecteur), nom, conseil */
   const CONSEIL={"ء":["un coup de gorge net, tout au fond","a clean catch deep in the throat"],"ب":["les deux lèvres fermées, puis ouvertes","both lips closed, then opened"],"ت":["un « t » fin, le bout de la langue derrière les dents du haut","a thin “t”, tip of the tongue behind the upper teeth"],
@@ -291,10 +296,10 @@ const REC=(()=>{
   function pose(t,html,o={}){const z=$("rcf");if(!z)return;const ouvre=z.hidden;PAN={t,d:Date.now(),n:0,...o};z.className="rcf "+(t==="mot"?"rcmo":"rcvo")+(ouvre?" rcne":"");z.innerHTML=html;z.hidden=false;z.scrollTop=0;met("rcfx",()=>{if(etat==="ecoute"&&t==="mot"&&!o.faute&&!o.main)DISC=true;ferme()});met("rcfr",()=>o.de(true));place();if(ouvre){void z.offsetHeight;z.classList.remove("rcne")}}   // (rcne : il s'ouvre à sa place, sans glisser depuis l'ancienne)
   function ferme(){if(borne||NOEUD)coupeSon();const z=$("rcf");PAN=null;if(z){z.hidden=true;z.innerHTML=""}}
   // sa place : au milieu de la marge de droite, à la hauteur de la ligne, une pointe vers elle ; ou, sans marge, en haut ou en bas de la page
-  function place(){const z=$("rcf");if(!z||z.hidden||!PAN)return;const e=PAN.k&&MOTS.get(PAN.k),r=e&&e.getBoundingClientRect(),y=r?r.top+r.height/2:innerHeight/2,h=z.offsetHeight,H=innerHeight;if(PAN.k&&!e&&z.dataset.p)return;   // (la page se dessine : on y reviendra)
+  function place(){const z=$("rcf");if(!z||z.hidden||!PAN)return;const e=PAN.k&&MOTS.get(PAN.k),r=e&&e.getBoundingClientRect(),h=z.offsetHeight,H=innerHeight,N=$("nav"),y0=(large()&&N?N.offsetHeight:0)+14,y=r?r.top+r.height/2:H/2;if(PAN.k&&!e&&z.dataset.p)return;   // (la page se dessine : on y reviendra)
 
     if(!large()){z.style.top="";z.dataset.p=y<H*.46?"bas":"haut";return}
-    const t=Math.max(14,Math.min(H-h-14,PAN.t==="mot"?y-Math.min(h/2,84):(H-h)/2));z.style.top=Math.round(t)+"px";z.dataset.p=r&&PAN.t==="mot"?"cote":"";z.style.setProperty("--py",Math.round(Math.max(26,Math.min(h-26,y-t)))+"px")}
+    const t=Math.max(y0,Math.min(H-h-14,PAN.t==="mot"?y-Math.min(h/2,84):(H+y0-h)/2));z.style.top=Math.round(t)+"px";z.dataset.p=r&&PAN.t==="mot"&&(!DB||pageMot(PAN.k)===PN)?"cote":"";z.style.setProperty("--py",Math.round(Math.max(26,Math.min(h-26,y-t)))+"px")}
   // les lettres du mot, une par une : la couleur d'une règle sous la lettre qu'elle concerne ; une lettre fausse, en rouge
   function tuiles(m,c,rate){const Y=lettres(m.t),N=REGLES(),T=Y.map(()=>[0,false]),ou=z=>z&&!(z.note>5)?Y.findIndex(y=>z.d>=y.d&&z.d<y.f):-1;if(c&&c.u)for(const[r,v,k]of c.R||[]){const i=v<2&&N[r]&&N[r][0]?ou(trouve(m.t,c.u,k)):-1;if(i>=0&&!T[i][0])T[i][0]=N[r][0]}
     if(rate)for(const z of fautives(m,c)){const i=ou(z);if(i>=0)T[i][1]=true}
@@ -347,7 +352,7 @@ const REC=(()=>{
     pose(fin?"bilan":"fautes",tete(fin?L("Récitation terminée","Recitation finished"):L("Vos fautes","Your mistakes"))+(n?`<p class="rcnt"><b>${bon}</b> / ${n}<small>${L("mots sans faute","words without a mistake")}</small></p>`:"")+(mots(L("À revoir","To review"),rev,"")||`<p class="rcnb">${n?L("Aucune faute repérée. Qu’Allah l’accepte de vous.","No mistakes spotted. May Allah accept it from you."):L("Rien pour l’instant.","Nothing yet.")}</p>`)+mots(L("À surveiller","Worth watching"),sur," rcdo")
       +(T.length?`<p class="rcst">${L("Vos règles de tajwid","Your tajwid rules")}</p><ul class="rcrg">${T.map(k=>{const[a,b]=R.get(k);return`<li><span>${N[k][1]}</span><b>${b} / ${a}</b><i><i style="width:${Math.round(100*b/a)}%;background:${N[k][0]?`var(--c${N[k][0]})`:"var(--gri)"}"></i></i></li>`}).join("")}</ul>`:"")
       +(fin?`<div class="rcfb"><button type="button" id="rcrc">${L("Recommencer","Start over")}</button>${Z?`<button type="button" id="rcwav">${L("Garder ma voix","Save my voice")}</button>`:""}</div>${REP?`<p class="rcnb">${L(`Le micro reprend au verset ${O.v}.`,`The microphone picks up again at verse ${O.v}.`)}</p>`:""}`:""));
-    $("rcf").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=pageMot(k);if(n!==PN)versPage(n);else suis(MOTS.get(k));carte(k,{main:true,de:()=>liste(fin)})});met("rcwav",exporte);
+    $("rcf").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,n=pageMot(k);if(!vue(n))versPage(n);else suis(MOTS.get(k));carte(k,{main:true,de:()=>liste(fin)})});met("rcwav",exporte);
     met("rcrc",()=>{O.s=DEP.s;O.v=DEP.v;garde();blanc();ferme();repose();versPage(pageDe(O.s,O.v))})}
   // une page blanche : tout ce qui a été récité s'efface
   function blanc(){ETAT.clear();AIDE.clear();REP=0;MEM=null;VERT="";compte();toutMaj()}
@@ -362,16 +367,16 @@ const REC=(()=>{
   // d'où l'on récite : en choisissant une sourate, un verset, ou en touchant la page
   function choisis(s,a){if(etat==="arret")return;if(etat==="ecoute"){coupeSon();coupe();Z=null;etat="";bouton()}const autre=s!==O.s;O.s=s;O.v=Math.max(1,Math.min(X?X.get(s).length:286,a));MEM=null;garde();if(autre)blanc();if(!X)return titre();repose();versPage(pageDe(O.s,O.v));dit("")}
   // feuilleter : d = 1 la page suivante, -1 la précédente. Au repos, on récitera la page qu'on voit
-  function feuillette(d){const n=PN+d;if(!X||n<1||n>604)return;versPage(n);if(occupe())return;MEM=MEM||{s:O.s,v:O.v};const[s,v]=pageDe(MEM.s,MEM.v)===n?[MEM.s,MEM.v]:DP[n-1];O.s=s;O.v=v;garde();repose()}
+  function feuillette(d){const m=d>0?PN+PS.length:PN-1;if(!X||!PN||m<1||m>604)return;const q=paire(m),n=q[0];versPage(n);if(occupe())return;MEM=MEM||{s:O.s,v:O.v};const[s,v]=q.includes(pageDe(MEM.s,MEM.v))?[MEM.s,MEM.v]:DP[n-1];O.s=s;O.v=v;garde();repose()}
   // un peu d'aide : le mot suivant, ou tout le verset, se montre en brun, sans compter comme récité
   function aide(tout){if(!X)return;let[s,a,w]=(ICI||O.s+":"+O.v+":1").split(":").map(Number);const V=X.get(s),k=()=>s+":"+a+":"+w,vu=()=>{const x=ETAT.get(k());return x&&!x.k||AIDE.has(k())},va=()=>{if(++w>V[a-1].length){w=1;a++}};
-    while(a<=V.length&&vu())va();if(a>V.length)return;const a0=a,n=pageDe(s,a);do{AIDE.add(k());maj(k());va()}while(tout&&a===a0);if(n!==PN)versPage(n)}
+    while(a<=V.length&&vu())va();if(a>V.length)return;const a0=a,n=pageDe(s,a);do{AIDE.add(k());maj(k());va()}while(tout&&a===a0);versPage(n)}
   function reglages(){const l=(id,on,t,d)=>`<div class="rcrl">${tgl(id,on,t)}${d?`<small>${d}</small>`:""}</div>`;
     pose("reglages",tete(L("Réglages","Settings"))+l("rcr1",O.arret,L("Attendre que je corrige","Wait until I fix it"),L("Après une faute, la page n’avance plus tant que le mot n’est pas redit juste.","After a mistake, the page stops until the word is said right."))+l("rcr2",O.zero,L("Zéro tolérance","Zero tolerance"),L("Le moindre doute compte comme une faute.","The slightest doubt counts as a mistake."))
-      +l("rcr3",O.sep===2,L("Madd séparé en 2 temps","Separated madd with 2 counts"),L("Si vous récitez ainsi. Sinon : 4 à 5 temps.","If that’s how you recite. Otherwise: 4 to 5 counts."))+l("rcr4",O.cou,L("Couleurs du tajwid","Tajwid colours"),L("La page s’écrit alors avec une autre police.","The page is then written in another font."))+l("rcr5",O.nuit,L("Page sombre","Dark page"),"")
+      +l("rcr3",O.sep===2,L("Madd séparé en 2 temps","Separated madd with 2 counts"),L("Si vous récitez ainsi. Sinon : 4 à 5 temps.","If that’s how you recite. Otherwise: 4 to 5 counts."))+l("rcr4",O.cou,L("Couleurs du tajwid","Tajwid colours"),L("La page s’écrit alors avec une autre police.","The page is then written in another font."))
       +`<p class="rcnb">${L("Lecture Hafs. Votre voix reste sur votre appareil. Ce n’est qu’une machine : elle peut se tromper, et entend mal si un ر est assez épais. Faites confirmer votre récitation par un professeur.","Hafs reading. Your voice stays on your device. This is only a machine: it can be wrong, and can’t reliably hear whether a ر is heavy enough. Have a teacher confirm your recitation.")}</p>`);
     const r=(id,lu,f)=>met(id,()=>{f();garde();const b=$(id);b.classList.toggle("on",lu());b.setAttribute("aria-checked",lu())}),lec=()=>Z&&Z.g&&Z.g.lec.o;
-    r("rcr1",()=>O.arret,()=>{O.arret=!O.arret;if(lec())lec().strict=O.arret});r("rcr2",()=>O.zero,()=>{O.zero=!O.zero;if(lec())lec().zero=O.zero});r("rcr3",()=>O.sep===2,()=>{O.sep=O.sep===2?4:2});r("rcr4",()=>O.cou,()=>{O.cou=!O.cou;dessine(PN||1)});r("rcr5",()=>O.nuit,()=>{O.nuit=!O.nuit;$("rec").classList.toggle("rcnu",O.nuit)})}
+    r("rcr1",()=>O.arret,()=>{O.arret=!O.arret;if(lec())lec().strict=O.arret});r("rcr2",()=>O.zero,()=>{O.zero=!O.zero;if(lec())lec().zero=O.zero});r("rcr3",()=>O.sep===2,()=>{O.sep=O.sep===2?4:2});r("rcr4",()=>O.cou,()=>{O.cou=!O.cou;dessine(PN||1)})}
   function passage(){if(!X)return;const n=X.get(O.s).length,N=nomS(O.s),va=a=>{choisis(O.s,a);passage()};
     pose("passage",tete(L("D’où récitez-vous ?","Where do you start?"))+`<button type="button" class="rcsu" id="rcsu"><b>${O.s}. ${esc(String(N.fr))}</b><span class="ar" lang="ar">${N.ar}</span>${ic('<path d="M6 9l6 6 6-6"/>')}</button><div class="rcve"><label for="rcv0">${L("Verset","Verse")}</label><button type="button" id="rcv1" aria-label="${L("Verset précédent","Previous verse")}">−</button><input id="rcv0" type="number" inputmode="numeric" min="1" max="${n}" value="${O.v}"><button type="button" id="rcv2" aria-label="${L("Verset suivant","Next verse")}">+</button><small>/ ${n}</small></div>
       <p class="rcnb">${L("Vous pouvez aussi toucher un verset sur la page. Et si vous récitez un autre passage, la page s’y ouvre toute seule.","You can also tap a verse on the page. And if you recite another passage, the page opens there by itself.")}</p>`);
@@ -382,10 +387,10 @@ const REC=(()=>{
     if(e.key==="Escape"){if(PAN){pris();ferme()}else if(etat==="ecoute"){pris();arrete()}return}if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
     if(e.code==="Space"&&!(a&&a.closest(".rec"))){pris();if(!e.repeat)clic()}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){pris();feuillette(e.key==="ArrowLeft"?1:-1)}}
   function page(s){leave("reciter");clearTimeout(repos);if(s>=1&&s<=114&&s!==O.s){O.s=s;O.v=1}if(!(O.s>=1&&O.s<=114))O.s=O.v=1;const h=typeof H_PREC!=="undefined"&&H_PREC&&!/^#reciter/.test(H_PREC)?H_PREC:"#",b=(id,cl,t,d)=>`<button type="button" class="${cl}" id="${id}" aria-label="${t}" title="${t}">${ic(d)}</button>`;
-    app.innerHTML=`<div class="rec${O.nuit?" rcnu":""}" id="rec" data-e="" data-l="1"><div class="rcec">
-      <div class="rch"><span><a class="rcic" href="${esc(h)}" aria-label="${L("Quitter","Leave")}" title="${L("Quitter","Leave")}">${ic('<path d="M19 12H5.500M11.500 6l-6 6 6 6"/>')}</a>${b("rclo","rcic",L("Chercher une sourate","Find a surah"),'<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>')}</span>
+    app.innerHTML=`<div class="rec" id="rec" data-e="" data-l="1"><p class="ret"><a href="#">${L("Accueil","Home")}</a></p><div class="rcec">
+      <div class="cds rccd" id="rccd" aria-hidden="true"><span class="ar"></span></div><div class="rch"><span><a class="rcic" href="${esc(h)}" aria-label="${L("Quitter","Leave")}" title="${L("Quitter","Leave")}">${ic('<path d="M19 12H5.500M11.500 6l-6 6 6 6"/>')}</a>${b("rclo","rcic",L("Chercher une sourate","Find a surah"),'<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>')}</span>
         <button type="button" class="rctit" id="rctit" title="${L("Choisir d’où l’on récite","Choose where to start")}"><span><b></b><small></small></span>${ic('<path d="M8 9.500l4-4 4 4M8 14.500l4 4 4-4"/>')}</button><span>${b("rcre","rcic",L("Réglages","Settings"),ROUE)}</span></div>
-      <div class="rcp" id="rcp"><div class="rcpa" id="rcpa" dir="rtl" lang="ar"></div></div>${b("rcs1","rcpg",L("Page suivante","Next page"),'<path d="M15 5l-7 7 7 7"/>')}${b("rcs2","rcpg",L("Page précédente","Previous page"),'<path d="M9 5l7 7-7 7"/>')}
+      <div class="rcp" id="rcp"><div class="rcliv cadre" id="rcliv"><div class="rcpa" id="rcpa" dir="rtl" lang="ar"></div></div></div>${b("rcs1","rcpg",L("Page suivante","Next page"),'<path d="M15 5l-7 7 7 7"/>')}${b("rcs2","rcpg",L("Page précédente","Previous page"),'<path d="M9 5l7 7-7 7"/>')}
       <div class="rcbl"><div class="rcmsg"><span class="rcch" id="rcch" hidden><i></i><span>00:00</span></span><span class="rcch" id="rce" role="status" hidden></span></div>
         <div class="rcpi"><button type="button" class="rcpl" id="rcfa" data-n="0"></button><div class="rcgr">${b("rcoe","rcpe",L("Voir le texte","Show the text"),OEIL)}${b("rca1","rcpe",L("Voir le mot suivant","Show the next word"),'<path d="M14.500 6l-6 6 6 6"/>')}${b("rca2","rcpe",L("Voir le verset suivant","Show the next verse"),'<path d="M12 6l-6 6 6 6M18 6l-6 6 6 6"/>')}</div></div>
         <button type="button" class="rcgo" id="rcgo"><i></i>${ic(IC.voix)}</button></div></div><div class="rcf" id="rcf" hidden></div></div>`;
@@ -395,8 +400,8 @@ const REC=(()=>{
     // toucher la page : un mot écrit → son explication ; au repos, un verset → c'est de là qu'on récitera. Glisser le doigt : tourner la page
     const P=$("rcp");let x0=0,y0=0,gl=false;P.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;gl=false});P.addEventListener("pointerup",e=>{const dx=e.clientX-x0;if(e.pointerType!=="mouse"&&Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(e.clientY-y0)){gl=true;feuillette(dx>0?1:-1)}});
     P.onclick=e=>{if(gl){gl=false;return}const w=e.target.closest(".rcw"),k=w&&w.dataset.k,n=e.target.closest(".rcn");if(k&&w.classList.contains("vu"))return carte(k,{main:true});if(PAN&&!occupe()&&PAN.t!=="passage")return ferme();if(!occupe()&&(k||n)&&!(k&&k[0]==="b")){const[s,a]=k?deCle(k):n.dataset.v.split(":").map(Number);choisis(s,a);if(PAN)passage()}};
-    addEventListener("keydown",clavier,true);addEventListener("resize",taille);oeil();bouton();compte();titre();
-    chap().then(c=>{CH=c;if($("rec")!==R)return;titre();if(PLAN)$("rcpa").querySelectorAll(".rcban").forEach((e,i)=>{const l=PLAN.l.filter(x=>x.t==="#")[i];if(l)e.firstElementChild.textContent="سورة "+nomS(l.s).ar})}).catch(()=>{});
+    addEventListener("keydown",clavier,true);addEventListener("resize",taille);taille();oeil();bouton();compte();titre();
+    chap().then(c=>{CH=c;if($("rec")!==R)return;titre();}).catch(()=>{});
     base().then(()=>{if($("rec")!==R)return;O.v=Math.max(1,Math.min(O.v,X.get(O.s).length));repose();dessine(pageDe(O.s,O.v));if(!occupe())dit(L("Appuyez sur le micro, puis récitez.","Press the microphone, then recite."));if(O.pret===MOT&&!A&&etat!=="charge")prepare().catch(e=>console.warn(e))},
       ()=>{if($("rec")===R)dit(L("La page n’a pas pu se charger. Vérifiez votre connexion.","The page couldn’t load. Check your connection."),"non")})}
   return{page,quitte,_:{O,Reech,Bobine,trouve,explique,motMarque,lettres,plan:n=>plan(n),pageDe:(s,a)=>pageDe(s,a),etats:ETAT,Z:()=>Z,PAN:()=>PAN,PN:()=>PN,etat:()=>etat,wav}};

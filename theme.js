@@ -99,38 +99,48 @@
     tile:`<path d="M0 16H${F2W}" stroke-width=".9"/><path d="${sine(16,2.6,32,F2W)}" stroke-width="1.2"/><path d="${sine(16,-1.7,32,F2W)}" stroke-width=".6"/>`,
     leaves:[0,1,2,3].map(i=>F2T(29+v*7+i*101)),
     corners:[0,1,2,3].map(i=>F2C(53+v*11+i*37))});
-  // 3) étoiles : double filet et losanges, étoile à 8 branches dans chaque coin (comme les numéros de sourate)
+  // ----- les fleurs (v310) : le seul vocabulaire des ornements du site -----
+  // FL.fleur(x,y,r) : une fleur ouverte, 6 pétales au trait et, au cœur, 6 pétales pleins ; FL.petite : 5 pétales pleins ; FL.feuille(x,y,angle,longueur) : une feuille
+  // pleine avec sa nervure ; FL.rond(n,R,r) : le contour à n pétales qui entoure un numéro. Tout en noir (masques), la couleur vient du thème.
+  const FL=(()=>{
+    const f2=v=>+v.toFixed(2),tour=(d,n,o,p="")=>Array.from({length:n},(_,i)=>`<path transform="rotate(${f2(o+i*360/n)})"${p} d="${d}"/>`).join("");
+    const pet=(r0,r1,l)=>`M0 ${-r0}C${f2(l)} ${f2(-r0-(r1-r0)*.3)} ${f2(l*1.15)} ${f2(-r0-(r1-r0)*.8)} 0 ${-r1}C${f2(-l*1.15)} ${f2(-r0-(r1-r0)*.8)} ${f2(-l)} ${f2(-r0-(r1-r0)*.3)} 0 ${-r0}Z`;
+    const petite=(x,y,r,o=0,n=5)=>`<g transform="translate(${x} ${y}) rotate(${o})" fill="#000" stroke="none">${tour(pet(f2(r*.16),r,r*(n>5?.34:.44)),n,0)}<circle r="${f2(r*.27)}"/></g>`;
+    // (un pétale au bout légèrement creusé, comme une églantine)
+    const egl=r=>{const a=f2(r*.24),b=f2(r*.46);return`M0 ${-a}C${f2(r*.2)} ${f2(-r*.36)} ${b} ${f2(-r*.62)} ${f2(r*.4)} ${f2(-r*.9)}C${f2(r*.3)} ${f2(-r*1.04)} ${f2(r*.1)} ${f2(-r*1.02)} 0 ${f2(-r*.88)}C${f2(-r*.1)} ${f2(-r*1.02)} ${f2(-r*.3)} ${f2(-r*1.04)} ${f2(-r*.4)} ${f2(-r*.9)}C${-b} ${f2(-r*.62)} ${f2(-r*.2)} ${f2(-r*.36)} 0 ${-a}Z`};
+    const fleur=(x,y,r,o=0,e=1.7)=>`<g transform="translate(${x} ${y}) rotate(${o})">${tour(egl(r),6,0,` stroke-width="${e}"`)}</g>`+petite(x,y,f2(r*.52),o,6);
+    const feuille=(x,y,a,l)=>`<path transform="translate(${x} ${y}) rotate(${a})" fill="#000" stroke="none" fill-rule="evenodd" d="M0 0C${f2(l*.2)} ${f2(-l*.36)} ${f2(l*.68)} ${f2(-l*.36)} ${l} 0C${f2(l*.68)} ${f2(l*.36)} ${f2(l*.2)} ${f2(l*.36)} 0 0ZM${f2(l*.14)} ${f2(-l*.025)}L${f2(l*.78)} 0L${f2(l*.14)} ${f2(l*.025)}Z"/>`;
+    const rond=(n,R,r)=>{const p=i=>{const a=(i+.5)*2*Math.PI/n-Math.PI/2;return f2(R*Math.cos(a))+" "+f2(R*Math.sin(a))};return`M${p(-1)}${Array.from({length:n},(_,i)=>`A${r} ${r} 0 0 1 ${p(i)}`).join("")}Z`};
+    return{fleur,petite,feuille,rond}})();
+
+  // 3) fleurs (v310 ; id gardé : « etoiles ») : double filet et petites fleurs, une fleur ouverte dans chaque coin
+  const FLV=c=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" fill="none" stroke="#000">${c}</svg>`,FLN=p=>FLV(`<path d="${FL.rond(8,16.1,6.8)}" ${p?'fill="#000"':'stroke-width="1.5"'}/>`),FL5=FLV(FL.petite(0,0,19));   // --o-fn, --o-fp : autour d'un numéro (trait, plein) ; --o-f5 : la petite fleur, à la place d'un point ou d'un losange
   const F3={tw:36,th:14,cs:26,
-    tile:'<path d="M0 5H36"/><path d="M0 8.5H36" stroke-width=".5"/><path d="M18 2.2L20.2 5 18 7.8 15.8 5Z" fill="#000" stroke="none"/>',
-    corner:'<path d="M26 5H5V26"/><path d="M26 8.5H8.5V26" stroke-width=".5"/><rect x="11" y="11" width="8" height="8" stroke-width=".9"/><rect x="11" y="11" width="8" height="8" transform="rotate(45 15 15)" stroke-width=".9"/><circle cx="15" cy="15" r="1.2" fill="#000" stroke="none"/><path d="M5 1.8L8.2 5 5 8.2 1.8 5Z" fill="#000" stroke="none"/>'};
-  // 4) mushaf (v307) : le trait du cadre, et un filet fin dedans qui se creuse dans chaque coin autour d'une petite étoile à 8 branches
-  const et8=(x,y,R,k=.74)=>`<path d="M${Array.from({length:16},(_,i)=>{const a=(i*22.5-90)*Math.PI/180,q=i%2?R*k:R;return(x+q*Math.cos(a)).toFixed(2)+" "+(y+q*Math.sin(a)).toFixed(2)}).join("L")}Z" fill="#000" stroke="none"/>`;
+    tile:'<path d="M0 5H14M22 5H36"/><path d="M0 8.5H36" stroke-width=".5"/>'+FL.petite(18,5,3.4),
+    corner:'<path d="M26 5H9M5 9V26"/><path d="M26 8.5H12M8.5 12V26" stroke-width=".5"/>'+FL.fleur(16,16,7.5,45,.8)+FL.petite(5,5,4)};
+  // 4) mushaf (v307) : le trait du cadre, et un filet fin dedans qui se creuse dans chaque coin autour d'une petite fleur
   const F4={tw:36,th:16,cs:40,tile:'<path d="M0 11.5H36" stroke-width=".9"/>',
-    corner:'<path d="M40 11.5H27A15.5 15.5 0 0 1 11.5 27V40" stroke-width=".9"/>'+et8(16.8,16.8,4.4)};
+    corner:'<path d="M40 11.5H27A15.5 15.5 0 0 1 11.5 27V40" stroke-width=".9"/>'+FL.petite(16.8,16.8,5.4)};
   const FR={mushaf:F4,liane:F1,grimpe:F2(0),etoiles:F3};
 
-  // ----- cadre d'un nom de sourate (v307) -----
-  // Un bandeau comme en tête des sourates dans les mushafs (dessin original) : deux filets, un cartouche au milieu et, à chaque bout, un panneau :
-  // une amande avec l'étoile à 8 branches, un croissant, une rosace. Tout est calculé pour une hauteur de 100. Trois morceaux : les deux bouts
-  // gardent leurs proportions, le milieu (les filets) s'étire ; le bandeau prend donc n'importe quelle largeur (.cds, .cs dans index.html).
-  // long : le bout complet (2,66 de large pour 1 de haut) ; court : la rosace seule (1,44) ; num : la place de l'étoile du numéro (1,44)
+  // ----- cadre d'un nom de sourate (v307 ; v310 : que des fleurs) -----
+  // Un bandeau comme en tête des sourates dans les mushafs (dessin original) : deux filets, un cartouche au milieu et, à chaque bout, un rinceau : une tige qui
+  // ondule, ses feuilles, une fleur dans chaque creux. Tout est calculé pour une hauteur de 100. Trois morceaux : les deux bouts gardent leurs proportions,
+  // le milieu (les filets) s'étire ; le bandeau prend donc n'importe quelle largeur (.cds, .cs dans index.html).
+  // long : le bout complet (2,66 de large pour 1 de haut) ; court : une seule fleur (1,44) ; num : la place de la fleur du numéro (1,44)
   const CDS=(()=>{
-    const tour=(d,n,o=0,p="")=>Array.from({length:n},(_,i)=>`<path transform="rotate(${o+i*360/n})"${p} d="${d}"/>`).join("");
-    const pts=a=>a.map(([x,y,q=1.7])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="#000" stroke="none"/>`).join("");
-    const mir=c=>c+`<g transform="matrix(1 0 0 -1 0 100)">${c}</g>`,t13=' stroke-width="1.3"';   // (le bas : reflet du haut)
-    const rosace=m=>`<g transform="translate(${m} 50)"><circle r="30"/>${tour("M0-5.1C6-10.8 5.1-18 0-22.8C-5.1-18-6-10.8 0-5.1Z",8,0,t13)}${tour("M0-18.9V-19.1",8,22.5,' stroke-width="3.2"')}<circle r="3.9"${t13}/></g>`;
+    const {fleur,petite,feuille}=FL,mir=c=>c+`<g transform="matrix(1 0 0 -1 0 100)">${c}</g>`;   // (le bas : reflet du haut)
     const bord=w=>`<path d="M${w} 2H11A9 9 0 0 0 2 11V89A9 9 0 0 0 11 98H${w}" stroke-width="2.4"/>`;
     const bout=(c,w)=>`<path d="M${w} 12H${c+17}L${c+8} 20H${c}A30 30 0 0 0 ${c} 80H${c+8}L${c+17} 88H${w}" stroke-width="1.9"/>`;   // le bout rond du cartouche, et sa petite marche
-    const panneau=m=>`<path d="M19 12H${m}A38 38 0 0 1 ${m} 88H19L12 81V19Z" stroke-width="1.9"/>`;
-    const coin=m=>mir(`<path d="M${m+25} 13.5H${m+73}C${m+59} 17 ${m+49} 25 ${m+42} 36.5C${m+38.5} 26.5 ${m+33} 19 ${m+25} 13.5Z"${t13}/>`+pts([[m+44,21,1.8]]));   // entre le panneau et le cartouche
     const S=(w,c)=>[`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 100" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">`,c,"</svg>"];
-    const long=S(266,bord(266)+panneau(172)+
-      `<path d="M20 50C35 28 52 19.5 72 19.5S107 28 121 50C107 72 92 80.5 72 80.5S35 72 20 50Z"/><path d="M29.5 50C42 33 56 26 72 26S101 33 111.5 50C101 67 88 74 72 74S42 67 29.5 50Z" stroke-width="1.1"/>`+
-      `<path d="M60.5 38.5H83.5V61.5H60.5Z"/><path transform="rotate(45 72 50)" d="M60.5 38.5H83.5V61.5H60.5Z"/><circle cx="72" cy="50" r="5"/>`+pts([[72,50,1.8],[45,50,1.8],[98.5,50,1.8]])+
-      mir(`<path d="M20 18H50C38 22 28 29 20 39.5Z"${t13}/><path d="M95 18H137C130.5 24.5 126 32 124 41C116.5 31.5 107 23.5 95 18Z"${t13}/>`+pts([[27,24.5],[122,25,1.8]]))+
-      `<path d="M146 21.5C133 33 126.5 41 126.5 50S133 67 146 78.5C138.5 69 135.5 60 135.5 50S138.5 31 146 21.5Z"${t13}/>`+rosace(172)+coin(172)+bout(246,266));
-    const court=S(144,bord(144)+panneau(50)+mir(`<path d="M18 18H33C26.5 21.5 21.5 26.5 18 33Z"${t13}/>`)+rosace(50)+coin(50)+bout(124,144));
-    const num=S(144,bord(144)+mir(`<path d="M11 11H30C22 15 15 22 11 30Z"${t13}/><path d="M72 12H123C109 16 99 24.5 92 37C88 26 81 17.5 72 12Z"${t13}/>`+pts([[16.5,16.5,1.6],[93,21,1.8]]))+bout(124,144));
+    const long=S(266,bord(266)+bout(246,266)+
+      `<path d="M14 72C26 90 46 88 56 68S78 14 104 14S136 50 144 66S168 90 184 84S204 78 214 86" stroke-width="2"/>`+
+      fleur(35,44,25,0)+fleur(100,56,26,22.5)+fleur(168,42,28,0)+
+      feuille(59,62,-8,15)+feuille(71,29,-155,21)+feuille(130,29,-40,19)+feuille(140,57,160,13)+feuille(152,78,155,22)+feuille(158,82,28,13)+feuille(190,83,-62,17)+feuille(214,86,8,19)+feuille(30,85,15,13)+
+      `<path d="M190 20C200 13 210 13 220 15" stroke-width="1.6"/>`+feuille(220,15,5,18)+feuille(207,14,52,14)+petite(62,86,7)+petite(120,86,6));
+    const court=S(144,bord(144)+bout(124,144)+fleur(51,50,31,0,1.9)+
+      mir(feuille(21,27,-135,15)+feuille(24,20,-20,17)+feuille(17,34,118,15)+feuille(76,25,-28,21)+feuille(99,15,4,20)+feuille(89,27,52,14)));
+    const num=S(144,bord(144)+bout(124,144)+mir(feuille(13,24,-62,13)+feuille(22,13,18,12)+petite(14,13,5)+feuille(76,25,-28,21)+feuille(99,15,4,20)+feuille(89,27,52,14)));
     const g=a=>a.join(""),d=(a,w)=>`${a[0]}<g transform="matrix(-1 0 0 1 ${w} 0)">${a[1]}</g>${a[2]}`;   // (à droite : le même, retourné)
     return{lg:g(long),ld:d(long,266),cg:g(court),cd:d(court,144),ng:g(num),nd:d(num,144),
       m:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 100" preserveAspectRatio="none" fill="none" stroke="#000"><path d="M0 2H10M0 98H10" stroke-width="2.4"/><path d="M0 12H10M0 88H10" stroke-width="1.9"/></svg>'};
@@ -159,7 +169,7 @@
   const big=K=>`html[data-cadre=${K}] .pnw::after,html[data-cadre=${K}] #wc::after,html[data-cadre=${K}] .cadre::after,.pvc[data-cadre=${K}]::after`;
   const fs=document.createElement("style");
   fs.textContent=`:root{--o-tl:${U(corner(""))};--o-tr:${U(corner("matrix(-1 0 0 1 64 0)"))};--o-bl:${U(corner("matrix(1 0 0 -1 0 64)"))};--o-br:${U(corner("matrix(-1 0 0 -1 64 64)"))};`+
-     Object.keys(FR).map(K=>`--o-${K}:${U(frame(FR[K]))};--o-${K}-s:${U(frame(FR[K],.62))};`).join("")+`--o-grimpe-2:${U(frame(F2(1)))};--o-grimpe-3:${U(frame(F2(2)))};--o-div:${U(div)};--o-fl:${U(fl)};${Object.keys(CDS).map(k=>`--o-c${k}:${U(CDS[k])}`).join(";")}}`+
+     Object.keys(FR).map(K=>`--o-${K}:${U(frame(FR[K]))};--o-${K}-s:${U(frame(FR[K],.62))};`).join("")+`--o-grimpe-2:${U(frame(F2(1)))};--o-grimpe-3:${U(frame(F2(2)))};--o-div:${U(div)};--o-fl:${U(fl)};--o-fn:${U(FLN(0))};--o-fp:${U(FLN(1))};--o-f5:${U(FL5)};${Object.keys(CDS).map(k=>`--o-c${k}:${U(CDS[k])}`).join(";")}}`+
    // le fond de la page (--fond ; il sert aussi aux écrans entiers : Réciter, menu du carnet) : une lumière douce en haut à gauche, une autre, couleur d'accent, à droite tous les deux écrans, et les traits de construction
    `:root{--lum1:radial-gradient(54rem 30rem at 0 0,color-mix(in srgb,var(--ink) 5%,transparent),transparent);--lum2:radial-gradient(62vw 46% at 100% 50%,color-mix(in srgb,var(--acc) 7%,transparent),transparent);--fond:var(--lum1) 0 0/100% 110vh no-repeat,var(--lum2) 0 0/100% 210vh repeat-y,var(--plan,linear-gradient(transparent,transparent)) 0 0/80px 80px,var(--bg)}`+
    `html{background:var(--fond);transition:background-color .25s}html>body{background:none}`+

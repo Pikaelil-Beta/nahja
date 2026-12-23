@@ -1,10 +1,10 @@
-const V = "nahja-shell-v308";
+const V = "nahja-shell-v311";
 const MOTEUR = "moteur-tilawa-2";
-const SHELL = ["./", "index.html", "basmala.png", "compte.js", "compte-config.js", "synchro.js", "theme.js", "neige.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "reciter-juge.js", "reciter.js", "mushaf-pages.json", "hadith.js",
+const SHELL = ["./", "index.html", "basmala.png", "compte.js", "compte-config.js", "synchro.js", "theme.js", "noms.js", "neige.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "reciter-juge.js", "reciter.js", "mushaf-pages.json", "hadith.js",
   "img/coran3d/plat.webp", "img/coran3d/dos-face.webp", "img/coran3d/dos.webp", "img/coran3d/dedans.webp"];   // (v283 : les images du Coran 3D, gardées dès l installation)
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((f) => c.add(f).catch(() => {})))));
+  e.waitUntil(caches.open(V).then((c) => Promise.all(SHELL.map((f) => c.add(new Request(f, { cache: "no-cache" })).catch(() => {})))));
 });
 // supprime les anciennes versions, sinon l'ancien site resterait affiché
 self.addEventListener("activate", (e) => e.waitUntil(
@@ -24,7 +24,8 @@ self.addEventListener("fetch", (e) => {
   // la page, les scripts, les styles et les données : réseau d'abord (mises à jour visibles tout de suite,
   // même si un ancien service worker traîne encore), cache si hors ligne ; le reste (sons, images) : cache d'abord
   if (e.request.mode === "navigate" || /\.(html|js|css|json)$/.test(u.pathname))
-    e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(e.request).then((r) => r || (e.request.mode === "navigate" ? caches.match("index.html") : Response.error()))));
+    // (v309 : no-cache = toujours demander au serveur si le fichier a changé ; sinon le navigateur resservait sa copie pendant 10 minutes)
+    e.respondWith(fetch(e.request, { cache: "no-cache" }).then(keep).catch(() => caches.match(e.request).then((r) => r || (e.request.mode === "navigate" ? caches.match("index.html") : Response.error()))));
   else
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then(keep)));
 });
