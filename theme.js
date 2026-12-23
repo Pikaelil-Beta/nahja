@@ -136,25 +136,15 @@
       m:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 100" preserveAspectRatio="none" fill="none" stroke="#000"><path d="M0 2H10M0 98H10" stroke-width="2.4"/><path d="M0 12H10M0 88H10" stroke-width="1.9"/></svg>'};
   })();
 
-  // ----- le fond (v307) : des traits de construction, comme sur le plan d'un architecte ou la trame d'un tissu -----
-  // Une tuile de 20 × 16 cases de 68 px qui se répète sans raccord : de longs traits tirés à la règle, des bandes de cases hachurées, quelques repères en croix.
-  // Toujours le même dessin (tirage fixe). Il est dans le fond de la page, comme imprimé sur le papier : il défile avec elle et ne coûte rien.
-  // c = couleur des traits, K = leur force ; nx, ny = nombre de cases (une petite tuile pour les vignettes de la fenêtre Personnalisation)
-  const plan=(c,K,nx=20,ny=16)=>{
-    const r=rnd(77),P=68,W=P*nx,H=P*ny,T=["","","",""],ent=(a,b)=>Math.floor(a+r()*(b-a+1)),
-      h=(x,y,l,k)=>T[k]+=`M${x} ${y}.5h${l}`,v=(x,y,l,k)=>T[k]+=`M${x}.5 ${y}v${l}`;
-    for(let x=ent(20,70);x<W-10;x+=ent(70,190)){v(x,0,H,r()<.3?2:1);if(r()<.35)v(x+ent(4,7),0,H,0)}
-    for(let y=ent(20,70);y<H-10;y+=ent(70,190)){h(0,y,W,r()<.3?2:1);if(r()<.35)h(0,y+ent(4,7),W,0)}
-    const bv=[2,3,9,14,18],bh=[2,6,7,11,14];
-    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const a=bv.includes(i),b=bh.includes(j);if(r()>(a&&b?.92:a?.5:b?.42:.05))continue;
-      const X=i*P,Y=j*P,f=()=>r()<.7?0:r()<.8?1:2;
-      if(a||r()<.6)for(let x=ent(1,5);x<P;x+=ent(5,9))v(X+x,Y,P,f());
-      if(b||r()<.6)for(let y=ent(1,5);y<P;y+=ent(5,9))h(X,Y+y,P,f())}
-    for(let n=0;n<nx*ny/36;n++){const x=ent(1,nx-1)*P,y=ent(1,ny-1)*P;h(x-6,y,13,3);v(x,y-6,13,3)}
-    const g=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" fill="none" stroke="${c}">${T.map((d,k)=>`<path d="${d}" stroke-opacity="${(K*[.5,.85,1.3,2][k]).toFixed(3)}"/>`).join("")}</svg>`;
+  // ----- le fond (v308) : le quadrillage d'un papier d'architecte -----
+  // Des petits carreaux de 16 px, un trait un peu plus fort tous les 5 (80 px) ; très pâle, régulier partout. La tuile est un seul grand carreau : aucun raccord.
+  // 16 px : un nombre entier de points aussi sur un écran réglé à 125, 150 ou 175 %, sinon les traits seraient inégaux. Il défile avec la page.
+  // c = couleur, K = force du grand trait (le petit : 0,42 fois) ; p = le petit carreau (8 px pour les vignettes de Personnalisation)
+  const plan=(c,K,p=16)=>{const W=p*5,q=[1,2,3,4].map(i=>`M${i*p}.5 1V${W}M1 ${i*p}.5H${W}`).join("");
+    const g=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}" fill="none" stroke="${c}"><path d="${q}" stroke-opacity="${(K*.42).toFixed(3)}"/><path d="M.5 0V${W}M1 .5H${W}" stroke-opacity="${K.toFixed(3)}"/></svg>`;
     return`url("data:image/svg+xml,${g.replace(/"/g,"'").replace(/[%#<>]/g,encodeURIComponent)}")`};
-  // la couleur et la force des traits de chaque style ; un style créé prend sa couleur d'accent
-  const TR={green:["#d2b565",.075],black:["#c9c9c5",.07],solaire:["#b56a00",.1],bordeaux:["#d9a07a",.08]};
+  // la couleur et la force du quadrillage de chaque style ; un style créé prend sa couleur d'accent
+  const TR={green:["#d2b565",.075],black:["#c9c9c5",.07],solaire:["#b56a00",.08],bordeaux:["#d9a07a",.08]};
 
   // séparateur central (même vocabulaire floral) et pétale du curseur de volume
   const LH='<path d="M25 8C21 8 19.5 5 15.5 5.2C12 5.4 11 9 13.8 10C16 10.8 17.2 8.5 15.6 7.6"/><path d="M23 7.3C22 4.3 18.7 2.8 15.8 3.3C16.8 5.8 19.8 7.3 23 7.3Z" fill="#000"/><path d="M20.5 8.8C19.5 11.6 16.5 13 13.5 12.5C14.5 10.2 17 8.8 20.5 8.8Z"/>';
@@ -171,9 +161,9 @@
   fs.textContent=`:root{--o-tl:${U(corner(""))};--o-tr:${U(corner("matrix(-1 0 0 1 64 0)"))};--o-bl:${U(corner("matrix(1 0 0 -1 0 64)"))};--o-br:${U(corner("matrix(-1 0 0 -1 64 64)"))};`+
      Object.keys(FR).map(K=>`--o-${K}:${U(frame(FR[K]))};--o-${K}-s:${U(frame(FR[K],.62))};`).join("")+`--o-grimpe-2:${U(frame(F2(1)))};--o-grimpe-3:${U(frame(F2(2)))};--o-div:${U(div)};--o-fl:${U(fl)};${Object.keys(CDS).map(k=>`--o-c${k}:${U(CDS[k])}`).join(";")}}`+
    // le fond de la page (--fond ; il sert aussi aux écrans entiers : Réciter, menu du carnet) : une lumière douce en haut à gauche, une autre, couleur d'accent, à droite tous les deux écrans, et les traits de construction
-   `:root{--lum1:radial-gradient(54rem 30rem at 0 0,color-mix(in srgb,var(--ink) 5%,transparent),transparent);--lum2:radial-gradient(62vw 46% at 100% 50%,color-mix(in srgb,var(--acc) 7%,transparent),transparent);--fond:var(--lum1) 0 0/100% 110vh no-repeat,var(--lum2) 0 0/100% 210vh repeat-y,var(--plan,linear-gradient(transparent,transparent)) 0 0/1360px 1088px,var(--bg)}`+
+   `:root{--lum1:radial-gradient(54rem 30rem at 0 0,color-mix(in srgb,var(--ink) 5%,transparent),transparent);--lum2:radial-gradient(62vw 46% at 100% 50%,color-mix(in srgb,var(--acc) 7%,transparent),transparent);--fond:var(--lum1) 0 0/100% 110vh no-repeat,var(--lum2) 0 0/100% 210vh repeat-y,var(--plan,linear-gradient(transparent,transparent)) 0 0/80px 80px,var(--bg)}`+
    `html{background:var(--fond);transition:background-color .25s}html>body{background:none}`+
-   `.pv,.pvc{--lum1:linear-gradient(transparent,transparent);background:var(--lum1),var(--plan,linear-gradient(transparent,transparent)) 0 0/204px 170px,var(--bg)}`+
+   `.pv,.pvc{--lum1:linear-gradient(transparent,transparent);background:var(--lum1),var(--plan,linear-gradient(transparent,transparent)) 0 0/40px 40px,var(--bg)}`+
    `@media print{html{background:none}}`+
    `.pnw,.pvc,.cadre,.fp{position:relative}`+
    `${SEL}{content:"";position:absolute;inset:-6px;pointer-events:none;z-index:2;background:var(--orn,var(--fr,var(--acc)))}`+
@@ -208,8 +198,8 @@
   const names=["--bg","--card","--ink","--mute","--line","--acc","--hl","--hl2","--ar","--fr","--orn"];
   // les traits de construction d'un style (son nom, ou ses couleurs) ; mini = la petite tuile des vignettes
   const MEM={};let traitsVus="";
-  const traits=(x,mini)=>{const[c,k]=typeof x==="string"?TR[x]||TR.black:[hex2(x.acc)?rgb2(hex2(x.acc)):"#888888",lum(x.bg)>.4?.1:.075],n=c+k+(mini?"m":"");
-    const f=()=>mini?plan(c,k*1.7,6,5):plan(c,k);return typeof x==="string"?MEM[n]||(MEM[n]=f()):f()};
+  const traits=(x,mini)=>{const[c,k]=typeof x==="string"?TR[x]||TR.black:[hex2(x.acc)?rgb2(hex2(x.acc)):"#888888",lum(x.bg)>.4?.08:.075],n=c+k+(mini?"m":"");
+    const f=()=>mini?plan(c,k*1.3,8):plan(c,k);return typeof x==="string"?MEM[n]||(MEM[n]=f()):f()};
   window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars,traits};
   /* ----- la neige (v307) ----- du 1er décembre au 6 janvier, si on l'a choisie (engrenage > « Neige », S.neige) : neige.js, chargé seulement alors.
      NJ.hiver() : est-ce la période ? NJ.neige(S,tombe) : elle tombe ou s'arrête, aux couleurs du thème (applyTheme l'appelle à chaque page et à chaque

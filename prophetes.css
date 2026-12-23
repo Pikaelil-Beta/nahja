@@ -15,7 +15,7 @@ body{overflow-x:clip}   /* (pas de barres de défilement, rien ne déborde à ga
 body{margin:0;color:var(--ink);font:1.0625rem/1.6 var(--fx)}
 .ar{font-family:"UthmanicHafs","Amiri Quran","Amiri","Noto Naskh Arabic",serif;direction:rtl}
 /* barre du haut toujours visible, avec le même filet orné que le reste du site */
-.haut{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:calc(.7rem + env(safe-area-inset-top)) 1rem .85rem;margin-bottom:.6rem;background:var(--plan,linear-gradient(transparent,transparent)) 0 0/1360px 1088px,var(--bg)}   /* (v307 : les traits du fond passent aussi dans la barre) */
+.haut{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:calc(.7rem + env(safe-area-inset-top)) 1rem .85rem;margin-bottom:.6rem;background:var(--bg)}   /* (v308 : unie ; un quadrillage immobile ne tomberait plus en face de celui de la page) */
 .haut::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:16px;pointer-events:none;background:var(--fr,var(--acc));-webkit-mask:var(--o-div) 50% 50%/64px 16px no-repeat,linear-gradient(#000,#000) 0 50%/calc(50% - 38px) 1px no-repeat,linear-gradient(#000,#000) 100% 50%/calc(50% - 38px) 1px no-repeat;mask:var(--o-div) 50% 50%/64px 16px no-repeat,linear-gradient(#000,#000) 0 50%/calc(50% - 38px) 1px no-repeat,linear-gradient(#000,#000) 100% 50%/calc(50% - 38px) 1px no-repeat}
 html[data-cadre=min] .haut::after{-webkit-mask:linear-gradient(#000,#000) 0 50%/100% 1px no-repeat;mask:linear-gradient(#000,#000) 0 50%/100% 1px no-repeat}
 .haut h1{margin:0;font:800 1.05rem var(--fx);text-align:center}
