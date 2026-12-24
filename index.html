@@ -16,7 +16,8 @@
    UthmanicHafs / Amiri Quran pour le Coran. (Manrope ne sert plus qu'aux chiffres dessinés dans les canevas.)
    Taille : rien sous 12 px (.75rem).
    Thèmes de base ici ; thèmes supplémentaires, thème personnalisé et ornements dans theme.js. */
-:root{--fx:"Courier Prime","UthmanicHafs","Noto Naskh Arabic","Courier New",monospace;--ft:Fraunces,Georgia,"UthmanicHafs",serif}
+:root{--men:color-mix(in srgb,#17b06a 78%,var(--ink));--rou:color-mix(in srgb,#f03c45 82%,var(--ink));--ora:color-mix(in srgb,#ec9327 84%,var(--ink))}   /* juste, faux, presque : « Réciter » et le micro d'un mot */
+:root{--flv:Fraunces,Georgia,serif;--fx:"Courier Prime","UthmanicHafs","Noto Naskh Arabic","Courier New",monospace;--ft:Fraunces,Georgia,"UthmanicHafs",serif}
 :root,[data-theme=green]{--bg:#141a16;--card:#1b241e;--ink:#e6d8a8;--mute:#a19868;--line:#2c3a31;--acc:#d2b565;--hl:#222f26;--hl2:rgba(210,181,101,.17);
  --c1:#f59e3c;--c2:#6fb7ff;--c3:#ff8f7a;--c4:#e8648a;--c5:#4ed6c0;--c6:#b99bff;--c7:#9be15d;--c8:#8b949b}
 [data-theme=black]{--bg:#0a0a0a;--card:#141414;--ink:#c9c9c5;--mute:#86867f;--line:#262626;--acc:#c9c9c5;--hl:#1d1d1d;--hl2:rgba(201,201,197,.15);
@@ -123,7 +124,7 @@ body.ovStl #ong{display:none}
  #ong::-webkit-scrollbar{display:none}
  .og{min-width:3.9rem;padding-inline:.35rem}
 }
-/* (v307) l'engrenage, le même sur toutes les pages ; « Mon compte », le thème, la langue, les sons et la neige sont dedans. Un clic floute toute la page et les
+/* (v307) l'engrenage, le même sur toutes les pages ; « Mon compte », le thème, la police (v313), la langue, les sons et la neige sont dedans. Un clic floute toute la page et les
    options se déroulent de haut en bas, sous lui : l'animation du choix d'une sourate (en bas à gauche), à l'envers. Même voile, même halo d'or qui respire (il est
    sur le voile, derrière le panneau, centré sur l'engrenage : --gx, --gy), et les lignes arrivent l'une après l'autre (--i). body.ogOn : ouvert ; body.ogSort : la
    sortie, vers le haut (0,32 s). Avant, c'était une petite pilule DANS la barre : en lecture, la ligne des boutons (#htb) passait devant, et plus rien ne se cliquait. */
@@ -505,7 +506,6 @@ body.epDrag,body.epDrag *{cursor:grabbing!important;-webkit-user-select:none;use
 .sn{display:inline-flex;align-items:baseline;gap:.5rem;font:600 .95rem var(--fx);white-space:nowrap}.sn .ar{font-size:1.3rem;font-weight:400}
 .read{max-width:780px;margin:auto;padding:0 1.2rem}
 body.ws .read{margin:0 0 0 50%;max-width:none;width:50%}
-body.wcBig .read{visibility:hidden}
 .head{text-align:center;padding:1.2rem 0 .4rem}
 .head .cds{margin-bottom:.9rem}.head .ar.t1{max-width:calc(100% - var(--ch)*var(--cw)*1.8);font-size:calc(var(--ch)*.42);line-height:1;white-space:nowrap}
 .head p{margin:0}.credit{text-align:center;font:500 max(.75rem,12px) var(--fx);margin:.2rem 0}
@@ -549,6 +549,12 @@ html[data-cadre=mushaf] .vsf{padding:1.3rem 1.3rem 1.5rem}html[data-cadre=mushaf
 .a.hp .w{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top;margin:0 .3em .6rem;line-height:2.2}
 .w{cursor:pointer;border-radius:8px;transition:background .12s}
 @media(hover:hover){.w:hover{box-shadow:inset 0 -2px 0 var(--acc)}}
+/* (v312) survol d'une couleur : le nom de la règle au bout d'un fil, comme les livres de la bibliothèque 3D (.b3leg) ; posé par le bloc « survol d'une couleur » du script */
+#tjl{position:fixed;inset:0;z-index:12;pointer-events:none;opacity:0;transition:opacity .25s}#tjl.on{opacity:1}
+#tjl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#tjl line{stroke:var(--r);stroke-width:1.2;stroke-opacity:.75}
+#tjl div{position:absolute;left:0;top:0;padding:.1rem .5rem .2rem;border-radius:.8rem;background:var(--bg);box-shadow:0 0 .9rem .7rem var(--bg);text-align:center;white-space:nowrap}
+#tjl b{display:block;color:var(--ink);font:600 1.2rem/1.25 var(--ft)}#tjl span{display:block;margin-top:.2rem;color:var(--r);font:700 max(.68rem,12px)/1.3 var(--fx);letter-spacing:.14em;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){#tjl{transition:none}}
 .pt{font:500 max(.75rem,12px)/1.2 var(--fx);color:var(--mute);direction:ltr;unicode-bidi:isolate;white-space:nowrap;margin-top:-.2rem}
 .tjon .tj.t1{color:var(--c1)}.tjon .tj.t2{color:var(--c2)}.tjon .tj.t3{color:var(--c3)}.tjon .tj.t4{color:var(--c4)}.tjon .tj.t5{color:var(--c5)}.tjon .tj.t6{color:var(--c6)}.tjon .tj.t7{color:var(--c7)}.tjon .tj.t8{color:var(--c8)}
 .sym{cursor:pointer;color:var(--acc);border-radius:50%;transition:background .15s}.sym:hover{background:var(--hl)}
@@ -790,10 +796,17 @@ body.ongAcc{padding-bottom:0}   /* (la page s'arrête au bas de la bibliothèque
 .psu[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--bg)}.psu[aria-pressed=true] svg{opacity:1}
 .pgr.cach .pcar{cursor:pointer}
 .pgr.cach .pcar:not(.vu) :is(.ptr,.psn,.pfq){visibility:hidden}
-.pgr.cach .pcar:not(.vu)::after{content:"?";position:absolute;bottom:.8rem;color:var(--mute);font:700 1rem var(--fx)}
+.pgr.cach .pcar:not(.vu) .psn{position:relative;min-width:2rem}.pgr.cach .pcar:not(.vu) .psn::after{content:"?";visibility:visible;position:absolute;inset:0;font:700 1rem/1.3 var(--fx)}
 .pfq{display:flex;flex-direction:column;align-items:center;gap:.25rem;width:100%;margin-top:.3rem}
 .pfq i{display:block;height:3px;border-radius:2px;background:var(--acc);align-self:flex-start;max-width:100%}
 .pfq small{color:var(--mute);font-size:max(.75rem,12px)}
+/* le bas d'une carte (v314) : écouter à gauche, dire à droite (.dis, .dism, .disb : la ligne du micro, section « fenêtre du mot ») ; la réponse entre les deux, les explications (.disd) dessous */
+.pcar .dis{display:grid;grid-template-columns:2.35rem minmax(0,1fr) 2.35rem;gap:.35rem;justify-content:stretch;align-self:stretch;margin-top:auto;padding-top:.45rem}
+.pso{display:grid;place-items:center;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--acc);transition:background .2s,border-color .2s}.pso[data-e=joue]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.pcar :is(.pso,.disb){grid-area:1/1;width:2.35rem;height:2.35rem}.pcar .disb{grid-area:1/3}.pcar .disb:not([data-e=ecoute],[data-e=attente]){border-color:var(--line)}.pcar :is(.pso,.disb):hover{border-color:var(--acc)}
+.pcar :is(.pso,.disb) svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.pcar .disb i{width:.8rem;height:.8rem}
+.pcar .dism{grid-area:1/2;max-height:none;font-size:max(.85rem,12px);line-height:1.25;text-align:center}.pcar .dist{font-size:max(1rem,13px)}
+.disd{grid-column:1/-1;max-height:11.5rem;overflow:auto;scrollbar-width:thin;color:var(--mute);font:500 max(.82rem,12px)/1.45 var(--fx);text-align:start}.disd .disl{margin:.1rem 0 .5rem}.disd .disv{margin:0 0 .1rem}
 /* sommaire : les cours par groupes, numérotés par l'étoile des sourates, les lettres du cours à droite */
 .ecin{max-width:720px;margin:.7rem auto 0;text-align:center;color:var(--mute)}
 .ecg{margin-top:1.4rem;padding:1.1rem 1.2rem 1.5rem;--os:46px;border-radius:18px}
@@ -1028,7 +1041,7 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 #dsn .dia::before{background:var(--hl)}#dsn .dia::after{background:var(--fr,var(--acc))}
 #dsn .tt{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 #dsn small{color:var(--mute);font:600 max(.75rem,12px) var(--fx);letter-spacing:.09em;text-transform:uppercase}
-#dsnn{font:600 .95rem Fraunces,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dsnn{font:600 .95rem var(--ft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dsn #dk{flex:none;display:block;min-height:0;text-align:end;margin-inline-start:.35rem;padding:.12rem .6rem;border:0;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);font:600 max(.85rem,12px) var(--fx);letter-spacing:0;text-transform:none;color:var(--ink);font-variant-numeric:tabular-nums}
 #dsn #dk:empty{display:none}
 /* (v205) numéros qui changent (roule) : le nouveau monte d'en dessous, flou puis net ; la pastille du verset éclot quand la lecture
@@ -1088,34 +1101,51 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 @media(max-width:560px){#drc{font-size:max(.85rem,12px)}#dock .dr{padding-inline-start:.5rem;gap:.3rem}#vol .rg{width:150px}#dsnn{display:none}
  #vol{display:none}#dsn .tt{display:none}#dsn{padding-inline-end:.3rem}}   /* (v270) téléphone : le disque de la sourate seul (son nom est déjà en haut), et le volume se règle avec les boutons de l’appareil ; le curseur sortait de l’écran à droite et coupait la barre */
 
-/* ===== fenêtre du mot : en bas (petit écran), à gauche en 50/50 (grand écran) ou plein page ===== */
-#wc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock,76px) + env(safe-area-inset-bottom) + 6px);z-index:9;width:min(92vw,400px);max-height:65vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--fr,var(--acc));border-radius:16px;padding:0;overflow:visible;text-align:center;box-shadow:0 8px 30px #0006;opacity:0;translate:0 12px;transition:opacity .18s ease,translate .18s ease}
+/* ===== fenêtre du mot : en bas (petit écran), à gauche en 50/50 (grand écran) ===== */
+#wc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock,76px) + env(safe-area-inset-bottom) + 6px);z-index:9;width:min(92vw,400px);max-height:65vh;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--fr,var(--acc));border-radius:16px;padding:0;overflow:visible;text-align:center;box-shadow:0 8px 30px #0006;opacity:0;translate:0 12px;--dfd:var(--card);transition:opacity .18s ease,translate .18s ease}
 #wc.o{opacity:1;translate:0 0}
-#wc.side{left:.9rem;top:calc(var(--wtop,0px) + 1rem);bottom:calc(var(--dock,76px) + env(safe-area-inset-bottom) + .9rem);transform:none;width:calc(50% - 1.7rem);max-height:none;border:1px solid var(--fr,var(--acc));border-radius:14px;box-shadow:none;background:var(--bg);overflow:visible;translate:-18px 0;--os:40px}
+#wc.side{left:.9rem;top:calc(var(--wtop,0px) + 1rem);bottom:calc(var(--dock,76px) + env(safe-area-inset-bottom) + .9rem);transform:none;width:calc(50% - 1.7rem);max-height:none;border:1px solid var(--fr,var(--acc));border-radius:14px;box-shadow:none;background:var(--bg);--dfd:var(--bg);overflow:visible;translate:-18px 0;--os:40px}
 #wc.side.o{translate:0 0}
-#wc.big{left:.9rem;right:.9rem;top:calc(var(--wtop,0px) + 1rem);bottom:calc(var(--dock,76px) + env(safe-area-inset-bottom) + .9rem);transform:none;width:auto;max-height:none;border:1px solid var(--fr,var(--acc));border-radius:14px;padding:0;display:flex;flex-direction:column;align-items:stretch;overflow:visible;--os:44px}
 @media(prefers-reduced-motion:reduce){#wc{transition:none}}
-#wc>.x{position:absolute;top:1.1rem;right:3.4rem;width:2rem;height:2rem;padding:0;border:0;font-size:1.2rem;line-height:1}
-#wc #wbg{right:6rem;display:grid;place-items:center}
-#wci{flex:1;min-height:0;overflow:auto;padding:3.2rem 1.4rem .8rem;scrollbar-width:none}#wci::-webkit-scrollbar{display:none}
-#wc.side #wci{padding:3.4rem 1.6rem 1.2rem}
-#wc.big>#wci{width:auto;padding:3.4rem max(1.6rem,8vw) 2rem;display:flex;flex-direction:column;align-items:center}
-#wc.big #wci>*{width:min(100%,640px)}
-#wc .wa{display:inline-block;position:relative;font-size:2.8rem;line-height:1.6;padding:0 .4rem;border-radius:14px;cursor:pointer;transition:background .2s,color .2s}#wc.side .wa{font-size:3.4rem}#wc.big .wa{font-size:4.4rem}
-#wc .wa:hover{background:var(--hl2);color:var(--acc)}
-#wc .wa::after{content:"";position:absolute;top:.35em;inset-inline-end:-.55rem;width:.9rem;height:.9rem;background:var(--mute);opacity:.7;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='%23000'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='%23000'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E") center/contain no-repeat}
+/* (v312) la flèche pour quitter, sur le côté droit : celle de l'accueil (.accfl). Elle montre où la fenêtre s'en va : à gauche sur grand écran, en bas sur petit */
+#wf{position:absolute;z-index:3;top:.4rem;right:.5rem;display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:0;border-radius:12px;background:none;color:var(--mute);cursor:pointer;transition:color .2s}
+#wc.side #wf{top:50%;margin-top:-1.5rem;rotate:90deg}
+#wf svg{width:2.1rem;height:2.1rem;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;animation:accfl 2.6s ease-in-out infinite}
+#wf:hover,#wf:focus-visible{color:var(--acc);outline:0}
+@media(prefers-reduced-motion:reduce){#wf svg{animation:none}}
+#wci{flex:1;min-height:0;overflow:auto;padding:2.4rem 1.4rem 1.2rem;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 1.2rem),transparent);mask:linear-gradient(#000 calc(100% - 1.2rem),transparent)}#wci::-webkit-scrollbar{display:none}
+#wc.side #wci{padding:clamp(1.6rem,7vh,4.5rem) 3.6rem 1.4rem}
+#wc .wa{display:inline-block;direction:rtl;unicode-bidi:isolate;position:relative;font-size:2.8rem;line-height:1.6;padding:0 .4rem;border-radius:14px;cursor:pointer;transition:background .2s}#wc.side .wa{font-size:3.6rem}
+#wc .wa:hover{background:var(--hl2)}
+#wc .wa::after{content:"";position:absolute;top:.35em;right:-.55rem;width:.9rem;height:.9rem;background:var(--mute);opacity:.7;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='%23000'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9v6h4l5 4V5L8 9z' fill='%23000'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E") center/contain no-repeat}
 #wc .wa:hover::after{background:var(--acc);opacity:1}
-#wc .tr{font-size:1.05rem}#wc.big .tr{font-size:1.25rem}
+#wc .tr{font-size:1.05rem}#wc.side .tr{font-size:1.15rem}
 #wc .tl{font:500 max(.8rem,12px) var(--fx);color:var(--mute)}
-#wc .trfr{font:italic 500 1rem/1.4 var(--fx);margin-top:.3rem}
-#wc .trfr:empty{display:none}
 #wc .lang{display:block;font:500 max(.75rem,12px)/1.4 var(--fx);color:var(--mute)}
-#wc .rl{margin-top:.4rem;font:500 max(.8rem,12px)/1.4 var(--fx);display:flex;gap:.4rem;justify-content:center;align-items:baseline}
+/* (v312) les règles du mot : sa couleur, son nom, deux mots, une phrase. .vise : celle de la lettre sous la souris */
+#wr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),16rem));justify-content:center;gap:.9rem 2rem;max-width:36rem;margin:1.2rem auto 0;padding:0;list-style:none;text-align:start}#wr:empty{display:none}   /* (une ou deux colonnes, selon la place) */
+#wr li{display:grid;grid-template-columns:auto 1fr;column-gap:.75rem;transition:opacity .2s}#wr i{align-self:start;width:.6rem;height:.6rem;margin-top:.45rem;border-radius:50%;background:var(--r)}
+#wr b{display:block;font:600 1.1rem/1.3 var(--ft)}#wr small{display:block;margin-top:.12rem;color:var(--r);font:700 max(.68rem,12px)/1.35 var(--fx);letter-spacing:.1em;text-transform:uppercase}
+#wr p{margin:.2rem 0 0;color:var(--mute);font:500 max(.88rem,12px)/1.5 var(--fx)}#wr p .ar{color:var(--ink);font-size:1.3em;line-height:1}
+#wr.tri li:not(.vise){opacity:.4}
+#wa .tj{transition:text-shadow .2s}#wa .tj.vise,.tjon .w .tj.vise{text-shadow:0 0 .4em color-mix(in srgb,currentColor 70%,transparent)}
+/* les lettres fausses, après le micro : un trait sous elles */
+:is(#wa,.par) mark{background:none;color:var(--rou);text-decoration:underline 2px;text-underline-offset:.42em;text-decoration-skip-ink:none}:is(#wa,.par) mark.dmo{color:var(--ora)}
 #wc .sgw{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-top:.5rem}
 #wc .sgw small{width:100%;color:var(--mute);font:500 max(.75rem,12px) var(--fx)}
 #ws{text-align:start}
-#wm{margin-top:.9rem;padding:.5rem 1.2rem;border-color:var(--acc);color:var(--acc);font-weight:600}
-#wm:hover{background:var(--hl2)}
+/* le bas de la fenêtre : la racine, le micro (v312). .dis : le micro d'un mot seul (microMot ; partie 10 de reciter.js), la réponse (.dism) au-dessus du bouton (.disb). data-e : comme .rcgo */
+.dis{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.55rem .8rem}.dis [hidden]{display:none}
+#wcp{flex:none;padding:.3rem 1rem .9rem 1.2rem}#wc.side #wcp{padding:.3rem 1.3rem 1.2rem 1.6rem}
+#wm{margin-inline-end:auto;padding:.5rem 1.1rem;border-color:var(--acc);color:var(--acc);font-weight:600}#wm:hover{background:var(--hl2)}
+.disb{position:relative;flex:none;display:grid;place-items:center;width:3.1rem;height:3.1rem;padding:0;border:1px solid var(--acc);border-radius:50%;background:none;color:var(--acc);box-shadow:0 0 0 calc(var(--niv,0)*10px) color-mix(in srgb,var(--acc) 28%,transparent);transition:background .2s,box-shadow .09s linear}
+.disb svg{position:relative;width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.disb i{display:none;width:1rem;height:1rem;border-radius:.25rem;background:currentColor}
+.disb:hover{background:var(--hl2)}.disb[data-e=ecoute]{background:var(--acc);color:var(--bg)}.disb[data-e=ecoute] i{display:block}.disb[data-e=ecoute] svg{display:none}.disb[data-e=arret]{opacity:.55;cursor:default}
+.disb[data-e=attente]{border-color:transparent;background:conic-gradient(var(--acc) calc(var(--pr,0)*1%),var(--line) 0)}.disb[data-e=attente]::before{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--dfd,var(--card))}
+.dism{flex:1 0 100%;max-height:11.5rem;overflow:auto;scrollbar-width:thin;color:var(--mute);font:500 max(.92rem,12px)/1.5 var(--fx);text-align:start}
+.dist{font:600 1.15rem/1.3 var(--ft);color:var(--ink)}[data-t=oui]>.dist{color:var(--men)}[data-t=peu]>.dist{color:var(--ora)}[data-t=non]>.dist{color:var(--rou)}
+.disv{display:inline-flex;align-items:center;gap:.4rem;margin-inline-start:.8rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);font:500 max(.8rem,12px) var(--fx);vertical-align:.1em}.disv:hover{border-color:var(--acc);color:var(--acc)}.disv svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.disl{display:grid;gap:.4rem;margin:.45rem 0 0;padding:0;list-style:none}.disl b{color:var(--ink);font-weight:600}.disl .ar{color:var(--ink);font-size:1.35em;line-height:1.1}.disl i{display:inline-block;width:.55rem;height:.55rem;margin-inline-end:.5rem;border-radius:50%;background:var(--r)}
 /* diacritiques du mot : carte ornée, lignes entières cliquables */
 #wc .dlg{margin:1.1rem auto 0;max-width:420px;text-align:start;background:var(--bg);--os:26px;padding:.2rem 1.1rem}
 #wc .dlg summary{justify-content:center;gap:.7rem;padding:.7rem 0;font:italic 600 1rem var(--fx)}
@@ -1149,6 +1179,9 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 .pn .cl{position:absolute;top:1.2rem;inset-inline-end:1.2rem;width:2rem;height:2rem;padding:0;border:0;font-size:1.3rem;line-height:1}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .lgs button{border-radius:12px;padding:.65rem;font-size:.95rem}
+/* (v313) la police : deux cartes, chacune écrite dans sa police */
+.pol{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.pol button{display:grid;justify-items:center;gap:.7rem;padding:1.5rem .6rem 1.1rem;border-radius:14px}.pol span{font-size:3rem;line-height:1}.pol b{font-size:max(.92rem,12px);line-height:1.3}
+.pol [data-p=machine]{font-family:"Courier Prime","Courier New",monospace}.pol [data-p=pixel]{font-family:"Nahja Pixel",monospace}
 /* page « Se connecter » (#compte, v247, d'après la vidéo de l'utilisateur) : une carte sombre au milieu ; une erreur fait glisser
    un bandeau rouge au-dessus d'elle, et son bord haut rougeoie */
 .cpg{min-height:calc(100dvh - 6rem);display:grid;place-items:center;padding:1.5rem 1rem 3rem}
@@ -1195,9 +1228,9 @@ body.dsnOn #dsno{color:var(--acc);transition:color .6s .15s}
 /* (v306) « Réciter » (reciter.js ; v311 : dans la page et aux couleurs du site). Écran large (900 px et plus) : sous la barre du site, trois colonnes : les boutons, le mushaf ouvert (deux pages, dans le cadre du site), le petit onglet (.rcf). Sinon (data-l=0) : tout l'écran, une page, l'onglet posé dessus.
    Un mot pas encore récité garde sa place, invisible, un trait fin sous lui. Ses états : vu + juste, doute, faux, oubli, corrige, passe ; vert : le dernier mot juste ; ici : le mot attendu (son fil vert, si data-f=1) ; rcav : avant le départ ; rcai : montré à la demande.
    --f la taille des lettres, --pas la hauteur d'une ligne, --em la largeur d'une ligne (comptée en --f) : posées par taille(). */
-html:has(.rec){overflow:hidden}
+html.rcOn{overflow:hidden}   /* (v312) posée par reciter.js : pas de :has() (sansHas, v282) */
 .rec{--pap:var(--bg);--enc:var(--ink);--gri:var(--mute);--gr2:color-mix(in srgb,var(--ink) 9%,var(--card));--gr3:color-mix(in srgb,var(--ink) 74%,var(--bg));--fil:color-mix(in srgb,var(--ink) 20%,var(--bg));--pal:color-mix(in srgb,var(--ink) 40%,var(--bg));
-  --men:color-mix(in srgb,#17b06a 78%,var(--ink));--mef:var(--men);--rou:color-mix(in srgb,#f03c45 82%,var(--ink));--ora:color-mix(in srgb,#ec9327 84%,var(--ink));--bru:color-mix(in srgb,#b8753a 74%,var(--ink));
+  --mef:var(--men);--bru:color-mix(in srgb,#b8753a 74%,var(--ink));
   --ui:var(--fx);--ht:56px;--hb:116px;--mg:0px;--mx:38px;
   position:fixed;inset:0;z-index:12;display:grid;place-items:center;background:var(--fond);color:var(--enc);font:400 14px/1.45 var(--ui)}
 .rec svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rec [hidden]{display:none}
@@ -1672,12 +1705,12 @@ html.mbibo{overflow:hidden}
 .livre .msens{position:absolute;inset:0;background:var(--mpap,#f7f0de)}
 .livre .msens .pf.bdc{right:auto;width:51.2%;padding:6.9cqw;background:none;container-type:size}
 .livre .msens.sg .pf.bdc{left:auto;right:0}
-.livre .mcol{position:absolute;top:0;bottom:0;right:0;width:48.8%;box-sizing:border-box;padding:7cqw 4.5cqw 5cqw 2cqw;overflow:hidden;color:#2c2216;font-family:Fraunces,Georgia,serif;line-height:1.36;text-align:justify;hyphens:auto;direction:ltr;white-space:normal}   /* (white-space : le bouton du livre ne coupe pas ses lignes) */   /* (colonne étroite : pas justifiée, sinon des trous) */
+.livre .mcol{position:absolute;top:0;bottom:0;right:0;width:48.8%;box-sizing:border-box;padding:7cqw 4.5cqw 5cqw 2cqw;overflow:hidden;color:#2c2216;font-family:var(--flv);line-height:1.36;text-align:justify;hyphens:auto;direction:ltr;white-space:normal}   /* (white-space : le bouton du livre ne coupe pas ses lignes) */   /* (colonne étroite : pas justifiée, sinon des trous) */
 .livre .msens.sg .mcol{right:auto;left:0;padding:7cqw 2cqw 5cqw 4.5cqw}
 .livre .mcol p{margin:0 0 .55em}.livre .mcol b{color:#8a6a2a;font:700 .86em var(--fx)}.livre .mcol i{display:block;color:#6d5a3c;font-size:.92em}
 /* (ancien : traduction sous les lignes écrites, v160)*/
 .livre .px{position:relative}
-.livre .px .mtrd{position:absolute;left:0;right:0;bottom:0;overflow:hidden;padding-top:.45em;border-top:1px solid rgb(168 130 58/.35);direction:ltr;text-align:justify;text-align-last:auto;hyphens:auto;font-family:Fraunces,Georgia,serif;line-height:1.35;color:#2c2216}
+.livre .px .mtrd{position:absolute;left:0;right:0;bottom:0;overflow:hidden;padding-top:.45em;border-top:1px solid rgb(168 130 58/.35);direction:ltr;text-align:justify;text-align-last:auto;hyphens:auto;font-family:var(--flv);line-height:1.35;color:#2c2216}
 .livre .px .mtrd p{margin:0 0 .45em}
 .livre .px .mtrd b{color:#8a6a2a;font:700 .86em var(--fx)}
 .livre .px .mtrd i{display:block;font-style:italic;color:#6d5a3c;font-size:.92em}
@@ -1765,7 +1798,7 @@ html.mbibo{overflow:hidden}
 .pnw.mperw{max-width:960px}
 .mperg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.4rem;align-items:start}
 .mpera{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
-.mpers{margin:1rem 0 0;padding-bottom:.3rem;border-bottom:1px solid var(--line);font:700 max(.9rem,12px) Fraunces,Georgia,serif;font-variant:small-caps;letter-spacing:.04em;color:var(--ink)}
+.mpers{margin:1rem 0 0;padding-bottom:.3rem;border-bottom:1px solid var(--line);font:700 max(.9rem,12px) var(--flv);font-variant:small-caps;letter-spacing:.04em;color:var(--ink)}
 .mpers:first-child{margin-top:0}
 .mpvt{display:flex;gap:.3rem}
 .mpvt button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:99px;background:none;color:var(--mute);font:600 max(.76rem,12px) var(--fx);cursor:pointer}
@@ -1817,11 +1850,11 @@ body.zsort::after{animation:zsort .9s ease-out forwards}
 .lvw.large{width:calc(100vw - 48px - var(--cote,0px));margin-left:calc(50% - 50vw + 24px + var(--cote,0px) / 2)}
 .lv.sens .lq{right:auto;width:var(--pa)}
 .lv.sens .lq.sg{left:auto;right:0}
-.lqs{position:absolute;top:0;bottom:0;width:var(--pc);box-sizing:border-box;padding:calc(var(--pc) * .1) calc(var(--pc) * .05) calc(var(--pc) * .08);overflow:hidden;color:#2c2216;font-family:Fraunces,Georgia,serif;line-height:1.36;text-align:justify;hyphens:auto}
+.lqs{position:absolute;top:0;bottom:0;width:var(--pc);box-sizing:border-box;padding:calc(var(--pc) * .1) calc(var(--pc) * .05) calc(var(--pc) * .08);overflow:hidden;color:#2c2216;font-family:var(--flv);line-height:1.36;text-align:justify;hyphens:auto}
 .lqs.sd{right:0;padding-right:calc(var(--pc) * .09)}.lqs.sg{left:0;padding-left:calc(var(--pc) * .09)}   /* (marges en part de la colonne, pas du bloc parent : la mesure, hors du livre, est la même) */
 .lqs p{margin:0 0 .55em}
 :is(.lqs,.livre .mcol) .sct{margin:0 0 .9em;padding-bottom:.45em;border-bottom:1px solid rgb(168 130 58/.4);color:#8a6a2a;font:700 .82em var(--fx);letter-spacing:.05em;text-align:start}
-:is(.lqs,.livre .mcol) .sct small{display:block;margin-top:.15em;color:#6d5a3c;font:italic 400 1.05em Fraunces,Georgia,serif;letter-spacing:0}
+:is(.lqs,.livre .mcol) .sct small{display:block;margin-top:.15em;color:#6d5a3c;font:italic 400 1.05em var(--flv);letter-spacing:0}
 .lqs b{color:#8a6a2a;font:700 .86em var(--fx)}
 .lqs i{display:block;color:#6d5a3c;font-size:.92em}
 .lqtr.cr{border:0;background:none;padding:0;margin:.5rem auto 0}
@@ -2035,10 +2068,10 @@ a.prgl:hover .prgv,a.prgl:focus-visible .prgv{opacity:1;transform:none}
 .mnav .ib{width:2.5rem;height:2.5rem;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);transition:border-color .2s,color .2s}
 .mnav .ib:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.mnav .ib:disabled{opacity:.35}
 .mnav .ib.vide{visibility:hidden}
-.mvn{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.15rem .5rem;min-width:13rem;font:600 1.12rem Fraunces,Georgia,serif}
+.mvn{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:.15rem .5rem;min-width:13rem;font:600 1.12rem var(--ft)}
 .mvn .vn{font-size:1.75rem;margin:0 .1rem 0 0}
 .mvn small{font:600 max(.85rem,12px) var(--fx);color:var(--mute)}
-.mvn em{flex-basis:100%;text-align:center;font:italic 500 max(.85rem,12px) Fraunces,Georgia,serif;color:var(--mute)}
+.mvn em{flex-basis:100%;text-align:center;font:italic 500 max(.85rem,12px) var(--ft);color:var(--mute)}
 .mvn .ar{font-size:1.6rem;line-height:1.4;color:var(--acc)}
 .mvn i{padding:.15rem .55rem;border-radius:999px;font:700 max(.75rem,12px) var(--fx);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
 .mvn .men{border:1px solid var(--acc);color:var(--acc)}
@@ -2118,7 +2151,7 @@ a.prgl:hover .prgv,a.prgl:focus-visible .prgv{opacity:1;transform:none}
 .tcb li:first-child{margin-bottom:.2rem;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;color:var(--mute)}
 .tb{display:flex;align-items:center;justify-content:center;width:2.4rem;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .2s,color .2s}
 .tb:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}.tb:disabled{opacity:.35;cursor:default}
-.tb b{font:600 1.05rem/1 Fraunces,Georgia,serif}.tb.tbm b{font-size:max(.8rem,12px)}
+.tb b{font:600 1.05rem/1 var(--ft)}.tb.tbm b{font-size:max(.8rem,12px)}
 .tb svg{width:.55rem;height:.75rem;margin-left:1px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* votre travail : annuler, rétablir, tout effacer ; puis sauvegarder et l'état de la sauvegarde */
 .hst{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}
@@ -2335,7 +2368,7 @@ a.card{color:inherit;text-decoration:none;border:1px solid var(--line)}
 .nts .ntb:hover{border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
 .nts .ntb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .nts .ntc{margin-inline-start:auto;color:var(--mute);font:600 max(.75rem,12px) var(--fx)}
-.nts .ntt{display:block;width:100%;margin:0 0 .7rem;padding:.3rem 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 1.35rem Fraunces,serif;outline:0}
+.nts .ntt{display:block;width:100%;margin:0 0 .7rem;padding:.3rem 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:600 1.35rem var(--ft);outline:0}
 .nts .ntt:focus{border-bottom-color:color-mix(in srgb,var(--ink) 50%,transparent)}
 /* la machine à écrire */
 /* (v254) taille de la feuille : --ntz (1,6 de base, Ctrl + molette de 0,7 à 3), sur #ntz */
@@ -2506,9 +2539,8 @@ html.ntmouv{overflow:hidden}
 @media(min-width:900px){
  body.ntCo #app{--cote:calc(7.2rem + var(--ntd));padding-left:var(--ntd)}
  body.ntCo #epg{left:var(--ntk);animation:epFond .6s .15s backwards}
- body.ntCo #wc:not(.side):not(.big){left:calc(50% + var(--ntd) / 2)}
+ body.ntCo #wc:not(.side){left:calc(50% + var(--ntd) / 2)}
  body.ntCo #wc.side{left:calc(var(--ntd) + .9rem);width:calc((100% - var(--ntd)) / 2 - 1.7rem)}
- body.ntCo #wc.big{left:calc(var(--ntd) + .9rem)}
 }
 @media(max-width:899.98px){.ntp{left:.4rem;width:min(calc(100vw - .8rem),32rem);bottom:calc(var(--ntb,0px) + .4rem)}}
 @media(prefers-reduced-motion:reduce){.ntp,.ntp.part,body.ntCo #epg{animation:none}}
@@ -2526,7 +2558,7 @@ html.ntmouv{overflow:hidden}
 </header>
 <main id="app"></main>
 
-<div id="wc" hidden><button class="x" id="wx">×</button><button class="x" id="wbg" aria-label="Mode plein page" title="Mode plein page"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button><div id="wci"><div class="ar wa" id="wa" role="button" tabindex="0" title="Réécouter" aria-label="Réécouter le mot"></div><div class="tl" id="wl"></div><div class="tr" id="wt"></div><div class="rl" id="wr"></div><div class="sgw" id="ws"></div><button id="wm" hidden></button></div></div>
+<div id="wc" hidden><button type="button" id="wf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div id="wci"><div class="ar wa tjon" id="wa" lang="ar" role="button" tabindex="0"></div><div class="tl" id="wl"></div><div class="tr" id="wt"></div><ul id="wr"></ul><div class="sgw" id="ws"></div></div><div class="dis" id="wcp"><div class="dism" role="status" hidden></div><button type="button" id="wm"></button><button type="button" class="disb"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button></div></div>
 
 <div id="dock" hidden>
  <div id="dpg" role="slider" tabindex="0" aria-label="Progression de la sourate" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="dpr"><i class="dpf"></i></i><b class="dpk"></b><span class="dpt" hidden></span></div>
@@ -2541,7 +2573,7 @@ html.ntmouv{overflow:hidden}
  </div>
 </div>
 <!-- (v307) les options de l'engrenage, sur toutes les pages : au-dessus de tout, plus dans la barre -->
-<div id="ogv" class="ogv" hidden><div class="ogm" id="ongop" role="menu" aria-label="Options"><button class="ogl" id="bcp" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/user.svg)"></i></span><span class="ogt"><b>Mon compte</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bt" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/moon.svg)"></i></span><span class="ogt"><b>Thème</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bl" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/translate.svg)"></i></span><span class="ogt"><b>Langue</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bson" role="menuitemcheckbox" aria-checked="false"><span class="ogic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="o1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="mx" d="M16 10l4 4M20 10l-4 4"/></svg></span><span class="ogt"><b>Sons</b><small></small></span><i class="ogs" aria-hidden="true"></i></button><button class="ogl" id="bng" role="menuitemcheckbox" aria-checked="false" hidden><span class="ogic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6.8l-2.300-2M12 6.8l2.300-2M12 17.2l-2.300 2M12 17.2l2.300 2M7.5 9.400l-2.900 1M7.5 9.400l-.6-3M16.5 14.6l2.900-1M16.5 14.6l.6 3M16.5 9.400l2.900 1M16.5 9.400l.6-3M7.5 14.6l-2.900-1M7.5 14.6l-.6 3"/></svg></span><span class="ogt"><b>Neige</b><small></small></span><i class="ogs" aria-hidden="true"></i></button></div></div>
+<div id="ogv" class="ogv" hidden><div class="ogm" id="ongop" role="menu" aria-label="Options"><button class="ogl" id="bcp" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/user.svg)"></i></span><span class="ogt"><b>Mon compte</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bt" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/moon.svg)"></i></span><span class="ogt"><b>Thème</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bpo" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/police.svg)"></i></span><span class="ogt"><b>Police</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bl" role="menuitem"><span class="ogic" aria-hidden="true"><i style="--ic:url(img/icones/globe.svg)"></i></span><span class="ogt"><b>Langue</b><small></small></span><svg class="ogf flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button><button class="ogl" id="bson" role="menuitemcheckbox" aria-checked="false"><span class="ogic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path class="o1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/><path class="mx" d="M16 10l4 4M20 10l-4 4"/></svg></span><span class="ogt"><b>Sons</b><small></small></span><i class="ogs" aria-hidden="true"></i></button><button class="ogl" id="bng" role="menuitemcheckbox" aria-checked="false" hidden><span class="ogic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 6.8l-2.300-2M12 6.8l2.300-2M12 17.2l-2.300 2M12 17.2l2.300 2M7.5 9.400l-2.900 1M7.5 9.400l-.6-3M16.5 14.6l2.900-1M16.5 14.6l.6 3M16.5 9.400l2.900 1M16.5 9.400l.6-3M7.5 14.6l-2.900-1M7.5 14.6l-.6 3"/></svg></span><span class="ogt"><b>Neige</b><small></small></span><i class="ogs" aria-hidden="true"></i></button></div></div>
 <div id="ov" class="ovl" hidden></div>
 
 <script src="noms.js"></script>
@@ -2584,7 +2616,7 @@ const PH={en:"Phonetics",fr:"Phonétique",es:"Fonética",pt:"Fonética",ru:"Тр
 const RA=[["غنة","Ghunna"],["قلقلة","Qalqala"],["مد طبيعي","Madd ṭabīʿī"],["مد مطوّل","Madd"],["إخفاء","Ikhfāʾ"],["إدغام","Idghām"],["إقلاب","Iqlāb"],["لا يُنطق","Silent"]];
 const RL={
 en:["Ghunna (nasal sound)|The sound goes through the nose, like a soft “nnn” or “mmm”, for 2 counts. It happens on a noon or meem that carries a shadda.","Qalqala (echo)|A small bounce at the end of the sound, like a light echo, on the letters ق ط ب ج د when they have no vowel (sukun).","Natural madd (2 counts)|Hold the vowel a little longer: about the time to count “one, two”. One count is roughly the time to fold a finger.","Extended madd (4 to 6 counts)|Hold the vowel much longer, because a hamza or a sukun follows the lengthening letter.","Ikhfāʾ (hidden n)|The “n” is half hidden: not said clearly, not dropped; the sound goes through the nose while you get ready for the next letter.","Idghām (merged n)|The “n” melts into the next letter: the two are said as one doubled letter.","Iqlāb (n becomes m)|Before the letter ب, the “n” turns into an “m” (lips closed, nasal sound).","Silent letter|Written, but not pronounced."],
-fr:["Ghunna (nasalisation)|Le son passe par le nez, comme un petit « nnn » ou « mmm », pendant 2 temps. Cela arrive sur un nūn ou un mīm qui porte une chadda.","Qalqala (rebond)|Un petit rebond à la fin du son, comme un léger écho, sur les lettres ق ط ب ج د quand elles n’ont pas de voyelle (soukoun).","Madd naturel (2 temps)|On tient la voyelle un peu plus longtemps : le temps de compter « un, deux ». Un temps, c’est à peu près le temps de plier un doigt.","Madd allongé (4 à 6 temps)|On tient la voyelle beaucoup plus longtemps, parce qu’une hamza ou un soukoun suit la lettre d’allongement.","Ikhfāʾ (n caché)|Le « n » est à moitié caché : on ne le dit ni nettement, ni pas du tout. Le son passe par le nez pendant qu’on prépare la lettre suivante.","Idghām (n fondu)|Le « n » se fond dans la lettre suivante : les deux se disent comme une seule lettre doublée.","Iqlāb (n devient m)|Devant la lettre ب, le « n » se transforme en « m » (lèvres fermées, son nasal).","Lettre muette|La lettre est écrite, mais on ne la prononce pas."],
+fr:["Ghunna (nasalisation)|Le son passe par le nez, comme un petit « nnn » ou « mmm », pendant 2 temps. Cela arrive sur un noûn ou un mîm qui porte une chadda.","Qalqala (rebond)|Un petit rebond à la fin du son, comme un léger écho, sur les lettres ق ط ب ج د quand elles n’ont pas de voyelle (soukoun).","Madd naturel (2 temps)|On tient la voyelle un peu plus longtemps : le temps de compter « un, deux ». Un temps, c’est à peu près le temps de plier un doigt.","Madd allongé (4 à 6 temps)|On tient la voyelle beaucoup plus longtemps, parce qu’une hamza ou un soukoun suit la lettre d’allongement.","Ikhfâʾ (n caché)|Le « n » est à moitié caché : on ne le dit ni nettement, ni pas du tout. Le son passe par le nez pendant qu’on prépare la lettre suivante.","Idghâm (n fondu)|Le « n » se fond dans la lettre suivante : les deux se disent comme une seule lettre doublée.","Iqlâb (n devient m)|Devant la lettre ب, le « n » se transforme en « m » (lèvres fermées, son nasal).","Lettre muette|La lettre est écrite, mais on ne la prononce pas."],
 es:["Ghunna|Sonido nasal en nun y mim con shadda, 2 tiempos.","Qalqala|Leve rebote en ق ط ب ج د cuando llevan sukun.","Madd natural|Alargamiento natural de la vocal, 2 tiempos.","Madd prolongado|Alargamiento mayor, de 4 a 6 tiempos.","Ijfā’|Nun o tanwin oculto ante 15 letras, con nasalización.","Idgham|Nun o tanwin se funde con la letra siguiente.","Iqlab|Nun o tanwin se convierte en mim ante ب.","Letra muda|Se escribe pero no se pronuncia."],
 pt:["Ghunna|Som nasal em nun e mim com shadda, 2 tempos.","Qalqala|Leve ressalto em ق ط ب ج د quando têm sukun.","Madd natural|Alongamento natural da vogal, 2 tempos.","Madd prolongado|Alongamento maior, de 4 a 6 tempos.","Ikhfa|Nun ou tanwin ocultado antes de 15 letras, com nasalização.","Idgham|Nun ou tanwin funde-se na letra seguinte.","Iqlab|Nun ou tanwin torna-se mim antes de ب.","Letra muda|Escrita, mas não pronunciada."],
 ru:["Гунна|Носовой звук на нун и мим с шаддой, 2 счёта.","Калькаля|Лёгкий отскок на ق ط ب ج د с сукуном.","Естественный мадд|Естественное удлинение гласной, 2 счёта.","Долгий мадд|Более долгое удлинение, от 4 до 6 счётов.","Ихфа|Нун или танвин скрывается перед 15 буквами, с носовым звуком.","Идгам|Нун или танвин сливается со следующей буквой.","Икляб|Нун или танвин превращается в мим перед ب.","Немая буква|Пишется, но не произносится."],
@@ -2607,7 +2639,8 @@ const IC={play:'<path d="M7 4.500v15l13-7.500z"/>',pause:'<path d="M6 4h4v16H6zM
 function ui(){
   const d=document.documentElement;applyTheme(ST);d.lang=ST.lang;d.dir=/^(ar|ur)$/.test(ST.lang)?"rtl":"ltr";
   T={};(STR[ST.lang]||STR.en).split("|").forEach((s,i)=>T[K[i]]=s);T.phon=PH[ST.lang]||PH.en;
-  $("dsnl").textContent=L("Sourate","Surah");$("dpv").setAttribute("aria-label",t("prev"));$("dnx").setAttribute("aria-label",t("next"));$("wx").setAttribute("aria-label",t("close"));
+  $("dsnl").textContent=L("Sourate","Surah");$("dpv").setAttribute("aria-label",t("prev"));$("dnx").setAttribute("aria-label",t("next"));$("wf").setAttribute("aria-label",t("close"));$("wf").title=t("close");
+  $("wa").title=L("Réécouter","Listen again");$("wa").setAttribute("aria-label",L("Réécouter le mot","Listen to the word again"));{const b=$("wcp").querySelector(".disb"),x=L("Dire ce mot","Say this word");b.title=x;b.setAttribute("aria-label",x)}
   setPP();
   document.querySelector("meta[name=theme-color]").content=getComputedStyle(d).getPropertyValue("--bg").trim();
 }
@@ -2768,6 +2801,10 @@ function b3fin(){if(ACC){ACC();ACC=null}if(B3D){B3D.fin();B3D=null}document.docu
 /* ----- pratique et vocabulaire (#priere, #ablutions, #horaires, #noms, #mots) : pratique.js, chargé à la demande ----- */
 let pPRAT=null;
 const chargePRAT=()=>pPRAT||(pPRAT=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="pratique.js";s.onload=ok;s.onerror=()=>{pPRAT=null;s.remove();ko()};document.head.appendChild(s)}));
+/* le micro d'un mot seul (v312) : z sa ligne (.dis : .dism la réponse, .disb le bouton), q le mot ({s, a, p, ou} ; voir REC.mot, reciter.js). Le script vient avec la fenêtre du mot ; les oreilles, au premier appui */
+function microMot(z,q){if(typeof REC!=="undefined")return REC.mot(z,q);
+  chargeREC().then(()=>{if(z.isConnected)REC.mot(z,q)},()=>{const e=z.querySelector(".disd")||z.querySelector(".dism");e.hidden=false;e.dataset.t="non";e.textContent=t("err")})}
+const finMicro=()=>{if(typeof REC!=="undefined")REC.quitteMot()};
 // (v304) « Réciter » : reciter.js, à la demande ; avec lui, son juge (v305 : reciter-juge.js, que des calculs)
 var pREC=null;   // (var : leave() peut le lire avant cette ligne)
 const chargeREC=()=>pREC||(pREC=Promise.all(["reciter-juge.js","reciter.js"].map(f=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=f;s.async=false;s.onload=ok;s.onerror=()=>{s.remove();ko()};document.head.appendChild(s)}))).catch(e=>{pREC=null;throw e}));
@@ -4610,7 +4647,7 @@ function mLire(c){
     mes.remove();NBP.n[s]=P.length;nbSave();if(nb)return P.length;
     const H=P.map((h,n)=>PAGE(o,h,n+1,n?cc.name_arabic:"",n===P.length-1,s));if(!SENS)return H;
     let D=null;try{D=await sensDe(s)}catch(e){}
-    try{await document.fonts.load("15px Fraunces")}catch(e){}   // (mesurée avec sa vraie police, sinon la taille sortait trop petite)
+    try{await document.fonts.load(`15px ${ST.police==="pixel"?'"Nahja Pixel"':"Fraunces"}`)}catch(e){}   // (mesurée avec sa vraie police, sinon la taille sortait trop petite)
     return H.map((h,n)=>{const sd=n%2?"sg":"sd";return h.replace('<div class="lq">',`<div class="lq ${sd}">`)+colonne(D,versetsDe(H,n,cc.verses_count),sd,cc)})};
   // la colonne d'une page : ses versets, la phonétique en italique puis la traduction ; la taille baisse jusqu'à ce que tout tienne
   const mesC=document.createElement("div");mesC.className="lqs";mesC.style.cssText=`--pc:${Wc}px;left:-9999px;top:0;bottom:auto;visibility:hidden;width:${Wc}px;height:${Hp}px`;
@@ -6059,8 +6096,9 @@ function mTrace(c,o){
         w:[{ph:"Sūrat",tr:L("sourate","surah")},{ph:cc.name_simple,tr:cc.translated_name.name},...Array(Math.max(0,nw-2)).fill({ph:"",tr:""})].slice(0,nw)};luK=k;return luP=Promise.resolve()}
     return luP=(async()=>{try{const id=await trId(),r=await j(`/verses/by_key/${k}?audio=7&words=true&word_fields=text_uthmani&language=${ST.lang}&word_translation_language=${ST.lang}`+(id?`&translations=${id}`:"")),v=r.verse,u=v&&v.audio&&v.audio.url;
         const n=(LG.find(x=>x[0]===ST.lang)||[])[2],ws=(v.words||[]).filter(w=>w.char_type_name==="word");
-        // (sens mot à mot : Quran.com n'en a pas en français ; l'anglais est alors traduit d'un coup pour tout le verset)
-        let wt=ws.map(w=>w.translation&&w.translation.text||"");if(ST.lang==="fr"&&ws.some(autreLangue)){const f=await glossLot(wt);if(f)wt=f}
+        // (sens mot à mot : en français, celui du site ; pas trop long pour l'étiquette : on laisse alors ce qui est entre parenthèses)
+        const[su,a]=k.split(":").map(Number),F=ST.lang==="fr"?await sensFr(su).catch(()=>null):null,court=t=>t.length>22&&t.replace(/[([][^)\]]*[)\]]/g,"").replace(/\s+/g," ").trim()||t;
+        const wt=ws.map(w=>{if(!F)return ST.lang!=="fr"&&w.translation&&w.translation.text||"";const g=sensMot(F,a,w.position);return g.lie?"":court(g.t)});
         luD={u:u?(/^http/.test(u)?u:VB+u):"",ph:ws.map(w=>w.transliteration&&w.transliteration.text).filter(Boolean).join(" "),
           w:ws.map((w,i)=>({ph:w.transliteration&&w.transliteration.text||"",tr:wt[i]||""})),
           tr:v.translations&&v.translations[0]?clean(v.translations[0].text):"",nom:n&&TRNOM[n]||""};
@@ -6512,24 +6550,37 @@ function ecrire(id){
 }
 
 /* ---------- tajwid : découpe du texte colorisé en mots ---------- */
+// un morceau coloré ; un signe de pause tout seul n'a pas de règle
+const tjS=(x,r,k)=>r&&!/^[\u200C\u06D6-\u06DC]+$/.test(x)?`<span class="tj t${r}" data-r="${r}" data-k="${k}">${esc(x)}</span>`:esc(x);
 function tjWords(html){
-  const tp=document.createElement("template");tp.innerHTML=html;
+  const tp=document.createElement("template");tp.innerHTML=html.replace(/\u0672/g,"\u0670");   // (v312) le petit alif que l'API écrit « ٲ » : la police dessinait un gros rond (1 561 mots, dès « ٱلصِّرَٰطَ »)
   tp.content.querySelectorAll(".end").forEach(e=>e.remove());
   const out=[""];
   (function walk(n,r,kk){
     n.childNodes.forEach(c=>{
       if(c.nodeType===3){
-        c.data.split(/(\s+)/).forEach(p=>{
+        // (« ٱلرِّبَوٰٓا۟ », deux fois : l'alif muet de la fin était collé au madd)
+        c.data.replace(/^(\u0670\u0653)(?=\u0627\u0652$)/,"$1\u0001").split(/(\s+|\u0001)/).forEach(p=>{
+          if(p==="\u0001"){r=8;kk="slnt";return}
           if(/^\s+$/.test(p))out.push("");
           else if(p){
             // un signe (petit alif, madda…) ne doit jamais commencer son propre morceau : sans lettre dans le même bloc de texte, le navigateur dessine un rond pointillé
             const m=p.match(/^[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]+/);
+            // (v312) rien que des signes sous une couleur (le petit alif de « صِرَٰط », le tanwîn de « صُمٌّۢ ») : leur lettre la prend avec eux ; si elle en a déjà une, elle la garde et retient la seconde règle (data-k2)
+            if(m&&r&&out[out.length-1]&&/[\u064B-\u065F\u0670\u06E2\u06ED]/.test(m[0])&&/^[\u200C\u06D6-\u06DC]*$/.test(p.slice(m[0].length))){
+              const o=out[out.length-1].replace(/<span[^>]*data-k="slnt">([^<]*)<\/span>$/,"$1"),q=/[\u0621-\u064A\u0671][\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u200C]*$/.exec(o);
+              out[out.length-1]=q?o.slice(0,q.index)+tjS(q[0]+p,r,kk):o.replace(/>([^<>]*)<\/span>$/,(x,a)=>` data-k2="${kk}">${a}${esc(p)}</span>`);return}
             if(m&&out[out.length-1]){const o=out[out.length-1];out[out.length-1]=/<\/span>$/.test(o)?o.slice(0,-7)+esc(m[0])+"</span>":o+esc(m[0]);p=p.slice(m[0].length)}
-            if(p)out[out.length-1]+=r?`<span class="tj t${r}" data-r="${r}" data-k="${kk}">${esc(p)}</span>`:esc(p);
+            // (v312) onze madd que Quran.com oublie (93:7 « ضَآلًّا », 6:143 « ءَآلذَّكَرَيْنِ », 10:15 « تِلْقَآىِٕ »…) : un alif et sa madda, suivis d'une lettre du même mot
+            const o=p&&!r&&/^(.*?)(\u0627\u0653)(?=.*[\u0621-\u064A])(.*)$/.exec(p);
+            if(o)out[out.length-1]+=esc(o[1])+tjS(o[2],4,o[3][0]==="\u0649"?"madda_obligatory":"madda_necessary")+esc(o[3]);
+            else if(p)out[out.length-1]+=tjS(p,r,kk);
           }
         });
       }else if(c.nodeType===1){
-        const k=(c.getAttribute("class")||"").trim().split(/\s+/)[0];if(TM[k])walk(c,TM[k],k);else walk(c,r,kk);
+        const k=(c.getAttribute("class")||"").trim().split(/\s+/)[0];
+        // (v312) Quran.com colorie un madd de trop dans trois mots (5:27 « ٱبْنَىْ », 34:16 « ذَوَاتَىْ », 47:31 « وَنَبْلُوَا۟ ») : une fatha puis une lettre sans voyelle ne s'allonge pas
+        if(TM[k]&&!(k==="madda_obligatory"&&/^\u064E[\u0649\u064A\u0627]\u0652$/.test(c.textContent))){const o=k==="madda_normal"&&/\u0653/.test(c.textContent);walk(c,o?4:TM[k],o?"madda_obligatory":k)}else walk(c,r,kk);   // (et 17:7 « لِيَسُـۥٓـُٔوا۟ » : 4 à 5 temps, pas 2)
       }
     });
   })(tp.content,0,"");
@@ -6543,6 +6594,61 @@ function tjWords(html){
   });
   return w;
 }
+// (v312) les mêmes morceaux, un par mot de Quran.com : le ۞ du début va avec le mot qu'il précède (199 versets), et deux morceaux qui n'y sont qu'un mot se recollent (8:6, 37:130).
+// Avant, ces versets perdaient toutes leurs couleurs. null : ils ne se répondent pas
+function tjMots(html,w){
+  const T=tjWords(html);if(T.length>w.length&&T[0]==="۞")T.splice(0,2,"۞ "+T[1]);
+  for(let i=0;T.length>w.length&&i<w.length;i++){const a=squel(w[i].text_uthmani||"");if(squel(plain(T[i]))!==a&&T[i+1]&&squel(plain(T[i]+T[i+1]))===a)T.splice(i,2,T[i]+" "+T[i+1])}
+  return T.length===w.length?T:null}
+/* (v312) les règles d'un mot, dans l'ordre : {i le morceau coloré (0, 1…), r sa couleur, n le nom, c en deux mots, x l'explication}. Pour le survol d'une couleur et la fenêtre du mot.
+   Français et anglais : la règle exacte (quel madd, quel idghâm) ; les autres langues : la légende. {a} : la lettre colorée ; {b} : celle qui suit.
+   Un ikhfâʾ, un idghâm ou un iqlâb entre deux mots colorie aussi la première lettre du second : « av » (la règle vient du mot d'avant) */
+const RM=()=>({
+  ham_wasl:[L("Hamza de liaison","Linking hamza"),L("muette en liant","silent when joining"),L("Elle se dit seulement si l’on commence par ce mot.","It is said only if you start on this word.")],
+  ham_wasl_in:[L("Hamza de liaison","Linking hamza"),L("muette","silent"),L("Au milieu du mot, elle ne se dit pas.","Inside the word, it is not said.")],
+  laam_shamsiyah:[L("Lâm solaire","Sun lam"),L("muet","silent"),L("Il ne se dit pas : on double {b}.","It is not said: {b} is doubled.")],
+  slnt:[L("Lettre muette","Silent letter"),L("écrite, pas dite","written, not said"),""],
+  madda_normal:[L("Madd naturel","Natural madd"),L("2 temps","2 counts"),L("On allonge la voyelle, le temps de dire « un, deux ».","Hold the vowel, the time to say “one, two”.")],
+  madda_normal_fin:[L("Madd naturel","Natural madd"),L("2 temps","2 counts"),L("Si l’on s’arrête sur ce mot, il ne se dit pas.","If you stop on this word, it is not said.")],
+  madda_permissible:[L("Madd de l’arrêt","Madd when stopping"),L("2, 4 ou 6 temps","2, 4 or 6 counts"),L("Quand on s’arrête ici. Sinon : 2 temps.","When you stop here. Otherwise: 2 counts.")],
+  madda_lin:[L("Madd lîn","Madd leen"),L("2, 4 ou 6 temps","2, 4 or 6 counts"),L("Quand on s’arrête ici. Sinon : pas d’allongement.","When you stop here. Otherwise: no lengthening.")],
+  muttasil:[L("Madd lié","Connected madd"),L("4 à 5 temps","4 to 5 counts"),L("Une hamza suit la voyelle, dans le même mot.","A hamza follows the vowel, in the same word.")],
+  munfasil:[L("Madd séparé","Separated madd"),L("4 à 5 temps","4 to 5 counts"),L("Une hamza suit la voyelle, au début du mot d’après.","A hamza follows the vowel, at the start of the next word.")],
+  madda_necessary:[L("Madd obligatoire","Necessary madd"),L("6 temps","6 counts"),L("Une lettre sans voyelle suit toujours : on allonge le plus longtemps.","A letter with no vowel always follows: the longest hold.")],
+  lettre:[L("Madd obligatoire","Necessary madd"),L("6 temps","6 counts"),L("On dit le nom de la lettre, en l’allongeant.","Say the name of the letter, and hold it.")],
+  lettre_ayn:[L("Madd obligatoire","Necessary madd"),L("4 ou 6 temps","4 or 6 counts"),L("On dit le nom de la lettre, en l’allongeant.","Say the name of the letter, and hold it.")],
+  ghunnah:["Ghunna",L("2 temps","2 counts"),L("{a} doublé : on garde le son dans le nez.","Doubled {a}: keep the sound in the nose.")],
+  qalaqah:["Qalqala",L("rebond","bounce"),L("{a} est sans voyelle : elle rebondit, comme un petit écho.","{a} has no vowel: it bounces, like a small echo.")],
+  qalaqah_fin:["Qalqala",L("rebond à l’arrêt","bounce when stopping"),L("Si l’on s’arrête ici, {a} perd sa voyelle et rebondit.","If you stop here, {a} loses its vowel and bounces.")],
+  ikhafa:[L("Ikhfâʾ","Ikhfa"),L("n caché · 2 temps","hidden n · 2 counts"),L("Devant {b}, le « n » passe par le nez, à moitié caché.","Before {b}, the “n” goes through the nose, half hidden.")],
+  ikhafa_av:[L("Ikhfâʾ","Ikhfa"),L("n caché · 2 temps","hidden n · 2 counts"),L("Le « n » du mot d’avant se cache devant {a}.","The “n” of the word before hides before {a}.")],
+  ikhafa_shafawi:[L("Ikhfâʾ des lèvres","Ikhfa of the lips"),L("m caché · 2 temps","hidden m · 2 counts"),L("Devant {b}, le « m » passe par le nez, lèvres à peine fermées.","Before {b}, the “m” goes through the nose, lips barely closed.")],
+  ikhafa_shafawi_av:[L("Ikhfâʾ des lèvres","Ikhfa of the lips"),L("m caché · 2 temps","hidden m · 2 counts"),L("Le « m » du mot d’avant se cache devant {a}.","The “m” of the word before hides before {a}.")],
+  idgham_ghunnah:[L("Idghâm avec ghunna","Idgham with ghunna"),L("n fondu · 2 temps","merged n · 2 counts"),L("Le « n » se fond dans {b}, avec un son du nez.","The “n” melts into {b}, with a nasal sound.")],
+  idgham_ghunnah_av:[L("Idghâm avec ghunna","Idgham with ghunna"),L("n fondu · 2 temps","merged n · 2 counts"),L("Le « n » du mot d’avant se fond dans {a}, avec un son du nez.","The “n” of the word before melts into {a}, with a nasal sound.")],
+  idgham_wo_ghunnah:[L("Idghâm sans ghunna","Idgham without ghunna"),L("n fondu","merged n"),L("Le « n » disparaît dans {b}, qui est doublé.","The “n” disappears into {b}, which is doubled.")],
+  idgham_wo_ghunnah_av:[L("Idghâm sans ghunna","Idgham without ghunna"),L("n fondu","merged n"),L("Le « n » du mot d’avant disparaît dans {a}, qui est doublé.","The “n” of the word before disappears into {a}, which is doubled.")],
+  idgham_shafawi:[L("Idghâm des lèvres","Idgham of the lips"),L("m fondu · 2 temps","merged m · 2 counts"),L("Les deux « m » n’en font qu’un, gardé dans le nez.","The two “m” become one, kept in the nose.")],
+  idgham_mutajanisayn:[L("Idghâm des lettres sœurs","Idgham of sister letters"),L("lettre fondue","merged letter"),L("{a} se fond dans {b} : même endroit de la bouche.","{a} melts into {b}: same place in the mouth.")],
+  idgham_mutaqaribayn:[L("Idghâm des lettres voisines","Idgham of close letters"),L("lettre fondue","merged letter"),L("{a} se fond dans {b} : deux sons très proches.","{a} melts into {b}: two very close sounds.")],
+  iqlab:[L("Iqlâb","Iqlab"),L("n devient m · 2 temps","n becomes m · 2 counts"),L("Devant {b}, le « n » se dit « m », dans le nez.","Before {b}, the “n” is said “m”, in the nose.")],
+  iqlab_av:[L("Iqlâb","Iqlab"),L("n devient m · 2 temps","n becomes m · 2 counts"),L("Devant {a}, le « n » du mot d’avant se dit « m ».","Before {a}, the “n” of the word before is said “m”.")]});
+function reglesMot(v,m){
+  if(!v.tk)return[];const T=RM(),lt=s=>s.replace(/[^\u0621-\u063A\u0641-\u064A\u0671]/g,""),tp=document.createElement("template");tp.innerHTML=v.tk[m];
+  const N=[...tp.content.childNodes],ap=v.tk[m+1]?lt(plain(v.tk[m+1])):"",dit=(i,j)=>lt(N.slice(i,j).filter(e=>!(e.nodeType===1&&e.dataset.k==="slnt")).map(e=>e.textContent).join(""));
+  let n=-1;
+  return N.flatMap((e,i)=>{if(e.nodeType!==1)return[];n++;return[e.dataset.k,e.dataset.k2].filter(Boolean).map(k=>{
+    const s=e.textContent,q=lt(s),r=TM[k],av=dit(0,i),su=dit(i+1),nn=/^ن[^\u064B-\u0650]*[\u0621-\u064A]/.test(s)&&!/^ن[\u064B-\u0650]/.test(s);
+    if(ST.lang!=="fr"&&ST.lang!=="en"){const[t,x]=rl(r);return{i:n,r,n:t.replace(/\s*[(（].*$/,""),c:RA[r-1][0],x,k}}
+    if(k==="madda_necessary"&&/^[الٓمصركهيعطسحقن\u0653\s\u06D6-\u06DC\u200C\u06DE]+$/.test(N.map(x=>x.textContent).join("")))k=q==="ع"?"lettre_ayn":"lettre";
+    else if(k==="madda_obligatory")k=su&&!(/^[وفأ]?[يه]$/.test(av)&&/^\u0640/.test(s))?"muttasil":"munfasil";
+    else if(k==="madda_permissible"&&/^[وي][\u0652\u06E1]/.test(s))k="madda_lin";
+    else if(k==="madda_normal"&&/^[\u06E5\u06E6]/.test(s)&&!su&&/ه$/.test(av))k="madda_normal_fin";   // (la voyelle allongée du « h » final : « bihî », mais « bih » à l'arrêt)
+    else if(k==="qalaqah"&&/[\u064B-\u0650]/.test(s))k="qalaqah_fin";
+    else if(k==="ham_wasl"&&av)k="ham_wasl_in";
+    else if(!av&&T[k+"_av"])k+="_av";
+    const a=q[0]||"",b=nn?q[1]:/[\u064B-\u064D]/.test(s)||!su?ap[0]:su[0],x=T[k]||T.slnt;
+    return{i:n,r,n:x[0],c:x[1],x:x[2].replace("{a}",`<span class="ar">${a}</span>`).replace("{b}",b?`<span class="ar">${b}</span>`:L("la lettre d’après","the next letter")),k}})})}
 
 /* ---------- ouverture d'une sourate ---------- */
 const BLOG=window.BASLOG=[];
@@ -6667,8 +6773,8 @@ async function ouvreSourate(s){   // (v303) surtout pas « open » : ce nom remp
     if(view!=="r"||sur!==s)return;
     hasKh=all.some(v=>/\u06E1/.test(v.text_uthmani_tajweed||v.words.map(w=>w.text_uthmani).join("")));
     V=all.map(v=>{
-      const w=v.words.filter(x=>x.char_type_name==="word"),n=w.length;
-      let tk=v.text_uthmani_tajweed?tjWords(v.text_uthmani_tajweed):null;if(tk&&tk.length!==n)tk=null;
+      const w=v.words.filter(x=>x.char_type_name==="word");
+      const tk=v.text_uthmani_tajweed?tjMots(v.text_uthmani_tajweed,w):null;
       const a=v.audio||{},u=a.url||"";
       // segments : [position,début,fin] ou [index,position,début,fin] (ms)
       const sg=(a.segments||[]).map(x=>x.length>=4?{p:x[1],s:x[2],e:x[3]}:{p:x[0],s:x[1],e:x[2]});
@@ -6682,7 +6788,7 @@ async function ouvreSourate(s){   // (v303) surtout pas « open » : ce nom remp
     }
     await recApplique(s);if(view!=="r"||sur!==s)return;
     app.innerHTML=`<div class="bar"><div class="wrap"><button class="bk" id="bk"><svg class="flip" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>${t("surahs")}</button><span class="sn"><span class="ar">${c.name_arabic}</span>${esc(c.name_simple)}</span><span class="tabs">${[["b1",ST.tr,"trans"],["b2",ST.tj,"tajwid"],["b3",ST.ph,"phon"]].map(x=>`<button id="${x[0]}" class="${x[1]?"on":""}" aria-pressed="${x[1]}"><i class="ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i>${x[0]==="b2"?coursNom("tajwid",t(x[2])):x[0]==="b3"?coursNom("phonetique",t(x[2])):t(x[2])}</button>`).join("")}</span></div></div>
-    <div class="read${ST.tj?" tjon":""}" id="rd"><div class="head"><div class="cds"><div class="ar t1" lang="ar">${nomVec(c.id,1)}</div></div><p class="mu">${esc(c.name_simple)} · ${esc(c.translated_name.name)}</p></div>${TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]]?`<p class="mu credit" id="cr"${ST.tr?"":" hidden"}>${esc(t("trans"))} : ${esc(TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]])}</p>`:""}<div class="lgw" id="lg"></div><div class="cadre vsf"><div id="vs"></div></div></div>`;
+    <div class="read${ST.tj?" tjon":""}" id="rd"><div class="head"><div class="cds"><div class="ar t1" lang="ar">${nomVec(c.id,1)}</div></div><p class="mu">${esc(c.name_simple)} · ${esc(c.translated_name.name)}</p></div>${TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]]?`<p class="mu credit" id="cr"${ST.tr?"":" hidden"}>${esc(t("trans"))} : ${esc(TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]])}</p>`:""}${ST.lang==="fr"?`<p class="mu credit">Mot à mot : Dr Usama Nonnenmacher</p>`:""}<div class="lgw" id="lg"></div><div class="cadre vsf"><div id="vs"></div></div></div>`;
     $("bk").onclick=back;rubTafsir(s);
     $("b1").onclick=e=>{ST.tr=!ST.tr;save();const cr=$("cr");if(cr)cr.hidden=!ST.tr;e.currentTarget.classList.toggle("on",ST.tr);e.currentTarget.setAttribute("aria-pressed",ST.tr);draw()};
     $("b3").onclick=e=>{ST.ph=!ST.ph;save();e.currentTarget.classList.toggle("on",ST.ph);e.currentTarget.setAttribute("aria-pressed",ST.ph);draw()};
@@ -6692,13 +6798,13 @@ async function ouvreSourate(s){   // (v303) surtout pas « open » : ce nom remp
       const w=e.target.closest(".w"),g=e.target.closest(".chip"),sy=e.target.closest(".sym");
       if(sy)showSign(sy.dataset.g);
       else if(g)showSign(g.dataset.g);
-      else if(w){const x=V[+w.closest(".v").dataset.i].w[+w.dataset.i],tj=e.target.closest(".tj");word(w,x,tj?+tj.dataset.r:0)}
+      else if(w)word(w,V[+w.closest(".v").dataset.i].w[+w.dataset.i],[...w.querySelectorAll(".tj")].indexOf(e.target.closest(".tj")))
       else{const a=e.target.closest(".v");if(a&&!String(getSelection()).length)play(+a.dataset.i)}
     };
     // Entrée = lire ce verset ; Espace reste « pause / reprise » (géré plus bas), sinon il relançait le verset puis le remettait en pause
     $("vs").onkeydown=e=>{if(e.key==="Enter"&&e.target.classList.contains("v")){e.preventDefault();play(+e.target.dataset.i)}};
     $("lg").onclick=e=>{const b=e.target.closest(".plus");if(!b)return;const p=b.nextElementSibling,o=p.hidden;p.hidden=!o;b.setAttribute("aria-expanded",o);b.textContent=o?L("Voir moins","Show less"):L("Voir plus","Show more")};
-    draw();
+    draw();if(ST.lang==="fr")sensFr(s).catch(()=>{});
   }catch(e){err()}
 }
 async function trId(){
@@ -7139,8 +7245,9 @@ async function sens(b){
   z.textContent="…";const[su,a,w]=b.dataset.o.split(":");
   try{
     const id=await trId(),v=(await j(`/verses/by_key/${su}:${a}?words=true&language=${ST.lang}&word_translation_language=${ST.lang}`+(id?`&translations=${id}`:""))).verse;
-    const m=v.words.find(x=>x.position===+w),tr=v.translations&&v.translations[0];
-    z.innerHTML=(m&&m.translation?`<p><b>${esc(m.translation.text)}</b>${autreLangue(m)?" (EN)":""}</p>`:"")+(tr?`<p class="mu">${esc(clean(tr.text))}</p>`:"");
+    const m=v.words.find(x=>x.position===+w),tr=v.translations&&v.translations[0],F=ST.lang==="fr"?await sensFr(+su).catch(()=>null):null;
+    const g=F?esc(sensMot(F,+a,+w).t):ST.lang!=="fr"&&m&&m.translation?esc(m.translation.text)+(autreLangue(m)?" (EN)":""):"";
+    z.innerHTML=(g?`<p><b>${g}</b></p>`:"")+(tr?`<p class="mu">${esc(clean(tr.text))}</p>`:"");
   }catch(e){z.textContent=t("err")}
 }
 
@@ -7163,55 +7270,34 @@ function flip(fn){
   setTimeout(()=>{r.style.transition=""},320);
 }
 function wcShow(){
-  const w=$("wc"),side=matchMedia("(min-width:900px)").matches&&(!ntPx||innerWidth-ntPx>=1000)&&!ST.wbig,was=document.body.classList.contains("ws");
+  const w=$("wc"),side=matchMedia("(min-width:900px)").matches&&(!ntPx||innerWidth-ntPx>=1000),was=document.body.classList.contains("ws");
   clearTimeout(wh);placeWc();
   const go=()=>{w.hidden=false;w.classList.toggle("side",side);document.body.classList.toggle("ws",side)};
   side!==was?flip(go):go();
   requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add("o")));
 }
 function wcHide(){
-  const w=$("wc");if(w.hidden)return;
+  const w=$("wc");if(w.hidden)return;finMicro();
   w.classList.remove("o");flip(()=>document.body.classList.remove("ws"));
   clearTimeout(wh);wh=setTimeout(()=>{if(!w.classList.contains("o")){w.hidden=true;w.classList.remove("side")}},reduit()?0:200);
 }
-const GL={};
-// les sens mot à mot d'un verset (anglais) en français, d'un coup (« | » entre deux mots ; par lots de 450 signes) ; null si ça ne répond pas
-async function glossLot(en){const k=en.map(x=>x.replace(/[()|]/g,"").trim()),cle="|"+k.join("|");if(GL[cle])return GL[cle];
-  const lots=[];let l=[];for(const x of k){if(l.length&&[...l,x].join(" | ").length>450){lots.push(l);l=[]}l.push(x)}if(l.length)lots.push(l);
-  const out=[];
-  for(const q of lots){try{const d=await(await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(q.join(" | "))+"&langpair=en|fr")).json();
-      const f=(d.responseData&&d.responseData.translatedText)||"",p=f.split("|").map(x=>x.trim().toLowerCase());
-      out.push(...(!f||/MYMEMORY|QUERY LENGTH/i.test(f)||p.length!==q.length?q:p))}catch(e){out.push(...q)}}
-  return GL[cle]=out}
-async function glossFr(en){
-  const k=en.replace(/[()]/g,"").trim();if(!k)return"";if(GL[k]!==undefined)return GL[k];
-  try{
-    const d=await(await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(k)+"&langpair=en|fr")).json();
-    let f=(d.responseData&&d.responseData.translatedText)||"";if(!f||/MYMEMORY|QUERY LENGTH/i.test(f))return"";
-    return GL[k]=f.toLowerCase();
-  }catch(e){return""}
-}
+// (v312) le sens de chaque mot en français, à sa place dans le verset : sens/{sourate}.json (mot à mot du Dr Usama Nonnenmacher, CREDITS.txt ;
+// fait par outils/sens/sens.py). Avant, l'anglais de Quran.com passait dans un traducteur automatique : il se trompait (« AH » pour Allah) ou ne répondait pas
+const MAM={},sensFr=s=>MAM[s]||(MAM[s]=fetch(`sens/${s}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete MAM[s];throw e}));
+// un mot sorti de sa phrase : sans la ponctuation autour, ni un guillemet resté seul
+function horsPhrase(t){t=t.replace(/\[\]/g," ").replace(/\s+/g," ").trim();
+  for(const[o,f]of[["«","»"],["“","”"]]){const a=t.split(o).length,b=t.split(f).length,i=t.lastIndexOf(f);if(a>b)t=t.replace(o,"");else if(b>a)t=t.slice(0,i)+t.slice(i+1)}
+  t=t.trim().replace(/^[,;:\s]+/,"").replace(/(?:[,;:\s]|\s[-–])+$/,"").replace(/([^.])\.$/,"$1").trim();
+  if(/^\[[^[\]]+\]$/.test(t))t=t.slice(1,-1);if(t.split("(").length>t.split(")").length)t+=")";
+  return t.replace(/Allâh/g,"Allah")}
+// le mot p du verset a ; « [] » : une petite particule dont le sens est dans le mot suivant (« مِنۢ بَعْدِ » : après)
+const sensMot=(F,a,p)=>{const v=F[a-1]||[],x=(v[p-1]||"").trim(),lie=x==="[]"&&!!v[p];return{t:horsPhrase(lie?v[p]:x),lie}};
 // son du mot : l'API compte les signes de pause (ۚ) dans le nom du fichier, les fichiers non → on rebâtit le nom avec la position
 const wUrl=x=>{const m=/^(wbw\/\d{3}_\d{3}_)\d{3}(\.mp3)$/.exec(x.audio_url||"");return m?m[1]+String(x.position).padStart(3,"0")+m[2]:x.audio_url};
-function word(el,x,r,again){
+// k : le morceau coloré touché (-1 : aucun), ses règles viennent en premier ; again : seulement réécouter
+function word(el,x,k,again){
   au.pause();wa.pause();cancelAnimationFrame(raf);wT=null;const my=++wt;
-  const vi=+el.closest(".v").dataset.i,sg=(V[vi].sgR||V[vi].sg).find(q=>q.p===x.position);WCX={vi,m:+el.dataset.i,x,el,r};
-  $("wa").textContent=x.text_uthmani;
-  $("wl").textContent=x.transliteration&&x.transliteration.text||"";
-  $("wt").textContent=x.translation&&x.translation.text||"";
-  // si le mot à mot n'existe pas dans la langue choisie, on le dit
-  if(autreLangue(x)){
-    if(ST.lang==="fr"){
-      $("wt").insertAdjacentHTML("beforeend",`<div class="trfr" id="trfr"></div><small class="lang">Cette traduction française est déduite automatiquement du sens anglais ; elle n’a qu’une valeur indicative. Le Coran ne se révèle pleinement qu’en langue arabe : toute traduction n’en offre qu’un reflet, et c’est une invitation à en apprendre la langue pour en goûter la profondeur.</small>`);
-      glossFr(x.translation.text).then(f=>{const e=$("trfr");if(my===wt&&e&&f)e.textContent="« "+f+" »"});
-    }else if(ST.lang!=="en")$("wt").insertAdjacentHTML("beforeend",`<small class="lang">EN</small>`);
-  }
-  const ref=V[vi].k+":"+x.position;$("wm").hidden=false;$("wm").textContent=L("Racine et autres emplois","Root and other uses");$("wm").onclick=()=>{clearTimeout(hide);racine(ref,x.text_uthmani)};
-  $("wr").innerHTML=r?`<i class="dot" style="background:var(--c${r})"></i><span><b>${esc(rl(r)[0])}</b> · ${esc(rl(r)[1])}</span>`:"";
-  const ids=signs((el.querySelector(".aw")||el).textContent);
-  $("ws").innerHTML=ids.length?`<details class="lg cadre dlg"><summary>${L("Diacritiques de ce mot","Diacritics in this word")}<span class="qh" tabindex="0" role="note" aria-label="${L("Qu’est-ce qu’une diacritique ?","What is a diacritic?")}" data-tip="${L("Les diacritiques sont les petits signes posés au-dessus ou au-dessous des lettres arabes (fatha, kasra, damma, soukoun, chadda…). Ils donnent les voyelles et disent comment prononcer chaque lettre.","Diacritics are the small marks placed above or below Arabic letters (fatha, kasra, damma, sukun, shadda…). They give the vowels and tell how to pronounce each letter.")}">?</span><span class="ds">${ids.map(id=>`<span class="ar">${glyph(id)}</span>`).join("")}</span></summary><ul>${ids.map(id=>`<li><button class="dgr" data-g="${id}"><span class="gl ar">${glyph(id)}</span><span class="dn"><b>${esc(sname(id))}</b><small>${L("Comprendre ce signe","Learn this sign")} ›</small></span></button></li>`).join("")}</ul></details>`:"";
-  clearTimeout(hide);$("wc").classList.toggle("big",!!ST.wbig);if(!again)wcShow();
-  if(!again&&document.body.classList.contains("ws"))setTimeout(()=>el.closest(".v")&&el.closest(".v").scrollIntoView({block:"center",behavior:"smooth"}),330);
+  const vi=+el.closest(".v").dataset.i,sg=(V[vi].sgR||V[vi].sg).find(q=>q.p===x.position);if(!again)montreMot(el,x,k,vi,my);
   if(!x.audio_url&&sg&&V[vi].url){setW(el);play(vi,Math.max(0,sg.s-20),sg.e);if(!again)wcShow()}
   else if(x.audio_url){
     setW(el);const u=WB+wUrl(x);wa.src=u;wa.onloadedmetadata=()=>{if(!wT&&my===wt)wT=bnd(null,0,wa.duration*1000,wts(el,true))};
@@ -7219,8 +7305,53 @@ function word(el,x,r,again){
     fetchEnv(u).then(env=>{if(my!==wt)return;const[a,b]=trim(env);wT=bnd(env,a,b,wts(el,true))}).catch(()=>{});
   }
 }
+// ce que montre la fenêtre : le mot avec les couleurs de son tajwid (même si elles sont coupées dans le texte), sa lecture, son sens, ses règles, ses signes
+function montreMot(el,x,k,vi,my){
+  const v=V[vi],m=+el.dataset.i,R=reglesMot(v,m),vus=new Map();finMicro();WCX={vi,m,x,el};chargeREC().catch(()=>{});
+  $("wa").innerHTML=v.tk?v.tk[m].replace(/[۝۞۩]\s*/g,""):esc(x.text_uthmani);
+  $("wl").textContent=x.transliteration&&x.transliteration.text||"";
+  // son sens ici ; en français, celui du site ; ailleurs, celui de Quran.com (et on le dit s'il est resté en anglais)
+  $("wt").textContent=ST.lang==="fr"?"":x.translation&&x.translation.text||"";
+  if(ST.lang==="fr")sensFr(sur).then(F=>{if(WCX.el!==el)return;const g=sensMot(F,v.n,x.position);$("wt").innerHTML=esc(g.t)+(g.lie?`<small class="lang">avec le mot suivant</small>`:"")}).catch(()=>{});
+  else if(autreLangue(x)&&ST.lang!=="en")$("wt").insertAdjacentHTML("beforeend",`<small class="lang">EN</small>`);
+  const ref=v.k+":"+x.position;$("wm").textContent=L("Racine et autres emplois","Root and other uses");$("wm").onclick=()=>{clearTimeout(hide);racine(ref,x.text_uthmani)};
+  // une même règle deux fois dans le mot : une seule ligne
+  for(const r of R.filter(r=>r.i===k).concat(R.filter(r=>r.i!==k))){const c=r.n+r.x,l=vus.get(c);if(l)l.g.push(r.i);else vus.set(c,{r,g:[r.i]})}
+  $("wr").innerHTML=[...vus.values()].map(({r,g})=>`<li data-g="${g.join(" ")}" style="--r:var(--c${r.r})"><i></i><div><b>${esc(r.n)}</b>${r.c?`<small${/^[ء-ي\s]+$/.test(r.c)?` class="ar"`:""}>${esc(r.c)}</small>`:""}${r.x?`<p>${r.x}</p>`:""}</div></li>`).join("");
+  const ids=signs((el.querySelector(".aw")||el).textContent);
+  $("ws").innerHTML=ids.length?`<details class="lg cadre dlg"><summary>${L("Diacritiques de ce mot","Diacritics in this word")}<span class="qh" tabindex="0" role="note" aria-label="${L("Qu’est-ce qu’une diacritique ?","What is a diacritic?")}" data-tip="${L("Les diacritiques sont les petits signes posés au-dessus ou au-dessous des lettres arabes (fatha, kasra, damma, soukoun, chadda…). Ils donnent les voyelles et disent comment prononcer chaque lettre.","Diacritics are the small marks placed above or below Arabic letters (fatha, kasra, damma, sukun, shadda…). They give the vowels and tell how to pronounce each letter.")}">?</span><span class="ds">${ids.map(id=>`<span class="ar">${glyph(id)}</span>`).join("")}</span></summary><ul>${ids.map(id=>`<li><button class="dgr" data-g="${id}"><span class="gl ar">${glyph(id)}</span><span class="dn"><b>${esc(sname(id))}</b><small>${L("Comprendre ce signe","Learn this sign")} ›</small></span></button></li>`).join("")}</ul></details>`:"";
+  clearTimeout(hide);$("wci").scrollTop=0;wcShow();
+  if(document.body.classList.contains("ws"))setTimeout(()=>el.closest(".v")&&el.closest(".v").scrollIntoView({block:"center",behavior:"smooth"}),330);
+}
 wa.onended=()=>{clrY()};
-$("wx").onclick=wcHide;
+$("wf").onclick=wcHide;
+$("wcp").querySelector(".disb").onclick=()=>{if(WCX&&V[WCX.vi])microMot($("wcp"),{s:sur,a:V[WCX.vi].n,p:WCX.x.position,ou:$("wa")})};
+// dans la fenêtre, une lettre colorée et sa règle s'éclairent ensemble
+{const vise=e=>{const b=$("wa"),l=$("wr"),x=e&&e.target.closest(".tj,#wr li"),g=!x?[]:x.classList.contains("tj")?[[...b.querySelectorAll(".tj")].indexOf(x)]:x.dataset.g.split(" ").map(Number);
+  b.querySelectorAll(".tj").forEach((e,i)=>e.classList.toggle("vise",g.includes(i)));l.querySelectorAll("li").forEach(e=>e.classList.toggle("vise",e.dataset.g.split(" ").some(i=>g.includes(+i))));l.classList.toggle("tri",g.length>0)};
+ for(const z of[$("wa"),$("wr")]){z.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")vise(e)});z.addEventListener("pointerleave",()=>vise())}}
+/* ---------- survol d'une couleur (v312) ---------- */
+// La souris sur une lettre colorée du texte : le nom de sa règle apparaît dessous, au bout d'un fil, et glisse d'une lettre à l'autre (comme les livres de la bibliothèque 3D : majDom, bibliotheque.js).
+// Une lettre peut être très fine (un petit alif) : on prend la plus proche dans le mot, à un tiers de lettre près. Au doigt, rien : toucher le mot ouvre sa fenêtre, cette règle en premier
+{let z=null,fil,boite,vise=null,cx=0,cy=0,lx=0,ly=0,bx=0,by=0,img=0,t0=0,part=0,vient=0;const cv=document.createElement("canvas").getContext("2d");
+ const cree=()=>{z=document.createElement("div");z.id="tjl";z.setAttribute("aria-hidden","true");z.innerHTML="<svg><line/></svg><div><b></b><span></span></div>";document.body.append(z);fil=z.querySelector("line");boite=z.lastChild};
+ const pose=()=>{boite.style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px) translateX(-50%)`;const h=boite.offsetHeight,bas=ly>by;for(const[k,v]of[["x1",bx],["y1",by],["x2",lx],["y2",bas?ly-2:ly+h+2]])fil.setAttribute(k,v.toFixed(1))};
+ const pas=t=>{const k=reduit()?1:1-Math.exp(-Math.min(.05,(t-t0)/1e3)*10);t0=t;lx+=(cx-lx)*k;ly+=(cy-ly)*k;if(Math.abs(cx-lx)+Math.abs(cy-ly)<.4){lx=cx;ly=cy;img=0}else img=requestAnimationFrame(pas);pose()};
+ const lache=()=>{clearTimeout(vient);clearTimeout(part);vient=part=0;if(vise)vise.classList.remove("vise");vise=null;if(z)z.classList.remove("on")};
+ const montre=(e,r)=>{if(!z)cree();const on=z.classList.contains("on");if(vise)vise.classList.remove("vise");vise=e;e.classList.add("vise");
+   const w=e.closest(".w"),R=reglesMot(V[+w.closest(".v").dataset.i],+w.dataset.i),i=[...w.querySelectorAll(".tj")].indexOf(e),x=R.find(x=>x.i===i);if(!x)return lache();
+   const c=getComputedStyle(e),px=parseFloat(c.fontSize);cv.font=`${c.fontSize} ${c.fontFamily}`;const li=r.top+(cv.measureText("ب").fontBoundingBoxAscent||px*1.17);   // (li : la ligne d'écriture)
+   z.style.setProperty("--r",`var(--c${x.r})`);boite.firstChild.textContent=x.n;boite.lastChild.textContent=x.c;boite.lastChild.className=/^[ء-ي\s]+$/.test(x.c)?"ar":"";
+   const l=boite.offsetWidth/2+16,h=boite.offsetHeight,d=$("dock"),fin=d&&!d.hidden?d.getBoundingClientRect().top:innerHeight,H=innerWidth<700?18:30;
+   bx=(r.left+r.right)/2;by=li+px*.5;cy=by+H;if(cy+h+12>fin){by=li-px*1.25;cy=by-H-h}
+   cx=Math.max(l,Math.min(innerWidth-l,bx));if(!on){lx=cx;ly=cy}z.classList.add("on");if(!img){t0=performance.now();img=requestAnimationFrame(pas)}pose()};
+ document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||view!=="r")return;const w=e.buttons||!e.target.closest?null:e.target.closest(".tjon .w");let m=null,b=null;
+   if(w)for(const x of w.querySelectorAll(".tj"))for(const r of x.getClientRects()){const d=e.clientX<r.left?r.left-e.clientX:e.clientX>r.right?e.clientX-r.right:0;if(e.clientY>=r.top&&e.clientY<=r.bottom&&(!m||d<m.d))m={x,r,d}}
+   if(m&&m.d<parseFloat(getComputedStyle(m.x).fontSize)*.33)b=m.x;
+   if(b){clearTimeout(part);part=0;if(b===vise)return;clearTimeout(vient);vient=setTimeout(()=>{vient=0;if(b.isConnected)montre(b,m.r)},vise?40:110)}
+   else{clearTimeout(vient);vient=0;if(vise&&!part)part=setTimeout(lache,140)}});
+ for(const n of["scroll","pointerdown","keydown","hashchange","blur"])addEventListener(n,()=>{if(vise||vient)lache()},{passive:true});
+ document.documentElement.addEventListener("pointerleave",()=>{if(vise||vient)lache()})}
 /* ---------- petites bulles d'aide (attribut data-tip) : suivent la souris ---------- */
 const TIP=document.createElement("div");TIP.className="tip";TIP.hidden=true;TIP.setAttribute("role","tooltip");document.body.appendChild(TIP);
 function tipAt(x,y){const w=TIP.offsetWidth,h=TIP.offsetHeight;TIP.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+"px";TIP.style.top=(y+20+h>innerHeight?y-h-14:y+20)+"px"}
@@ -7234,14 +7365,13 @@ document.addEventListener("focusout",e=>{if(e.target.closest&&e.target.closest("
 let tipT=0;
 document.addEventListener("click",e=>{const q=e.target.closest("[data-tip]");if(!q)return;e.preventDefault();if(e.pointerType!=="mouse"){const r=q.getBoundingClientRect();tipOn(q,r.left,r.bottom-10);clearTimeout(tipT);tipT=setTimeout(()=>TIP.hidden=true,4000)}},true);
 // réécouter le mot en touchant l'arabe dans la fenêtre
-$("wa").onclick=()=>{if(WCX&&WCX.el&&WCX.el.isConnected)word(WCX.el,WCX.x,WCX.r,true)};
+$("wa").onclick=()=>{if(WCX&&WCX.el&&WCX.el.isConnected)word(WCX.el,WCX.x,-1,true)};
 $("wa").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("wa").click()}};
 $("ws").onclick=e=>{
   const p=e.target.closest(".plus,.dgr");if(!p)return;
   if(p.dataset.g){showSign(p.dataset.g,WCX);return}
   const x=p.nextElementSibling,o=x.hidden;x.hidden=!o;p.setAttribute("aria-expanded",o);p.textContent=o?L("Voir moins","Show less"):L("Voir plus","Show more");
 };
-$("wbg").onclick=()=>{ST.wbig=!ST.wbig;save();$("wc").classList.toggle("big",!!ST.wbig);wcShow()};
 
 /* ---------- navigation ---------- */
 function back(){if(navd&&history.length>1){history.back()}else location.hash="quran"}
@@ -7325,11 +7455,10 @@ new MutationObserver(ongMaj).observe($("app"),{childList:true});addEventListener
 /* (v282) sansHas : plus aucune règle :has() sauf celle des feuilles (.bd:not(:has(>.bd))). Avec une seule autre :has() dans la feuille de style,
    chaque page qui tourne refaisait le style de tout le livre (mesuré dans l'appli : 4 fois plus de calcul, survol saccadé, entrée au Coran lente).
    Les classes ci-dessous les remplacent ; elles sont posées quand la chose change. */
-{const nav=$("nav"),rub=$("rub"),htb=$("htb"),ov=$("ov"),wc=$("wc"),obs=(el,f,o)=>{if(el){new MutationObserver(f).observe(el,o);f()}};
+{const nav=$("nav"),rub=$("rub"),htb=$("htb"),ov=$("ov"),obs=(el,f,o)=>{if(el){new MutationObserver(f).observe(el,o);f()}};
   obs(rub,()=>nav.classList.toggle("rubV",!rub.hidden),{attributes:true,attributeFilter:["hidden"]});
   obs(htb,()=>nav.classList.toggle("htbV",htb.childNodes.length>0),{childList:true,characterData:true,subtree:true});
   obs(ov,()=>document.body.classList.toggle("ovStl",!ov.hidden&&!!ov.querySelector("#stl")),{attributes:true,attributeFilter:["hidden"],childList:true,subtree:true});
-  obs(wc,()=>document.body.classList.toggle("wcBig",wc.classList.contains("big")&&wc.classList.contains("o")),{attributes:true,attributeFilter:["class"]});
   // espacements : .avT avant un sous-titre (h2, .cot), .avP sur un paragraphe suivi d'un autre (enfants de .wrap et .prat)
   const esp=w=>{for(const c of w.children){const n=c.nextElementSibling;c.classList.toggle("avT",!!n&&n.matches("h2,.cot"));c.classList.toggle("avP",c.tagName==="P"&&!!n&&n.tagName==="P")}};
   const app=$("app"),tous=()=>{if(app.matches(".wrap,.prat"))esp(app);app.querySelectorAll(".wrap,.prat").forEach(esp)};
@@ -7341,7 +7470,7 @@ new MutationObserver(ongMaj).observe($("app"),{childList:true});addEventListener
  o.addEventListener("pointerleave",()=>mets(null));o.addEventListener("click",()=>mets(null))}
 /* (v307) l'engrenage : voile et options (.ogv, #ongop), sur toutes les pages. ogFerme() : les range (true : tout de suite, sans animation).
    Un clic ailleurs, Échap, un 2e clic sur l'engrenage ou un changement de page les ferme ; les interrupteurs (sons, neige) les laissent ouvertes.
-   Une fenêtre ouverte d'ici (thème, langue) garde le même voile et descend aussi d'en haut (body.ogfOn, voir l'observateur de #ov). */
+   Une fenêtre ouverte d'ici (thème, police, langue) garde le même voile et descend aussi d'en haut (body.ogfOn, voir l'observateur de #ov). */
 let ogFerme=()=>{};
 {const g=$("ogo"),v=$("ogv"),p=$("ongop"),B=document.body.classList,calme=matchMedia("(prefers-reduced-motion:reduce)"),lignes=()=>[...p.querySelectorAll(".ogl:not([hidden])")];let fin=0;
  const dit=(id,b,s)=>{const x=$(id);x.querySelector("b").textContent=b;x.querySelector("small").textContent=s},
@@ -7349,6 +7478,7 @@ let ogFerme=()=>{};
  const maj=()=>{const c=NJC.compte(),perso=ST.theme==="custom"&&(ST.saved||[]).find(x=>x&&egal(x.c,ST.cust)),th=PRE.find(x=>x[0]===ST.theme);
   $("bcp").classList.toggle("in",!!c);dit("bcp",L("Mon compte","My account"),c?c.nom||c.mail:L("Se connecter","Sign in"));
   dit("bt",L("Thème","Theme"),perso?perso.n:th&&ST.theme!=="custom"?L(...th[1]):L("Personnalisé","Custom"));
+  dit("bpo",L("Police","Font"),ST.police==="pixel"?"Pixel":L("Machine à écrire","Typewriter"));
   dit("bl",L("Langue","Language"),(LG.find(l=>l[0]===ST.lang)||LG[4])[1]);
   dit("bson",L("Sons","Sounds"),L("Pages et calame","Pages and pen"));$("bson").setAttribute("aria-checked",String(ST.sons!==false));
   // (v307) la neige : la ligne n'est là que du 1er décembre au 6 janvier
@@ -7403,10 +7533,10 @@ addEventListener("keydown",e=>{
     const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.tagName==="SELECT"||a.isContentEditable||a.closest(".epb")))return;
     e.preventDefault();if(cur<0){play(firstVis());return}const n=cur+(e.key==="ArrowRight"?1:-1);if(n>=0&&n<V.length)play(n,0);return}
   if(e.code!=="Space"||view!=="r"||!$("ov").hidden)return;
-  const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;
+  const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.closest("#wc")))return;
   e.preventDefault();if(!e.repeat)toggle();
 });
-addEventListener("keyup",e=>{if(e.code==="Space"&&view==="r"&&$("ov").hidden){const a=document.activeElement;if(!(a&&a.tagName==="INPUT"))e.preventDefault()}});
+addEventListener("keyup",e=>{if(e.code==="Space"&&view==="r"&&$("ov").hidden){const a=document.activeElement;if(!(a&&(a.tagName==="INPUT"||a.closest("#wc"))))e.preventDefault()}});
 
 /* ---------- thème : aperçu en carrés ---------- */
 function modal(h){$("ov").innerHTML=`<div class="pnw"><div class="pn"><button class="cl" aria-label="${t("close")}">×</button>${h}</div></div>`;$("ov").hidden=false;$("ov").querySelector(".cl").onclick=()=>$("ov").hidden=true}
@@ -7544,6 +7674,13 @@ $("bt").onclick=()=>{
     const i=ST.saved.findIndex(same);if(i>=0)ST.saved[i]=o;else ST.saved.push(o);ST.saved=ST.saved.slice(-12);save();$("svn").value="";$("tl").innerHTML=tilesHTML();
   };
   $("rz").onclick=()=>{ST.theme="black";delete ST.cust;ST.cadre="mushaf";save();ui();$("bt").onclick()};
+};
+/* (v313) la police du site : la machine à écrire, ou le mode Pixel (theme.js, NJ.pixel : lettres, cadres, boutons et neige en pixels). Le choix s'applique tout de suite,
+   la fenêtre comprise ; elle reste ouverte. Le Coran garde toujours son écriture. */
+$("bpo").onclick=()=>{NJ.pixel();const ici=()=>ST.police==="pixel"?"pixel":"machine";
+  modal(`<h3>${L("Police","Font")}</h3><div class="pol">${[["machine",L("Machine à écrire","Typewriter")],["pixel","Pixel"]].map(x=>`<button data-p="${x[0]}"><span aria-hidden="true">Aa</span><b>${x[1]}</b></button>`).join("")}</div>`);
+  const z=$("ov").querySelector(".pol"),dis=()=>[...z.children].forEach(b=>{const o=b.dataset.p===ici();b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});dis();
+  z.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.p==="pixel")ST.police="pixel";else delete ST.police;save();ui();dis()};
 };
 $("bl").onclick=()=>{
   modal(`<h3>${t("lang")}</h3><div class="lgs">${LG.map(l=>`<button class="${ST.lang===l[0]?"on":""}" data-l="${l[0]}" lang="${l[0]}">${l[1]}</button>`).join("")}</div>`);

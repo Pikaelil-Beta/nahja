@@ -21,7 +21,11 @@ Récitations du lecteur des sourates (autres que Mishary Alafasy)
 - Audio verset par verset et minutage de chaque mot : « Quranic-Recitation-Data » de zaibihassan sur Hugging Face (https://huggingface.co/datasets/zaibihassan/Quranic-Recitation-Data), licence Apache 2.0, lus directement sur Hugging Face. Récitateur (murattal) : Muhammad al-Luhaidan.
 - Récitation d'Umar Sildinskiy : fichiers MP3 par sourate de way2quran.com (https://way2quran.com/fr/reciters/umar-sildinskiy), lus directement sur leur serveur. Les repères de versets (recit/sildinskiy.json) ont été calculés par NAHJĀ aux silences de l'audio, avec les durées de versets d'Al-Husary et d'Al-Luhaidan (Quranic-Recitation-Data) comme guide ; l'isti'adha du début de chaque sourate est sautée. Les débuts des mots ont été calés sur la récitation d'Al-Husary et ses repères de mots de l'API Quran.com (alignement des deux voix, verset par verset). Repères approximatifs. Sourates 16, 26 et 27 absentes chez way2quran : le lecteur y garde Mishary Alafasy.
 Icônes de la barre du haut (img/icones/, v230)
-- Pixel Icon Library de HackerNoon (https://github.com/hackernoon/pixel-icon-library), aussi sur Streamline (https://www.streamlinehq.com/icons/pixel) — icônes home, book, graduation-cap, star-crescent, users, comment-quote, moon, translate, notebook, licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Fichiers non modifiés ; le site les teint à la couleur du thème.
+- Pixel Icon Library de HackerNoon (https://github.com/hackernoon/pixel-icon-library), aussi sur Streamline (https://www.streamlinehq.com/icons/pixel) — icônes home, book, graduation-cap, star-crescent, users, comment-quote, moon, globe, cog, notebook, licence CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Fichiers non modifiés ; le site les teint à la couleur du thème. (police.svg, « Aa » : dessinée par NAHJĀ.)
+
+Police du mode Pixel (police/, v313)
+- « Nahja Pixel » : faite par NAHJĀ à partir d'Unixel (© 2023 The Unixel Project Authors, https://github.com/MDarvishi5124/Unixel, licence SIL Open Font License 1.1). Ajouts de NAHJĀ : lettres accentuées, translittération, ponctuation, ٱ, version grasse ; lettres resserrées. Elle reste sous la même licence : police/OFL.txt.
+- Les cadres, les fleurs et la neige en pixels sont dessinés par NAHJĀ ; rien ne vient d'un jeu.
 
 Horaires des prières (v272)
 - Calcul fait par NAHJĀ dans le navigateur (position du soleil, formules astronomiques usuelles ; méthodes MWL, UOIF, ISNA, Égypte, Umm al-Qurā, Karachi).
@@ -45,6 +49,14 @@ Noms des sourates dessinés (noms.js, v310)
 
 Thèmes (theme.js, v307 et v310)
 - Cadres des noms de sourates, contour « Mushaf » et quadrillage du fond, fleurs, tiges et feuilles : dessinés en code par NAHJĀ. L’idée vient de Tarteel (https://tarteel.ai) ; rien de ses dessins n’est repris.
+
+Mot à mot français (sens/, v312)
+- Traduction mot à mot du Coran en français par Dr Usama Nonnenmacher (https://github.com/DrUsamaN/CoranMot). Conditions qu’il a publiées : utilisable dans tout projet islamique, sans la modifier, en citant la source. Ici, elle est rangée mot par mot et montrée sans la ponctuation de la phrase ; le nom « Allah » est écrit comme partout sur le site.
+
+99 noms d’Allah et 50 mots (pratique.js, v314)
+- Voix des 99 noms (audio/noms/) : tirée de l’application libre « 99 Names of Allah » (https://github.com/MohammedAbidNafi/99-Names-of-Allah, © 2021 Mohammed Abid Nafi), licence MIT, qui ne nomme pas le lecteur. Huit sons retouchés par NAHJĀ avec la même voix : voir audio/noms/CREDITS.txt.
+- Voix des 50 mots : le mot à mot de Quran.com, lu en ligne ; chaque mot est pris dans un verset.
+- La correction au micro : la même que pour « Réciter » (plus bas).
 
 Réciter (reciter.js, reciter-juge.js, v305 et v306)
 - Page du mushaf : polices QCF V1 du Complexe du roi Fahd pour l’impression du Saint Coran (mushaf de Médine, 1405 H), téléchargées par le navigateur depuis Quran.com (verses.quran.foundation), sans changement. Aucune n’est dans le site.

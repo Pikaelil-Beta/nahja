@@ -161,7 +161,7 @@ html[data-cadre=min] .haut::after{-webkit-mask:linear-gradient(#000,#000) 0 50%/
 .parts{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .4rem}
 .partie{margin-top:2.2rem}.partie h2{display:flex;flex-direction:column;gap:.15rem;font-size:1.45rem;margin:0 0 .6rem}
 .partie h2 small{font:700 max(.75rem,12px) var(--fx);letter-spacing:.14em;text-transform:uppercase;opacity:.65}
-.recit h3{margin:1.6rem 0 .3rem;font:600 1.08rem Fraunces,Georgia,serif}
+.recit h3{margin:1.6rem 0 .3rem;font:600 1.08rem var(--ft)}
 .recit .lecon{margin:1rem 0;padding:.8rem 1rem;border-inline-start:3px solid var(--acc,currentColor);border-radius:0 10px 10px 0;background:var(--card);font-style:italic}
 .recit .mu{margin:1.2rem 0 .4rem;font-size:max(.85rem,12px);opacity:.7}
 .recit .sources{margin-top:2rem;font-size:max(.85rem,12px);opacity:.75}

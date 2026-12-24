@@ -1,4 +1,4 @@
-const V = "nahja-shell-v311";
+const V = "nahja-shell-v314";
 const MOTEUR = "moteur-tilawa-2";
 const SHELL = ["./", "index.html", "basmala.png", "compte.js", "compte-config.js", "synchro.js", "theme.js", "noms.js", "neige.js", "manifest.json", "trace.js", "corriger.js", "patrons.json", "pratique.js", "reciter-juge.js", "reciter.js", "mushaf-pages.json", "hadith.js",
   "img/coran3d/plat.webp", "img/coran3d/dos-face.webp", "img/coran3d/dos.webp", "img/coran3d/dedans.webp"];   // (v283 : les images du Coran 3D, gardées dès l installation)

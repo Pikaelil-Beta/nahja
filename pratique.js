@@ -258,27 +258,44 @@ function horaires(){
 
 /* ===================== une liste à apprendre (noms d'Allah, mots du Coran) =====================
    Une recherche (sans tenir compte des accents ni des voyelles arabes), et le mode « Apprendre » : le sens est caché,
-   on touche une carte pour le voir, et « Je le sais » la range parmi les acquis (localStorage, par liste). */
+   on touche une carte pour le voir, et « Je le sais » la range parmi les acquis (localStorage, par liste).
+   En bas de chaque carte (v314) : écouter le mot, le dire et être corrigé (microMot, index.html ; reciter.js, partie 10). */
 const plat=s=>(s||"").normalize("NFD").replace(/[̀-ًͯ-ٰٟۖ-ۭ]/g,"").replace(/[ʿʾ’'\-·]/g,"").replace(/[أإآٱ]/g,"ا").toLowerCase();
-function liste(o){   // o : {cle, ar, fr, en, intro (html), items:[{n, ar, tr, sens, plus}], ph}
+/* (v314) écouter un mot : L ses sons, l'un après l'autre ; un son = [adresse, seconde où l'on coupe (0 : jusqu'au bout)]. Par wa, l'audio des mots d'index.html : le micro de « Réciter » se tait
+   pendant qu'il joue, et quitter la page l'arrête. Un deuxième appui arrête. rate : le son n'est pas venu */
+let JOUE=null;   // {b le bouton, t l'attente avant le son suivant, fini}
+const tais=()=>{const j=JOUE;JOUE=null;if(!j)return;clearTimeout(j.t);j.b.dataset.e="";wa.pause()};
+function ecoute(b,L,rate){const encore=JOUE&&JOUE.b===b;tais();if(encore)return;au.pause();for(const[u]of L.slice(1)){const a=new Audio;a.preload="auto";a.src=u}
+  const j=JOUE={b,t:0,fini:null},suite=i=>{if(JOUE!==j)return;if(i>=L.length||!b.isConnected)return tais();const[u,fin]=L[i];j.t=0;j.fini=()=>{j.t=setTimeout(()=>suite(i+1),200)};wa.onloadedmetadata=null;wa.src=u;
+    const voit=()=>{if(JOUE!==j||wa.paused)return;if(wa.currentTime<fin)return requestAnimationFrame(voit);wa.pause();j.fini()};
+    wa.play().then(()=>{if(fin)voit()},e=>{if(JOUE===j&&e.name!=="AbortError"){tais();rate()}})};
+  b.dataset.e="joue";suite(0)}
+wa.addEventListener("ended",()=>{if(JOUE&&!JOUE.t&&JOUE.fini)JOUE.fini()});
+wa.addEventListener("pause",()=>{if(JOUE&&!JOUE.t&&wa.paused&&!wa.ended)tais()});   // (arrêté d'ailleurs)
+function liste(o){   // o : {cle, ar, fr, en, intro (html), items:[{n, ar, tr, sens, plus, sons (voir ecoute), dit (le mot pour le micro, voir REC.mot)}], ph}
   let su;try{su=new Set(JSON.parse(localStorage.getItem(o.cle)||"[]"))}catch(e){su=new Set}
   const garde=()=>{try{localStorage.setItem(o.cle,JSON.stringify([...su]))}catch(e){}};
-  let app_=false,vus=new Set;
+  let app_=false,vus=new Set,mic=null;   // mic : la carte où l'on a parlé en dernier
+  const RATE=L("Son introuvable. Vérifiez votre connexion.","Sound not found. Check your connection."),svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,bt=(c,t,d)=>`<button type="button" class="${c}" title="${t}" aria-label="${t}">${d}</button>`;
+  const DIS=`<div class="dis">${bt("pso",L("Écouter","Listen"),svg('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>'))}<div class="dism" role="status" hidden></div>${bt("disb",L("Dire ce mot","Say this word"),"<i></i>"+svg('<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/>'))}<div class="disd" role="status" hidden></div></div>`;
   app.innerHTML=`<div class="wrap prat plst">${tete(o.ar,o.fr,o.en)}${o.intro}
     <div class="pout"><input id="q" type="search" placeholder="${esc(o.ph)}" autocomplete="off" aria-label="${esc(o.ph)}">
     <div class="pbar"><button class="ptg" id="papp" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>${L("Apprendre : cacher le sens","Learn: hide the meaning")}</button><span class="pcpt" id="pcpt"></span></div></div>
     <div class="cadre lstf"><div class="pgr" id="pgr"></div></div></div>`;
   const cpt=()=>{$("pcpt").textContent=L(`${su.size} / ${o.items.length} appris`,`${su.size} / ${o.items.length} learned`)};
-  const draw=q=>{const f=plat(q.trim());
+  const draw=q=>{const f=plat(q.trim());tais();if(mic){finMicro();mic=null}
     const r=o.items.filter(x=>!f||[x.n,x.ar,x.tr,x.sens].some(v=>plat(String(v)).includes(f)));
-    $("pgr").innerHTML=r.map(x=>`<div class="pcar${su.has(x.n)?" su":""}${vus.has(x.n)?" vu":""}" data-n="${x.n}"><b class="pnr">${x.n}</b>${A(x.ar,"par")}<i class="ptr">${esc(x.tr)}</i><span class="psn">${esc(x.sens)}</span>${x.plus||""}<button class="psu" type="button" aria-pressed="${su.has(x.n)}" title="${L("Je le sais","I know it")}" aria-label="${L("Je le sais","I know it")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`).join("")
+    $("pgr").innerHTML=r.map(x=>`<div class="pcar${su.has(x.n)?" su":""}${vus.has(x.n)?" vu":""}" data-n="${x.n}"><b class="pnr">${x.n}</b>${A(x.ar,"par")}<i class="ptr">${esc(x.tr)}</i><span class="psn">${esc(x.sens)}</span>${x.plus||""}${DIS}<button class="psu" type="button" aria-pressed="${su.has(x.n)}" title="${L("Je le sais","I know it")}" aria-label="${L("Je le sais","I know it")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>`).join("")
       ||`<p class="qmsg">${L("Rien ne correspond.","Nothing matches.")}</p>`};
   $("q").oninput=e=>draw(e.target.value);
   $("papp").onclick=()=>{app_=!app_;vus.clear();$("papp").classList.toggle("on",app_);$("papp").setAttribute("aria-checked",app_);$("pgr").classList.toggle("cach",app_);draw($("q").value)};
   $("pgr").onclick=e=>{const c=e.target.closest(".pcar");if(!c)return;const n=isNaN(+c.dataset.n)?c.dataset.n:+c.dataset.n;
     if(e.target.closest(".psu")){su.has(n)?su.delete(n):su.add(n);garde();c.classList.toggle("su",su.has(n));e.target.closest(".psu").setAttribute("aria-pressed",su.has(n));cpt();return}
+    const z=e.target.closest(".dis");if(z){const b=e.target.closest(".pso,.disb"),x=o.items.find(x=>x.n===n),d=z.querySelector(".disd");if(!b)return;if(d.textContent===RATE)d.hidden=!(d.textContent="");
+      if(b.className==="disb"){tais();mic=z;microMot(z,{...x.dit,ou:c.querySelector(".par")})}
+      else{if(mic&&mic!==z){finMicro();mic=null}ecoute(b,x.sons,()=>{d.textContent=RATE;d.hidden=false;d.dataset.t="non"})}return}
     if(app_){vus.has(n)?vus.delete(n):vus.add(n);c.classList.toggle("vu",vus.has(n))}};
-  draw("");cpt();
+  draw("");cpt();chargeREC().catch(()=>{});   // (le script du micro, léger ; ses oreilles, au premier appui)
 }
 
 /* ===================== les noms d'Allah ===================== */
@@ -360,7 +377,7 @@ const NOMS=`ٱلرَّحْمَٰن|ar-Raḥmān|Le Tout Miséricordieux|The Most
 ٱلظَّاهِر|aẓ-Ẓāhir|L’Apparent, au-dessus de tout|The Manifest
 ٱلْبَاطِن|al-Bāṭin|Le Caché, proche de tout|The Hidden
 ٱلْوَالِي|al-Wālī|Le Maître de toute chose|The Governor
-ٱلْمُتَعَالِي|al-Mutaʿālī|Le Très-Élevé|The Most Exalted
+ٱلْمُتَعَال|al-Mutaʿāl|Le Très-Élevé|The Most Exalted
 ٱلْبَرّ|al-Barr|Le Bienfaisant|The Source of Goodness
 ٱلتَّوَّاب|at-Tawwāb|Celui qui accueille le repentir|The Accepter of Repentance
 ٱلْمُنْتَقِم|al-Muntaqim|Celui qui châtie les injustes|The Avenger
@@ -386,64 +403,66 @@ function noms(){
   liste({cle:"nahja-noms-su",ar:"أَسْمَاءُ ٱللَّٰهِ ٱلْحُسْنَىٰ",fr:"Les 99 noms d’Allah",en:"The 99 Names of Allah",ph:L("Un nom, son sens ou son numéro","A name, its meaning or its number"),
     intro:`<p class="intro">${L("Allah dit : « À Allah les plus beaux noms : invoquez-Le par eux » (Coran 7:180). Le Prophète ﷺ a dit : « Allah a 99 noms, cent moins un ; celui qui les dénombre entrera au Paradis. » Les dénombrer, c’est les apprendre, en comprendre le sens et vivre selon eux.","Allah says: “To Allah belong the most beautiful names, so call upon Him by them” (Quran 7:180). The Prophet ﷺ said: “Allah has 99 names, one hundred less one; whoever enumerates them will enter Paradise.” To enumerate them is to learn them, understand their meaning and live by them.")} <small class="mu">(Bukhari 2736, Muslim 2677)</small></p>
       <p class="mu">${L("La liste ci-dessous est la plus répandue (rapportée par at-Tirmidhî) ; d’autres noms se trouvent dans le Coran et la Sunna.","The list below is the most widespread (reported by at-Tirmidhī); other names are found in the Quran and the Sunna.")}</p>`,
-    items:NOMS.split("\n").map((l,i)=>{const[ar,tr,fr,en]=l.split("|");return{n:i+1,ar,tr,sens:L(fr,en)}})});
+    items:NOMS.split("\n").map((l,i)=>{const[ar,tr,fr,en]=l.split("|");return{n:i+1,ar,tr,sens:L(fr,en),sons:[[`audio/noms/${String(i+1).padStart(2,"0")}.mp3`,0]],dit:{t:ar}}})});
 }
 
 /* ===================== les 50 mots les plus écrits du Coran =====================
    Comptés dans le texte du Coran (Quran.com, écriture simple, 6 236 versets) : le mot tel qu'il est écrit, seul,
-   sans « و » (et) ni « ف » (alors) collés devant. arabe | lecture | français | anglais | nombre */
-const MOTS=`مِنْ / مَنْ|min / man|de, parmi / qui, celui qui|from, of / who|2763
-ٱللَّٰه|Allāh|Allah|Allah|2155
-إِنَّ / أَنْ / إِنْ|inna / an / in|certes / que / si|indeed / that / if|1605
-فِي|fī|dans|in|1185
-مَا|mā|ce que / ne… pas|what / not|1010
-لَا|lā|non, ne… pas|no, not|812
-ٱلَّذِينَ|alladhīna|ceux qui|those who|810
-إِلَّا|illā|sauf, si ce n’est|except, but|763
-عَلَىٰ|ʿalā|sur|on, upon|670
-قَالَ|qāla|il a dit|he said|416
-إِلَىٰ|ilā|vers|to, towards|405
-لَهُمْ|lahum|à eux, pour eux|for them|373
-يَا|yā|ô (pour appeler)|O (calling)|350
-ثُمَّ|thumma|puis|then|340
-لَكُمْ|lakum|à vous, pour vous|for you|337
-كَانَ|kāna|il était|he was|333
-بِهِ|bihi|par lui, en lui|with it, in it|327
-قُلْ|qul|dis !|say!|294
-ٱلْأَرْض|al-arḍ|la terre|the earth|287
-ذَٰلِكَ|dhālika|cela|that|280
-أَوْ|aw|ou|or|280
-لَهُ|lahu|à lui, pour lui|for him|275
-ٱلَّذِي|alladhī|celui qui|he who|268
-هُوَ|huwa|il, lui|he|265
-آمَنُوا|āmanū|ils ont cru|they believed|263
-هُمْ|hum|ils, eux|they|261
-قَالُوا|qālū|ils ont dit|they said|250
-كُلّ|kull|tout, chaque|all, every|245
-فِيهَا|fīhā|dedans, y|in it|241
-كَانُوا|kānū|ils étaient|they were|229
-عَنْ|ʿan|de, au sujet de|from, about|223
-أَنَا / إِنَّا|anā / innā|moi / certes Nous|I / indeed We|222
-إِذَا|idhā|quand, lorsque|when|221
-رَبُّكَ|rabbuka|ton Seigneur|your Lord|220
-يَوْم|yawm|jour|day|217
-عَلَيْهِمْ|ʿalayhim|sur eux|upon them|214
-هَٰذَا|hādhā|ceci|this|190
-شَيْء|shayʾ|chose|thing|190
-كَفَرُوا|kafarū|ils ont mécru|they disbelieved|189
-كُنْتُمْ|kuntum|vous étiez|you were|188
-ٱلنَّاس|an-nās|les gens|the people|182
-ٱلسَّمَاوَات|as-samāwāt|les cieux|the heavens|182
-لَمْ|lam|ne… pas (passé)|did not|178
-إِنَّهُ|innahu|certes il|indeed he|170
-إِذْ|idh|lorsque (autrefois)|when (in the past)|165
-عَلَيْكُمْ|ʿalaykum|sur vous|upon you|164
-ٱلْكِتَاب|al-kitāb|le Livre|the Book|163
-مِنْهُمْ|minhum|d’entre eux|among them|153
-عَذَاب|ʿadhāb|châtiment|punishment|150
-أَيُّهَا|ayyuhā|ô (vous)|O (you)|150`;
+   sans « و » (et) ni « ف » (alors) collés devant. arabe | lecture | français | anglais | nombre | où l'entendre dans le Coran (sourate:verset:mot, une place par lecture ;
+   choisies à l'oreille des deux modèles de « Réciter », la plus nette : outils/vocabulaire/LISEZMOI.md). « يَا » est toujours collé à un nom : on n'en joue que le début (0,61 s de « يَـٰقَوْمِ ») */
+const MOTS=`مِنْ / مَنْ|min / man|de, parmi / qui, celui qui|from, of / who|2763|10:22:37 28:56:4
+ٱللَّٰه|Allāh|Allah|Allah|2155|30:29:12
+إِنَّ / أَنْ / إِنْ|inna / an / in|certes / que / si|indeed / that / if|1605|3:116:1 10:2:4 53:23:1
+فِي|fī|dans|in|1185|3:154:70
+مَا|mā|ce que / ne… pas|what / not|1010|3:67:1
+لَا|lā|non, ne… pas|no, not|812|3:88:3
+ٱلَّذِينَ|alladhīna|ceux qui|those who|810|3:22:2
+إِلَّا|illā|sauf, si ce n’est|except, but|763|10:72:9
+عَلَىٰ|ʿalā|sur|on, upon|670|58:6:12
+قَالَ|qāla|il a dit|he said|416|7:156:12
+إِلَىٰ|ilā|vers|to, towards|405|10:25:3
+لَهُمْ|lahum|à eux, pour eux|for them|373|4:157:16
+يَا|yā|ô (pour appeler)|O (calling)|350|2:54:5:.61
+ثُمَّ|thumma|puis|then|340|32:11:8
+لَكُمْ|lakum|à vous, pour vous|for you|337|33:49:14
+كَانَ|kāna|il était|he was|333|4:6:21
+بِهِ|bihi|par lui, en lui|with it, in it|327|14:18:8
+قُلْ|qul|dis !|say!|294|49:16:1
+ٱلْأَرْض|al-arḍ|la terre|the earth|287|5:33:24
+ذَٰلِكَ|dhālika|cela|that|280|3:89:6
+أَوْ|aw|ou|or|280|24:40:1
+لَهُ|lahu|à lui, pour lui|for him|275|78:38:11
+ٱلَّذِي|alladhī|celui qui|he who|268|40:77:9
+هُوَ|huwa|il, lui|he|265|4:87:5
+آمَنُوا|āmanū|ils ont cru|they believed|263|38:28:4
+هُمْ|hum|ils, eux|they|261|2:86:12
+قَالُوا|qālū|ils ont dit|they said|250|8:32:2
+كُلّ|kull|tout, chaque|all, every|245|23:53:5
+فِيهَا|fīhā|dedans, y|in it|241|3:136:12
+كَانُوا|kānū|ils étaient|they were|229|5:79:1
+عَنْ|ʿan|de, au sujet de|from, about|223|24:63:19
+أَنَا / إِنَّا|anā / innā|moi / certes Nous|I / indeed We|222|12:108:9 32:14:7
+إِذَا|idhā|quand, lorsque|when|221|4:77:17
+رَبُّكَ|rabbuka|ton Seigneur|your Lord|220|6:158:9
+يَوْم|yawm|jour|day|217|18:19:15
+عَلَيْهِمْ|ʿalayhim|sur eux|upon them|214|15:74:5
+هَٰذَا|hādhā|ceci|this|190|14:35:6
+شَيْء|shayʾ|chose|thing|190|3:154:28
+كَفَرُوا|kafarū|ils ont mécru|they disbelieved|189|8:36:3
+كُنْتُمْ|kuntum|vous étiez|you were|188|49:17:18
+ٱلنَّاس|an-nās|les gens|the people|182|114:2:2
+ٱلسَّمَاوَات|as-samāwāt|les cieux|the heavens|182|2:116:10
+لَمْ|lam|ne… pas (passé)|did not|178|23:69:2
+إِنَّهُ|innahu|certes il|indeed he|170|28:53:7
+إِذْ|idh|lorsque (autrefois)|when (in the past)|165|48:26:1
+عَلَيْكُمْ|ʿalaykum|sur vous|upon you|164|2:187:21
+ٱلْكِتَاب|al-kitāb|le Livre|the Book|163|13:43:15
+مِنْهُمْ|minhum|d’entre eux|among them|153|15:79:2
+عَذَاب|ʿadhāb|châtiment|punishment|150|38:8:15
+أَيُّهَا|ayyuhā|ô (vous)|O (you)|150|56:51:3`;
 function mots(){
-  const M=MOTS.split("\n").map((l,i)=>{const[ar,tr,fr,en,n]=l.split("|");return{n:i+1,ar,tr,sens:L(fr,en),f:+n}}),mx=M[0].f;
+  const M=MOTS.split("\n").map((l,i)=>{const[ar,tr,fr,en,n,ou]=l.split("|"),P=ou.split(" ").map(p=>p.split(":")),nu=/[ءأإؤئبةت-غف-ه]\u0651?$/.test(ar),   // nu : montré sans sa voyelle de fin
+      lus=P.map(([s,a,p,fin])=>fin?{t:ar}:{s:+s,a:+a,p:+p,nu});return{n:i+1,ar,tr,sens:L(fr,en),f:+n,dit:lus[1]?{lus}:lus[0],sons:P.map(([s,a,p,fin])=>[WB+"wbw/"+[s,a,p].map(x=>x.padStart(3,"0")).join("_")+".mp3",+fin||0])}}),mx=M[0].f;
   M.forEach(x=>x.plus=`<span class="pfq" title="${L(`écrit ${x.f} fois`,`written ${x.f} times`)}"><i style="width:${(x.f/mx*100).toFixed(1)}%"></i><small>${x.f.toLocaleString(L("fr","en"))} ${L("fois","times")}</small></span>`);
   liste({cle:"nahja-mots-su",ar:"كَلِمَاتُ ٱلْقُرْآن",fr:"Les 50 mots les plus fréquents du Coran",en:"The 50 most frequent words of the Quran",ph:L("Un mot, son sens ou son rang","A word, its meaning or its rank"),
     intro:`<p class="intro">${L("Ces 50 mots sont ceux qu’on lit le plus souvent dans le Coran : à eux seuls, ils font plus d’un mot sur quatre du texte (21 673 sur 77 797). Les connaître, c’est déjà reconnaître une bonne partie de chaque page.","These 50 words are the ones read most often in the Quran: on their own they make up more than one word in four of the text (21,673 of 77,797). Knowing them means already recognising a good part of every page.")}</p>

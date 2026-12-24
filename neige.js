@@ -4,7 +4,9 @@
    Un peu vivante : la souris (ou le doigt) écarte et entraîne les flocons qu'elle croise, un clic les souffle, le défilement les emporte.
    Ils se posent en bas de l'écran (ou sur le lecteur, #dock) : la couche monte doucement, et la souris la balaie.
    Rien ne bouge onglet caché, pendant Réciter, derrière la bibliothèque 3D, ni sous le flou d'une fenêtre (l'engrenage, un thème…).
-   Longueurs en px ; u = 1 pour un texte de 16 px (l'écran règle la taille du texte, donc celle des flocons). */
+   Longueurs en px ; u = 1 pour un texte de 16 px (l'écran règle la taille du texte, donc celle des flocons).
+   (v313) Mode Pixel (engrenage > « Police ») : des flocons carrés et des cristaux de quelques gros pixels, jamais tournés ni flous ; en bas, la couche monte
+   par marches, comme des blocs de neige. Q = le côté d'un pixel (0 : la neige ordinaire). La main fait pareil dans les deux. */
 (()=>{"use strict";
   const R=document.documentElement,K=document.createElement("canvas"),k=K.getContext("2d"),C=4,   // C : largeur d'une colonne de la couche
     alea=(a,b)=>a+Math.random()*(b-a),borne=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -13,21 +15,27 @@
   st.textContent="#neige{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0;transition:opacity .9s}#neige.la{opacity:1}@media print{#neige{display:none}}";
   let W=0,H=0,D=1,u=1,sol=0,T=0,t0=0,sy=0,rid=0,fin=0,ici=null,vuSol=0,
     F=[],E=[],tas=new Float32Array(2),   // les flocons ; la poudre soulevée ; la hauteur de la couche, par colonne
-    P=[],X=[],teinte=null;               // les images : 6 tailles de flocons, 2 de cristaux ; les couleurs de la couche
+    Q=0,P=[],X=[],teinte=null;           // les images : 6 tailles de flocons, 2 de cristaux ; les couleurs de la couche
   const M={x:-1e4,y:-1e4,vx:0,vy:0,t:0};
 
   /* ----- les images ----- fond sombre : blanc, un rien de la couleur du texte ; fond clair : la couleur d'accent, très claire (du blanc ne se verrait pas).
      Les flocons les plus proches sont grands et flous, comme trop près de l'œil ; les cristaux ont six branches, deux paires de barbes sur chacune */
   const toile=n=>{const c=document.createElement("canvas");c.width=c.height=Math.max(2,Math.ceil(n*D));const g=c.getContext("2d");g.scale(D,D);return[c,g]};
+  // un dessin de cases (« # ») en vrais pixels, sans flou ; m : la moitié de son côté
+  const carres=(d,h)=>{const l=d.split("/"),n=l.length,q=Math.round(Q*D),c=document.createElement("canvas");c.width=c.height=n*q;const g=c.getContext("2d");g.fillStyle=h;
+    l.forEach((r,y)=>{for(let x=0;x<n;x++)if(r[x]==="#")g.fillRect(x*q,y*q,q,q)});return{c,m:n*q/D/2}};
   const images=()=>{const cs=getComputedStyle(R),v=(n,d)=>{const h=cs.getPropertyValue(n).trim();return NJ.hex2(h)?h:d},clair=NJ.lum(v("--bg","#000000"))>.4,
       rgb=(h,a)=>`rgba(${NJ.hex2(h).map(Math.round).join()},${a})`,ac=v("--acc","#a07a30"),fl=clair?NJ.mixc(ac,"#ffffff",.52):NJ.mixc(v("--ink","#ffffff"),"#ffffff",.6),cr=clair?NJ.mixc(ac,"#ffffff",.34):fl;
+    // la couche : sa crête, son corps en haut et en bas
+    teinte=clair?[rgb(fl,.85),rgb("#ffffff",.95),rgb(NJ.mixc(fl,"#ffffff",.6),.75)]:[rgb(fl,.8),rgb(fl,.7),rgb(fl,.3)];
+    Q=R.dataset.police==="pixel"?Math.max(2,Math.round(3.4*u*D))/D:0;
+    if(Q){P=["#","#","##/##","##/##","###/###/###","####/####/####/####"].map(d=>carres(d,rgb(fl,1)));
+      X=["#.#.#/.###./##.##/.###./#.#.#","...#.../.#.#.#./..###../###.###/..###../.#.#.#./...#..."].map(d=>carres(d,rgb(cr,1)));return}
     P=[1.15,1.6,2.1,2.7,3.5,4.9].map((r,i)=>{const m=r*u*(i>4?1.35:1.15)+1,[c,g]=toile(2*m),d=g.createRadialGradient(m,m,0,m,m,m),n=[.6,.6,.58,.5,.36,.12][i];
       d.addColorStop(0,rgb(fl,1));d.addColorStop(n,rgb(fl,.94));d.addColorStop((1+n)/2,rgb(fl,.42));d.addColorStop(1,rgb(fl,0));g.fillStyle=d;g.fillRect(0,0,2*m,2*m);return{c,m}});
     X=[6.2,8.6].map(r0=>{const r=r0*u,m=r+1.5,[c,g]=toile(2*m);g.translate(m,m);g.lineCap="round";g.strokeStyle=rgb(cr,1);g.lineWidth=Math.max(.8,.13*r);
       for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-r);for(const[a,l]of[[.42,.36],[.7,.26]])for(const s of[-1,1]){g.moveTo(0,-r*a);g.lineTo(s*r*l*.87,-r*(a+l*.5))}g.stroke();g.rotate(Math.PI/3)}
-      return{c,m}});
-    // la couche : sa crête, son corps en haut et en bas
-    teinte=clair?[rgb(fl,.85),rgb("#ffffff",.95),rgb(NJ.mixc(fl,"#ffffff",.6),.75)]:[rgb(fl,.8),rgb(fl,.7),rgb(fl,.3)]};
+      return{c,m}})};
 
   /* ----- un flocon ----- z : 0 loin (petit, lent, pâle), 1 près */
   const renait=(f,y)=>{f.x=alea(0,W);f.y=y;f.vx=f.vy=0;return f};
@@ -66,7 +74,7 @@
     for(let i=1;i<tas.length;i++){const d=tas[i]-tas[i-1],e=Math.abs(d)-.9;if(e>0){const m=Math.sign(d)*e*.24;tas[i]-=m;tas[i-1]+=m}}
     const f=Math.exp(-7*dt);M.vx*=f;M.vy*=f};
 
-  const dessine=()=>{k.setTransform(D,0,0,D,0,0);k.clearRect(0,0,W,H);
+  const dessine=()=>{k.setTransform(D,0,0,D,0,0);k.clearRect(0,0,W,H);if(Q)return blocs();
     for(const f of F){if(f.y<-9)continue;k.globalAlpha=f.al;
       if(f.g){const c=Math.cos(f.o)*D,s=Math.sin(f.o)*D;k.setTransform(c,s,-s,c,f.x*D,f.y*D);const x=X[f.g-1];k.drawImage(x.c,-x.m,-x.m,2*x.m,2*x.m);k.setTransform(D,0,0,D,0,0)}
       else{const p=P[f.i];k.drawImage(p.c,f.x-p.m,f.y-p.m,2*p.m,2*p.m)}}
@@ -76,6 +84,13 @@
     const trait=()=>{for(let i=0;i<tas.length;i++)k.lineTo(i*C,sol-tas[i])};
     k.beginPath();k.moveTo(0,sol);trait();k.lineTo(W,sol);k.closePath();k.fill();
     k.beginPath();trait();k.strokeStyle=teinte[0];k.lineWidth=1.3*u;k.stroke()};
+
+  // en pixels : chaque flocon sur un point entier de l'écran ; la couche en marches de quatre pixels de large, plus claire en haut, trois tons
+  const blocs=()=>{const z=v=>Math.round(v*D)/D,met=(p,x,y)=>k.drawImage(p.c,z(x-p.m),z(y-p.m),2*p.m,2*p.m);
+    for(const f of F){if(f.y<-24)continue;k.globalAlpha=f.al;met(f.g?X[f.g-1]:P[f.i],f.x,f.y)}
+    k.globalAlpha=.85;for(const e of E)met(P[e.i],e.x,e.y);
+    k.globalAlpha=1;const L=4*Q,b=z(sol),h=[];for(let x=0;x<W;x+=L)h.push(Math.round((tas[Math.min(tas.length-1,Math.round((x+L/2)/C))]||0)/Q));
+    [[0,1],[1,3],[3,99]].forEach(([de,a],i)=>{k.fillStyle=teinte[i];k.beginPath();h.forEach((n,j)=>{const m=Math.min(n,a)-de;if(m>0)k.rect(j*L,b-(n-de)*Q,L,m*Q)});k.fill()})};
 
   const cache=()=>{const b=document.body.classList;return b.contains("ogOn")||b.contains("ogfOn")||b.contains("dsnOn")||b.contains("epApOn")||R.classList.contains("b3haut")||/^#reciter/.test(location.hash)};
   const trame=t=>{rid=requestAnimationFrame(trame);const dt=(t-t0)/1000;if(dt<.013)return;t0=t;if(cache()){sy=scrollY;return}pas(Math.min(dt,.05));dessine()};

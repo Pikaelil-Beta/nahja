@@ -196,6 +196,43 @@
    // légende du tajwid : toujours « coins ornés », quel que soit le contour choisi
    `html[data-cadre] .cadre.fixe::after,.cadre.fixe::after{display:block;inset:-6px;-webkit-mask:${m1};mask:${m1}}`;
   document.head.appendChild(fs);
+
+  // ----- le mode Pixel (v313 ; engrenage > « Police », S.police="pixel") -----
+  // Tout le site en pixels, comme un vieux jeu : les lettres (« Nahja Pixel », police/, fabriquée par outils/police/pixel.py), les cadres et les fleurs, les noms des
+  // sourates (noms.js), les coins carrés, les boutons en relief, la neige (neige.js). Le texte du Coran garde toujours sa vraie écriture.
+  // PX : les ornements, case par case (outils/police/ornements.py ; ne pas modifier à la main) : une ligne après l'autre, a-z = cases vides, A-Z = pleines, 1-9 = à demi.
+  /*PX*/const PX={cl:"bZZO/aA/AoB/AgCeCpAzeB/Af1C1eCfDeC1c1BcB1nB/Af1C1gAdBdBdC1bDaDmA/AcB2C2BfChAcEaD1DlA/Ab1K1cEiAdCa1C1C1kA/AbEcEcC1kAh1A1a1A1lA/AcDaAaDcC1lAfDaAaDiA/Ae1A1a1A1eAaAe1A1fAdEcEdCaA/Ad1C1C1eAfCgAc1K1bEaA/AdD1DeAc1bCb1eAcB2C2BcC1bA/AdDaDdAcC1C1CdAf1C1eC1cA/Ad1BcB1cAdKeAe1C1eAfA/ApAd1C1a1C1fAeCfAfA/AaBlAgBaAaBhAmAgA/AaA1kAf1C1a1C1cBbAkAiA/AcAiDdKbCcAhBjA/AdAgAaEbC1C1CaCeAgCjA/AeAeAc1Cc1bCb1bAbAeAeAaDiA/AfEe1CeChCdEdDhB/AsAe1A1iCnCiB/AzlBoB/aA/bZZO",cc:"bZI/aA/AlBmB/AbCgA1hCaCeB/AbEmHdB/Ac1CmC1aAeA/Ad1CdCdC1gA/AgAc1C1cAiA/Ak1C1mA/AhB2C2BiA/Ag1K1hA/AgEcEhA/AhDaAaDiA/Aj1A1a1A1kA/Ai1C1C1jA/AiD1DjA/AiDaDjA/Ai1BcB1kA/AgAkAiA/Ad1CkC1gA/Ac1CmC1aAeA/AbEmHdB/AbCgA1hCaCeB/AlBmB/aA/bZI",cn:"bZI/aA/AzaB/AbBrCaCeB/AbA1pHdB/AtC1aAeA/AsC1gA/AsAiA/AzcA/AzbA/AzbA/AzbA/AzbA/AzbA/AzbA/AzbA/AzbA/AzcA/AsAiA/AsC1gA/AtC1aAeA/AbA1pHdB/AbBrCaCeB/AzaB/aA/bZI",fn:"iC/gBcB/dCgC/cAmA/bAoA/bAoA/bAoA/aAqA/aAqA/AsA/AsA/AsA/aAqA/aAqA/bAoA/bAoA/bAoA/cAmA/dCgC/gBcB/iC",fp:"iC/gG/dM/cO/bQ/bQ/bQ/aS/aS/U/U/U/aS/aS/bQ/bQ/bQ/cO/dM/gG/iC",f5:"c1A1/cC/1G1/D1D/1B1A1B1/a1B1B1/aG/a1B1B1/b2a2",fl:"eC/d1C1/d1C1/aB2C2B/1K1/EcE/aDaAaD/c1A1a1A1/b1C1C1/bD1D/bDaD/b1BcB1",dv:"t1A1/tC/eBj1G1jB/eCbCdD1DdCbC/fCaEb1B1A1B1bEaC/hAb1Cc1B1B1cC1bA/l1CbGbC1/NaAb1B1B1bAaN/s2a2",co:"/////h1A1eD/hCeA/e1G1bA/eD1DbA/e1B1A1B1aA/f1B1B1bA/fGbA/f1B1B1aA/g2a2bA/lC/iC/eD/eA/eA/eA"};/*PX*/
+  const pixels=t=>{let a="",b="";t.split("/").forEach((r,y)=>{let x=0;for(const c of r){const k=c.charCodeAt(0),n=k<58?k-48:k<91?k-64:k-96,s=`M${x} ${y}h${n}v1h-${n}z`;if(k<58)b+=s;else if(k<91)a+=s;x+=n}});
+    return`<path d="${a}"/>${b?`<path fill-opacity=".5" d="${b}"/>`:""}`};
+  let pixelFait=false;
+  const pixel=()=>{if(pixelFait)return;pixelFait=true;
+    const V=(w,h,c,x="")=>U(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="#000" shape-rendering="crispEdges"${x}>${c}</svg>`),v={},
+     // les bouts d'un bandeau : leur largeur exacte (2,66 ou 1,44 fois la hauteur) ; les filets vont jusqu'au bord
+     bout=(k,W,w)=>{const c=pixels(PX[k])+`<path d="${[0,3,22,25].map(y=>`M${W-1} ${y}H${w}v1H${W-1}z`).join("")}"/>`;v[k+"g"]=V(w,26,c);v[k+"d"]=V(w,26,`<g transform="matrix(-1 0 0 1 ${w} 0)">${c}</g>`)};
+    bout("cl",69,69.16);bout("cc",37,37.44);bout("cn",37,37.44);
+    v.cm=V(10,26,`<path d="${[0,3,22,25].map(y=>`M0 ${y}h10v1H0z`).join("")}"/>`,' preserveAspectRatio="none"');
+    v.fn=V(21,21,pixels(PX.fn));v.fp=V(21,21,pixels(PX.fp));v.f5=V(9,9,pixels(PX.f5));v.fl=V(13,13,pixels(PX.fl));v.div=V(43,9,pixels(PX.dv));
+    const F={tw:36,th:16,cs:40,tile:'<path d="M0 10H36V12H0Z" fill="#000" stroke="none" shape-rendering="crispEdges"/>',corner:`<g transform="scale(2)" fill="#000" stroke="none" shape-rendering="crispEdges">${pixels(PX.co)}</g>`},
+     // Fs : le même filet sans fleur, au coin coupé, pour les cadres où le texte est près du bord
+     Fs={tw:36,th:12,cs:16,tile:'<path d="M0 6H36V8H0Z" fill="#000" stroke="none" shape-rendering="crispEdges"/>',corner:'<path d="M12 6h4v2h-4zM10 8h2v2h-2zM8 10h2v2h-2zM6 12h2v4h-2z" fill="#000" stroke="none" shape-rendering="crispEdges"/>'};
+    const P="html[data-police=pixel]",e=document.createElement("style");e.id="pixel";
+    e.textContent=`@font-face{font-family:"Nahja Pixel";src:url(police/nahja-pixel.woff2) format("woff2");font-weight:400;font-display:block}@font-face{font-family:"Nahja Pixel";src:url(police/nahja-pixel-gras.woff2) format("woff2");font-weight:700;font-display:block}@font-face{font-family:"Nahja Pixel Arabe";src:url(police/nahja-pixel.woff2) format("woff2");size-adjust:76%;font-display:block}`+
+     // --pxh, --pxo : l'arête claire (en haut, à gauche) et l'arête sombre d'un bloc ; --pxb : son bord ; --px1 : un bloc en relief ; --px2 : un creux
+     `${P}{--fx:"Nahja Pixel","UthmanicHafs","Noto Naskh Arabic","Courier Prime","Courier New",monospace;--ft:var(--fx);--flv:var(--fx);font-synthesis:none;--pxh:color-mix(in srgb,var(--ink) 24%,transparent);--pxo:rgb(0 0 0/.5);--pxb:color-mix(in srgb,var(--bg) 35%,#000);--px1:inset 2px 2px 0 var(--pxh),inset -2px -2px 0 var(--pxo);--px2:inset 2px 2px 0 var(--pxo),inset -2px -2px 0 var(--pxh)}`+
+     `${P}:is([data-theme=light],[data-theme=solaire]){--pxh:rgb(255 255 255/.8);--pxo:color-mix(in srgb,var(--ink) 24%,transparent);--pxb:color-mix(in srgb,var(--ink) 60%,var(--bg))}`+
+     `${P} *,${P} *::before,${P} *::after{border-radius:0!important}`+
+     // les titres : une ombre nette, décalée d'un pixel de la lettre
+     `${P} :is(h1,h2,h3,.door b,.haut h1,#titre):not(.ar,.a,[lang=ar]){text-shadow:.1em .1em 0 color-mix(in srgb,currentColor 28%,transparent)}`+
+     `${P} :is(.door,.cot,.qtit,.hcl) .ar{font-family:"Nahja Pixel Arabe","UthmanicHafs",serif}`+   // (les titres en arabe ; le même dessin, un peu plus petit : ses lettres sont grandes)
+     // les boutons en relief, les panneaux, les cases du menu
+     `${P} :is(.ib:not(#mn,#mp),#b1,#b2,#b3,.psu,.pso,.pcar .disb,.ntb,.ntmv,.cpgg,.cpsans,.cpgo,.rcpl,.rcgo,#wm,.disv,.rcfb button,.lgs button,.pol button,.frs button,.ogm){border:2px solid var(--pxb);box-shadow:var(--px1)}${P} .og.on{box-shadow:var(--px1)}`+
+     `${P} :is(.ib:not(#mn,#mp,#dpp),#b1,#b2,#b3,.psu,.pso,.pcar .disb,.ntb,.ntmv,.cpgg,.cpsans,.rcpl,#wm,.disv,.lgs button,.pol button,.frs button):not(.on,[aria-pressed=true],[data-e=joue],[data-e=ecoute],[data-e=attente]){background:color-mix(in srgb,var(--ink) 11%,var(--bg))}`+
+     `${P} :is(.ib:not(#mn,#mp),#b1,#b2,#b3,.psu,.pso,.pcar .disb,.ntb,.cpgg,.cpsans,.cpgo,.rcpl,.rcgo,#wm,.disv,.rcfb button,.lgs button,.pol button,.frs button):active{box-shadow:var(--px2)}`+
+     `${P} :is(.ogic,.ogs,#cpm,#cpp,.ntrs){box-shadow:var(--px2)}${P} .ogs::after{box-shadow:var(--px1)}${P} :is(.cadre,.pn,.card:not(.cs),.disb){border-width:2px}`+
+     `${P} #ogo i{--ic:url(img/icones/cog.svg)!important}${P} #ogo[aria-expanded=true] i{rotate:90deg}`+
+     `${P}{${Object.keys(v).map(k=>`--o-${k}:${v[k]}`).join(";")};--o-mushaf:${U(frame(F))};--o-mushaf-s:${U(frame(Fs))}}`+
+     `${P}[data-cadre=mushaf] :is(details,.hdt,.psc,.ecg,.hcours,.trz).cadre::after,${P}[data-cadre] .cadre.fixe::after{inset:-2px;-webkit-mask:var(--o-mushaf-s) 0 0/100% 100% no-repeat;mask:var(--o-mushaf-s) 0 0/100% 100% no-repeat}`;
+    document.head.appendChild(e)};
   const hex2=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(h).trim());if(!m)return null;const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]};
   const rgb2=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
   const mixc=(a,b,t)=>{const x=hex2(a),y=hex2(b);return rgb2(x.map((v,i)=>v+(y[i]-v)*t))};
@@ -210,7 +247,7 @@
   const MEM={};let traitsVus="";
   const traits=(x,mini)=>{const[c,k]=typeof x==="string"?TR[x]||TR.black:[hex2(x.acc)?rgb2(hex2(x.acc)):"#888888",lum(x.bg)>.4?.08:.075],n=c+k+(mini?"m":"");
     const f=()=>mini?plan(c,k*1.3,8):plan(c,k);return typeof x==="string"?MEM[n]||(MEM[n]=f()):f()};
-  window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars,traits};
+  window.NJ={hex2,rgb2,mixc,lum,ratio,hsv2,rgb2hsv,vars,traits,pixel};
   /* ----- la neige (v307) ----- du 1er décembre au 6 janvier, si on l'a choisie (engrenage > « Neige », S.neige) : neige.js, chargé seulement alors.
      NJ.hiver() : est-ce la période ? NJ.neige(S,tombe) : elle tombe ou s'arrête, aux couleurs du thème (applyTheme l'appelle à chaque page et à chaque
      changement de thème) ; tombe : on vient de la choisir, elle arrive par le haut. NJ.neigeV : ce qu'on veut (0 non, 1 oui, 2 par le haut), lu par neige.js. */
@@ -224,6 +261,9 @@
     const d=document.documentElement,s=d.style;names.forEach(n=>s.removeProperty(n));
     if(!S.neuf307){S.neuf307=1;S.cadre="mushaf"}                      // (v307) les thèmes refaits : tout le monde passe une fois au contour « Mushaf » ; les anciens restent au choix
     d.dataset.cadre=S.cadre||"mushaf";
+    const px=S.police==="pixel";if(px)pixel();
+    if(px!==(d.dataset.police==="pixel")){if(px)d.dataset.police="pixel";else delete d.dataset.police;
+      if(window.nomVec)document.querySelectorAll(".nomv").forEach(x=>{x.outerHTML=nomVec(+x.dataset.s,+x.dataset.t)})}   // (les noms de sourates déjà dans la page)
     const c=S.theme==="custom"&&S.cust&&hex2(S.cust.bg)&&hex2(S.cust.ink)&&hex2(S.cust.mute)&&hex2(S.cust.acc)?S.cust:null;
     const traits=NJ.traits(c||(S.theme==="custom"?"black":S.theme));if(traits!==traitsVus)s.setProperty("--plan",traitsVus=traits);
     if(!c){d.dataset.theme=S.theme==="custom"?"black":S.theme;NJ.neige(S);return}

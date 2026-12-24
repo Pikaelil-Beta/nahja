@@ -3,14 +3,14 @@
    Deux « oreilles » écoutent dans le navigateur, chacune dans son worker (lib/tilawa/oreille.js) ; reciter-juge.js (JUGE) tranche, à partir de ce qu'elles entendent. La voix ne quitte jamais l'appareil.
    Le plan des pages : mushaf-pages.json (fait par outils/mushaf/pages.py). La police de chaque page vient de verses.quran.foundation ; sans elle, les mêmes lignes s'écrivent avec la police du site. Texte : lib/tilawa/ref-v3.json (Tanzil).
    Chargé à la demande avec reciter-juge.js (chargeREC, index.html). Utilise $, L, esc, app, chap, choixSourate, nAr, stop, leave, mtajw, tjWords, tgl, j, VB, WB, H_PREC d'index.html.
-   1 les réglages et le chargement · 2 le micro · 3 la page du mushaf · 4 la séance · 5 les explications · 6 le petit onglet · 7 réécouter · 8 les fautes et le bilan · 9 l'écran.
-   REC.page(sourate) : l'écran ; REC.quitte() : couper le micro (appelé par leave()). */
+   1 les réglages et le chargement · 2 le micro · 3 la page du mushaf · 4 la séance · 5 les explications · 6 le petit onglet · 7 réécouter · 8 les fautes et le bilan · 9 l'écran · 10 un mot seul.
+   REC.page(sourate) : l'écran ; REC.quitte() : couper le micro (appelé par leave()) ; REC.mot(ligne, mot), REC.quitteMot() : le micro d'un mot seul (microMot, index.html). */
 const REC=(()=>{
   /* ---- 1. les réglages et le chargement ---- s, v : d'où l'on récite ; oeil : le texte visible d'avance, en pâle ; cou : couleurs du tajwid ; arret : attendre qu'un mot faux soit redit ; zero : un doute compte comme une faute ; sep : temps du madd séparé ; pret : moteur déjà téléchargé */
   const CLE="nahja-reciter",MOT=305,O={s:1,v:1,oeil:false,cou:false,arret:false,zero:false,sep:4,pret:0};try{const x=JSON.parse(localStorage.getItem(CLE))||{};for(const k in O)if(typeof x[k]===typeof O[k])O[k]=x[k]}catch(e){}
   const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify(O))}catch(e){}};
   const HZ=16000,TR=640;   // 16 000 valeurs par seconde ; une trame = 640 valeurs = 40 ms
-  let REF=null,X=null,PL=null,DP=null,RP=null,CH=null,A=null,B=null,pBase=null,pMot=null,pPret=null,PCT=0,etat="",Z=null,ATT=null,nZ=0,repos=0;
+  let REF=null,X=null,PL=null,DP=null,RP=null,CH=null,A=null,B=null,pBase=null,pMot=null,pPret=null,PCT=0,etat="",Z=null,ATT=null,nZ=0,repos=0,SOLO=null;   // (SOLO : le mot qu'on dit tout seul, partie 10)
   const ici=()=>/^#reciter/.test(location.hash)&&!!$("rcp"),attends=ms=>new Promise(ok=>setTimeout(ok,ms)),calme=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,occupe=()=>etat==="ecoute"||etat==="arret"||!!ATT;
   // le texte (X : sourate → versets → mots) et le plan des 604 pages (DP : le premier verset de chacune)
   const base=()=>pBase||(pBase=Promise.all(["lib/tilawa/ref-v3.json","mushaf-pages.json"].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([r,p])=>{X=new Map();for(const y of r.ayahs){if(!X.has(y.s))X.set(y.s,[]);X.get(y.s)[y.a-1]=y.w}PL=p.p;DP=PL.map(x=>x.split("|")[0].split(":").map(Number));REF=r}).catch(e=>{pBase=null;throw e}));
@@ -20,12 +20,13 @@ const REC=(()=>{
   function moteur(){if(pMot)return pMot;const P=[[0,25e6],[0,23e6]],voit=k=>(n,t)=>{P[k]=[n,t];avance((P[0][0]+P[1][0])/(P[0][1]+P[1][1]))};
     const W=[oreille("suit",voit(0)),oreille("juge",voit(1))];return pMot=Promise.all(W).then(([a,b])=>{A=a;B=b;A.onmessage=e=>message(e.data);B.onmessage=e=>message(e.data);A.onerror=B.onerror=panne;O.pret=MOT;garde()}).catch(e=>{pMot=null;W.forEach(p=>p.then(w=>w.terminate(),()=>{}));throw e})}
   // où en est le chargement : l'anneau du bouton ; la première fois, on dit pourquoi c'est long
-  function avance(f){PCT=f;const b=$("rcgo");if(b)b.style.setProperty("--pr",Math.round(100*f));if(!ATT)return;const n=Math.min(99,Math.round(100*f));dit(O.pret===MOT?L("J’arrive…","Almost there…"):L(`Première fois : je m’installe (60 Mo)… ${n} %`,`First time: setting up (60 MB)… ${n}%`))}
+  const go=()=>SOLO?SOLO.b:$("rcgo");
+  function avance(f){PCT=f;const b=go();if(b)b.style.setProperty("--pr",Math.round(100*f));if(!ATT)return;const n=Math.min(99,Math.round(100*f));dit(O.pret===MOT?L("J’arrive…","Almost there…"):L(`Première fois : je m’installe (60 Mo)… ${n} %`,`First time: setting up (60 MB)… ${n}%`))}
   // tout est prêt : le texte et les deux oreilles (une seule préparation à la fois)
   const prepare=()=>pPret||(pPret=(async()=>{etat="charge";bouton();try{await base();await moteur()}finally{pPret=null;if(etat==="charge")etat="";bouton()}})());
   // les deux modèles pèsent dans la mémoire : on les rend deux minutes après avoir quitté l'onglet
   function libere(){for(const w of[A,B])if(w)w.terminate();A=B=pMot=null}
-  function dort(){clearTimeout(repos);repos=setTimeout(()=>{if(!ici())etat==="charge"?dort():libere()},120000)}
+  function dort(){clearTimeout(repos);repos=setTimeout(()=>{if(!ici())etat||ATT?dort():libere()},120000)}
 
   /* ---- 2. le micro ---- */
   // du rythme du micro (souvent 48 000) à 16 000 valeurs par seconde : un filtre tout prêt pour chaque position possible
@@ -88,7 +89,7 @@ const REC=(()=>{
     for(const e of p.querySelectorAll(".rcw"))MOTS.set(e.dataset.k,e);taille();if(ICI)suis(MOTS.get(ICI));if(q){for(const m of paire(ps[ps.length-1]+1))if(m<=604)police(m).catch(()=>{})}else couleurs(P,z)}
   // sans la police de la page : le texte du lecteur (quran.com), avec ses signes de pause et ses couleurs de tajwid (montrées si on les veut : tjon), quand ses mots tombent juste sur les nôtres
   async function couleurs(P,z){const V=new Map();for(const l of P.l)for(const m of l.m||[])if(m.g==="a")V.set(m.s+":"+m.a,[m.s,m.a]);
-    for(const s of new Set([...V.values()].map(v=>v[0])))try{const T=(await mtajw(s)).map(tjWords),f=T.some(v=>v&&v.some(h=>h.includes("\u06E1")))?h=>h:uth;if(z!==nD||!ici())return;for(const[p,a]of V.values())if(p===s&&T[a-1]&&T[a-1].length===X.get(s)[a-1].length)T[a-1].forEach((h,i)=>{const e=MOTS.get(s+":"+a+":"+(i+1));if(e)e.innerHTML=f(h)});P.mes=0;taille()}catch(e){}}
+    for(const s of new Set([...V.values()].map(v=>v[0])))try{const T=(await mtajw(s)).map(h=>{const w=tjWords(h);return w[0]==="۞"?w.slice(1):w}),f=T.some(v=>v&&v.some(h=>h.includes("\u06E1")))?h=>h:uth;if(z!==nD||!ici())return;for(const[p,a]of V.values())if(p===s&&T[a-1]&&T[a-1].length===X.get(s)[a-1].length)T[a-1].forEach((h,i)=>{const e=MOTS.get(s+":"+a+":"+(i+1));if(e)e.innerHTML=f(h)});P.mes=0;taille()}catch(e){}}
   // la taille des lettres (--f) et des lignes (--pas) : une ligne dans la largeur, quinze dans la hauteur, comme dans le mushaf. Écran trop bas : les lettres rétrécissent un peu, puis la page défile
   // la place pour le texte, dans son cadre ; deux pages si leurs lettres restent à peu près aussi grandes que sur une seule. PLI : l'écart entre les deux pages
   const PLI=64,place0=()=>{const z=$("rcp"),d=[z,$("rcliv")].map(e=>getComputedStyle(e)),b=x=>d.reduce((t,c)=>t+(parseFloat(c[x])||0),0);return[z.clientWidth-b("paddingLeft")-b("paddingRight")-b("borderLeftWidth")*2,z.clientHeight-b("paddingTop")-b("paddingBottom")-b("borderTopWidth")*2]};
@@ -116,7 +117,9 @@ const REC=(()=>{
      Z : id, n valeurs envoyées, tr trames reçues, db niveau de chaque trame, son la bobine, T les dernières trames, g le passage en cours, vif la trame du dernier mot, ent ce qui s'entend (pour chercher le passage).
      Un passage : M les mots, o sa première trame, E l'écoute, lec la leçon, z sa séance. */
   let DEP=null,REP=0,MEM=null;   // DEP : le départ de la récitation ; REP : le verset où l'on s'est arrêté (le micro y reprend) ; MEM : le départ choisi, pendant qu'on feuillette
-  const dit=(t,ton)=>{const e=$("rce");if(!e)return;if(e.textContent!==t)e.textContent=t;e.hidden=!t;e.dataset.t=ton||""};
+  const ecris=(e,t,ton)=>{if(e.textContent!==t)e.textContent=t;e.hidden=!t;e.dataset.t=ton||""};
+  // (v314 : sur une carte de vocabulaire, la réponse tient entre les deux boutons ; une phrase longue va dessous, SOLO.d)
+  const dit=(t,ton)=>{const d=SOLO&&SOLO.d,e=SOLO?SOLO.e:$("rce");if(!e)return;const l=d&&t.length>16;if(d)ecris(d,l?t:"",ton);ecris(e,l?"":t,ton)};
   const T0=["lp",38,"i1",38,"gem",4,"taf",6,"db",1];
   function nouvelle(){const z={id:++nZ,n:0,tr:0,ids:0,e:0,c:0,db:[],son:new Bobine(),T:{},g:null,job:null,jn:[],ent:[],lu:{k:0},vif:0,lent:0,fort:-60,muet:0,fini0:0};for(let i=0;i<T0.length;i+=2)z.T[T0[i]]=new JUGE.Bande(T0[i+1],900);return z}
   // le passage à réciter ; q : ce qui a déjà été entendu ; f : on vient de finir la sourate d'avant (trame), celui-ci n'est que proposé ; flou : on l'a trouvé en route, son premier mot n'est pas sûr
@@ -128,21 +131,21 @@ const REC=(()=>{
   // un morceau de son : enregistré, mesuré, donné aux deux oreilles
   function envoie(x){if(!Z||!x.length)return;for(let i=0;i<x.length;i++){Z.e+=x[i]*x[i];if(++Z.c===TR){Z.db.push(10*Math.log10(Z.e/TR+1e-12));Z.e=Z.c=0}}Z.n+=x.length;Z.son.ajoute(x);const y=x.slice();A.postMessage({t:"son",x},[x.buffer]);B.postMessage({t:"son",x:y},[y.buffer])}
   // pendant qu'on écoute le bon mot (ou sa propre voix), les oreilles n'entendent rien
-  function duMicro(x){if(etat!=="ecoute"||!x.length)return;let e=0;for(const v of x)e+=v*v;const d=10*Math.log10(e/x.length+1e-12),b=$("rcgo");if(b)b.style.setProperty("--niv",Math.max(0,Math.min(1,(d+55)/40)).toFixed(2));Z.fort=Math.max(d,Z.fort-.2);if(!Z.muet)envoie(x)}
+  function duMicro(x){if(etat!=="ecoute"||!x.length)return;let e=0;for(const v of x)e+=v*v;const d=10*Math.log10(e/x.length+1e-12),b=go();if(b)b.style.setProperty("--niv",Math.max(0,Math.min(1,(d+55)/40)).toFixed(2));Z.fort=Math.max(d,Z.fort-.2);if(!Z.muet)envoie(x)}
   function message(m){if(!Z||m.z!==Z.id)return;if(m.t==="trames")trames(m);else if(m.t==="entendu")entendu(m);else if(m.t==="fini"){if(Z.fini)Z.fini()}else if(m.t==="rate")panne(new Error(m.m))}
   const depuis=t=>(Z.tr-t)*TR/HZ;   // secondes depuis la trame t
   // parle-t-on ? (les n dernières trames, au-dessus du bruit de la pièce)
   const parle=(z,n)=>{const E=z.g&&z.g.E;return!!E&&z.db.slice(-n).some(d=>d>E.ba+Math.max(4,.3*(E.ha-E.ba)))};
   function trames(m){const n=m.n,b={lp:m.lp,i1:m.i1,gem:m.gem,taf:m.taf,db:new Float32Array(n)};for(let k=0;k<n;k++)b.db[k]=Z.tr+k<Z.db.length?Z.db[Z.tr+k]:-120;Z.tr+=n;for(const k in Z.T)Z.T[k].ajoute(b[k]);
     Z.lent=(Z.n-m.vus)/HZ>2.5?Z.lent+1:0;   // (l'appareil suit-il ?)
-    Z.ent.push(JUGE.lit(b.lp,n,Z.lu).replace(/\|/g,""));if(Z.ent.length>60)Z.ent.shift();const g=Z.g;if(!g)return;g.E.entend(b);ouEnEst();tourne();
+    Z.ent.push(JUGE.lit(b.lp,n,Z.lu).replace(/\|/g,""));if(Z.ent.length>60)Z.ent.shift();const g=Z.g;if(!g)return;g.E.entend(b);if(SOLO)return suisMot(g);ouEnEst();tourne();
     // rien de reconnu depuis un moment (ou pas encore, ou la sourate est finie) : où est-on dans le Coran ?
     if(!bloque()&&Z.tr%24<8&&depuis(Z.vif)>(neuf(g)?2:peu(g)?3:5))cherche(peu(g)?60:24);
     // la sourate est finie et l'on se tait : le bilan. Trois minutes sans un mot : le micro se coupe
     if(depuis(Z.vif)>180||Z.fini0&&neuf(Z.g)&&depuis(Math.max(Z.vif,Z.fini0))>5&&(!parle(Z,60)||depuis(Z.fini0)>25))setTimeout(arrete,0)}
   // la deuxième oreille écoute les mots qui viennent de finir, puis le juge tranche
   function tourne(){if(!Z||Z.job||!Z.g)return;const g=Z.g,t=g.E.travail();if(!t){if(Z.videe)Z.videe();return}const d=g.o*TR;t.a1=Math.min(t.a1,Z.n-d);Z.job={id:++Z.ids,t,g};B.postMessage({t:"ecoute",id:Z.job.id,a0:t.a0+d,a1:t.a1+d})}
-  function entendu(m){const b=Z.job;if(!b||b.id!==m.id)return;Z.job=null;if(b.g===Z.g)juge(b.g,b.g.E.rend(b.t,JUGE.examine(b.t,m)));tourne()}
+  function entendu(m){const b=Z.job;if(!b||b.id!==m.id)return;Z.job=null;if(b.g===Z.g)(SOLO?jugeMot:juge)(b.g,b.g.E.rend(b.t,JUGE.examine(b.t,m)));tourne()}
   const r1=x=>Math.round((x||0)*10)/10,sec=t=>Math.round(t*TR/HZ*100)/100,estRouge=e=>/faux|oubli/.test(e);
   function juge(g,V){for(const{c,v}of V)Z.jn.push([sec(c.t0+g.o),sec(c.t1+g.o),sec(Z.tr),cle(g.M[c.w]),v,c.u||"",c.ent||"",(c.foi||[]).map(r1),(c.F||[]).map(f=>[f.r,f.v,f.k,f.c,f.a||"",r1(f.n),f.t||0,f.ms||0])]);
     // le mot coupé en appuyant sur « Arrêter » n'est pas une faute
@@ -194,14 +197,15 @@ const REC=(()=>{
     if(!ETAT.has(VERT))VERT="";part(r);compte();dit("");if(vue(n))toutMaj();else versPage(n);commence(M,t0,b,0,r.w>1||k<2)}
 
   // le bouton du micro : prêt, en attente du moteur, à l'écoute, ou en train de finir
-  function bouton(){const b=$("rcgo");if(!b)return;const e=etat==="ecoute"||etat==="arret"?etat:ATT?"attente":"",t=e==="ecoute"?L("Arrêter","Stop"):e==="attente"?L("Annuler","Cancel"):L("Réciter","Recite");b.dataset.e=$("rec").dataset.e=e;b.disabled=e==="arret";b.setAttribute("aria-label",t);b.title=t;if(e!=="ecoute")b.style.setProperty("--niv",0);fil();$("rcch").hidden=e!=="ecoute"||!Z.on}
+  function bouton(){const b=go();if(!b)return;const e=etat==="ecoute"||etat==="arret"?etat:ATT?"attente":"",t=e==="ecoute"?L("Arrêter","Stop"):e==="attente"?L("Annuler","Cancel"):SOLO?L("Dire ce mot","Say this word"):L("Réciter","Recite");b.dataset.e=e;b.disabled=e==="arret";b.setAttribute("aria-label",t);b.title=t;if(e!=="ecoute")b.style.setProperty("--niv",0);if(SOLO)return;$("rec").dataset.e=e;fil();$("rcch").hidden=e!=="ecoute"||!Z.on}
   // un seul geste : le micro s'ouvre dans le clic ; si le moteur n'est pas encore là, on l'attend et l'écoute commence toute seule
-  async function clic(){if(etat==="ecoute")return arrete();if(etat==="arret")return;if(ATT){ATT.ferme();ATT=null;bouton();return dit("")}
-    let m;stop();coupeSon();try{m=micro()}catch(e){return souci(e)}if(A&&X&&etat==="")return ecoute(m);
+  function clic(){if(etat==="ecoute")return arrete();if(etat==="arret")return;if(ATT){ATT.ferme();ATT=null;bouton();return dit("")}
+    stop();return demarre(ecoute)}
+  async function demarre(suite){const mot=SOLO;let m;coupeSon();try{m=micro()}catch(e){return souci(e)}if(A&&X&&etat==="")return suite(m);
     const d=Date.now();ATT=m;bouton();avance(PCT);m.flux.catch(e=>{if(ATT===m){ATT=null;souci(e)}});
     try{await prepare()}catch(e){console.error(e);m.ferme();if(ATT===m){ATT=null;bouton();dit(L("Le moteur n’a pas pu se charger. Vérifiez votre connexion, puis réessayez.","The engine couldn’t load. Check your connection, then try again."),"non")}return}
-    if(ATT!==m)return;ATT=null;if(!ici()||Date.now()-d>25000){m.ferme();bouton();return dit(L("C’est prêt. Appuyez sur le micro, puis récitez.","Ready. Press the microphone, then recite."))}
-    return ecoute(m)}
+    if(ATT!==m)return;ATT=null;if(!(mot?SOLO===mot:ici())||Date.now()-d>25000){m.ferme();bouton();return dit(mot?L("C’est prêt. Appuyez, puis dites le mot.","Ready. Press, then say the word."):L("C’est prêt. Appuyez sur le micro, puis récitez.","Ready. Press the microphone, then recite."))}
+    return suite(m)}
   function ecoute(m){const z=Z=nouvelle(),d=verset(O.s,O.v);z.mic=m;etat="ecoute";MEM=null;ferme();
     // là où l'on s'était arrêté, on continue : ce verset se redit. Ailleurs, on recommence une page blanche
     if(REP===d)for(const[k,x]of ETAT){if(rang(k)>=d)x.k=1}else{ETAT.clear();DEP={s:O.s,v:O.v}}
@@ -214,11 +218,11 @@ const REC=(()=>{
   function coupe(){if(!Z)return;clearInterval(Z.tic);if(Z.mic)Z.mic.ferme();if(Z.veille){Z.veille.release().catch(()=>{});Z.veille=null}}
   // au repos : le départ choisi attend, sous son fil vert
   function repose(){DEB=verset(O.s,O.v);const k=O.s+":"+O.v+":1";if(ICI===k)titre();else marque(k);toutMaj()}
-  function souci(e){coupe();Z=null;etat="";bouton();repose();const n=e&&e.name;console.warn(e);
+  function souci(e){coupe();Z=null;etat="";bouton();if(!SOLO)repose();const n=e&&e.name;console.warn(e);
     dit(n==="NotAllowedError"||n==="PermissionDeniedError"?L("Le micro est refusé : autorisez-le pour ce site dans votre navigateur.","Microphone access is blocked: allow it for this site in your browser.")
       :n==="SecurityError"?L("Le micro ne marche que sur l’adresse https du site.","The microphone only works on the site’s https address.")
       :n==="NotFoundError"?L("Aucun micro trouvé.","No microphone found."):L("L’écoute n’a pas pu commencer. Réessayez.","Listening couldn’t start. Please try again."),"non")}
-  function panne(e){console.error(e);coupe();coupeSon();Z=null;etat="";libere();if(!ici())return;ferme();bouton();repose();dit(L("Le moteur s’est arrêté (mémoire pleine ?). Fermez d’autres onglets, puis réessayez.","The engine stopped (out of memory?). Close other tabs, then try again."),"non")}
+  function panne(e){console.error(e);coupe();coupeSon();Z=null;etat="";libere();if(!SOLO){if(!ici())return;ferme();repose()}bouton();dit(L("Le moteur s’est arrêté (mémoire pleine ?). Fermez d’autres onglets, puis réessayez.","The engine stopped (out of memory?). Close other tabs, then try again."),"non")}
   // arrêter : les derniers mots finissent d'être jugés, puis le bilan
   async function arrete(){if(etat!=="ecoute")return;const z=Z;etat="arret";bouton();coupeSon();coupe();dit(L("Je termine…","Finishing…"));z.bout=z.n;const E=z.g.E;z.parlait=parle(z,4);envoie(new Float32Array(HZ/2));let n=0;
     await Promise.race([new Promise(ok=>{z.fini=()=>{if(++n===2)ok()};for(const w of[A,B])w.postMessage({t:"fin"})}),attends(8000)]);if(Z!==z)return;
@@ -226,7 +230,7 @@ const REC=(()=>{
     etat="";if(!ici())return;clearTimeout(tTour);dit("");
     // la prochaine fois : au verset où l'on s'est arrêté ; sourate finie, au départ
     const l=z.g.lec;if(l.fini||z.fini0){O.s=DEP.s;O.v=DEP.v;REP=0}else{if(!l.neuf){const m=z.g.M[l.pos];O.s=m.s;O.v=m.a}REP=ETAT.size?verset(O.s,O.v):0}for(const x of ETAT.values())x.k=0;garde();vert("");bouton();repose();liste(true)}
-  function quitte(){removeEventListener("keydown",clavier,true);removeEventListener("resize",taille);clearTimeout(tTour);if(ATT){ATT.ferme();ATT=null}coupeSon();if(Z){coupe();Z=null}PAN=null;PN=0;PS=[];PLAN=null;MOTS=new Map();ETAT.clear();AIDE.clear();REP=0;DEP=MEM=null;ICI=VERT="";DISC=false;if(etat!=="charge")etat="";dort()}
+  function quitte(){quitteMot();document.documentElement.classList.remove("rcOn");removeEventListener("keydown",clavier,true);removeEventListener("resize",taille);clearTimeout(tTour);if(ATT){ATT.ferme();ATT=null}coupeSon();if(Z){coupe();Z=null}PAN=null;PN=0;PS=[];PLAN=null;MOTS=new Map();ETAT.clear();AIDE.clear();REP=0;DEP=MEM=null;ICI=VERT="";DISC=false;if(etat!=="charge")etat="";dort()}
 
   /* ---- 5. les explications ---- ce qu'on dit d'une faute : couleur de la règle (1 à 8, comme le lecteur), nom, conseil */
   const CONSEIL={"ء":["un coup de gorge net, tout au fond","a clean catch deep in the throat"],"ب":["les deux lèvres fermées, puis ouvertes","both lips closed, then opened"],"ت":["un « t » fin, le bout de la langue derrière les dents du haut","a thin “t”, tip of the tongue behind the upper teeth"],
@@ -252,6 +256,10 @@ const REC=(()=>{
         if(f.c==="ں")return[5,N.ikhfa[1],L("Le « n » caché ne s’entend pas : gardez un son dans le nez pendant 2 temps.","The hidden “n” can’t be heard: keep a sound in the nose for 2 counts.")];
         return[0,L("Voyelle ","Vowel ")+signe(f.c),f.a?L(`Vous avez dit ${voy(f.a)}. Ici, c’est ${voy(f.c)}.`,`You said ${voy(f.a)}. Here it is ${voy(f.c)}.`):L(`Le son ${voy(f.c)} ne s’entend pas.`,`The ${voy(f.c)} sound can’t be heard.`)];
       case"ajout":return[0,L("Soukoun","Sukun"),L(`Vous avez ajouté ${voy(f.a)} après ${l} : cette lettre se dit sans voyelle.`,`You added ${voy(f.a)} after ${l}: this letter has no vowel.`)];
+      case"bout":return[0,L("Fin du mot","End of the word"),f.bon?L(`Vous avez fini par ${voy(f.a)}. Dites ${voy(f.bon)}, ou arrêtez-vous sur ${l}.`,`You ended with ${voy(f.a)}. Say ${voy(f.bon)}, or stop on ${l}.`):L(`Vous avez ajouté ${voy(f.a)} : ce mot s’arrête sur ${l}.`,`You added ${voy(f.a)}: this word stops on ${l}.`)];
+      // (un mot dit seul : il manque son début, ou il y a une syllabe de trop)
+      case"debut":return[0,L("Début du mot","Start of the word"),L(`${ar(debutDe(c,f.nb))} ne s’entend pas : le mot commence par là.`,`${ar(debutDe(c,f.nb))} can’t be heard: the word starts there.`)];
+      case"avant":case"apres":{const x=enClair(f.x),y=x?ar(esc(x)):L("un son","a sound");return[0,L("En trop","Too much"),f.r==="avant"?L(`J’entends ${y} avant le mot : commencez par sa première lettre.`,`I hear ${y} before the word: start with its first letter.`):L(`J’entends ${y} après le mot : arrêtez-vous sur sa dernière lettre.`,`I hear ${y} after the word: stop on its last letter.`)]}
       case"wasl":return[8,L("Hamza de liaison (ٱ)","Connecting hamza (ٱ)"),L("Elle ne se dit pas quand on enchaîne : liez ce mot à celui d’avant.","It isn’t pronounced when you carry on: join this word to the one before.")];
       case"solaire":return[8,N.solaire[1],L(`Le ${ar("ل")} de « al- » ne se dit pas ici : on double ${l}.`,`The ${ar("ل")} of “al-” is silent here: double the ${l}.`)];
       case"fondu":return[6,N.fondu[1],L(`Le « n » qui finit le mot d’avant se fond dans ${l} : on ne doit plus l’entendre.`,`The “n” ending the previous word melts into ${l}: it shouldn’t be heard.`)];
@@ -278,8 +286,11 @@ const REC=(()=>{
   function trouve(t,u,k){const Y=lettres(t),n=u.length,m=Y.length;if(!m||k>=n)return null;let D=Y.map((_,j)=>j*.35+prix(u[0],Y[j]));const R=[];
     for(let i=1;i<n;i++){const N=new Array(m).fill(1e9),b=new Array(m).fill(0);for(let j=0;j<m;j++)for(let q=0;q<=j;q++){const v=D[q]+(j===q?/[aiuAIU]/.test(u[i])?0:/[\u064B-\u064D\u0651]/.test(Y[j].t)?.2:2.5:(j-q-1)*.35)+prix(u[i],Y[j]);if(v<N[j]){N[j]=v;b[j]=q}}R.push(b);D=N}
     let j=0,bm=1e9;D.forEach((v,q)=>{const z=v+(m-1-q)*.35;if(z<bm){bm=z;j=q}});const P=[j];for(let i=n-2;i>=0;i--){j=R[i][j];P.unshift(j)}return{d:Y[P[k]].d,f:Y[P[k]].f,note:bm}}
+  // le début d'un mot, ses nb premiers sons, tel qu'il est écrit (« ٱلرَّ » : l'article et la lettre qu'il double vont ensemble)
+  function debutZ(t,c,nb){const n=/^ٱل/.test(t)?Math.max(nb,3):nb,z=[...Array(Math.min(n,c.u.length))].map((_,k)=>trouve(t,c.u,k)).filter(Boolean);return z.length?{d:0,f:Math.max(...z.map(x=>x.f))}:null}
+  const debutDe=(c,nb)=>{const z=debutZ(c.m.t,c,nb);return z?c.m.t.slice(z.d,z.f):""};
   // les lettres fautives d'un mot : où elles sont dans le mot écrit ({d,f})
-  function fautives(m,c){const F=(c&&c.F||[]).filter(f=>f.v===2||!c.F.some(g=>g.v===2)),o=[];for(const f of F){const z=f.r==="wasl"?{d:0,f:1}:f.r==="solaire"?{d:1,f:2}:c.u&&trouve(m.t,c.u,f.k);if(z&&!(z.note>5))o.push(z)}return o.sort((a,b)=>a.d-b.d)}
+  function fautives(m,c){const F=(c&&c.F||[]).filter(f=>f.v===2||!c.F.some(g=>g.v===2)),o=[];for(const f of F){const z=f.r==="wasl"?{d:0,f:1}:f.r==="solaire"?{d:1,f:2}:f.r==="debut"?debutZ(m.t,c,f.nb):f.r==="avant"||f.r==="apres"?null:c.u&&trouve(m.t,c.u,f.k);if(z&&!(z.note>5))o.push(z)}return o.sort((a,b)=>a.d-b.d)}
   // le mot écrit, ses lettres fautives marquées
   function motMarque(m,c){let o="",i=0;for(const z of fautives(m,c)){if(z.d<i)continue;o+=esc(m.t.slice(i,z.d))+`<mark>${esc(m.t.slice(z.d,z.f))}</mark>`;i=z.f}return uth(o+esc(m.t.slice(i)))}
   // ce que la deuxième oreille a entendu, en lettres arabes ordinaires (une lettre doublée prend sa chadda)
@@ -324,11 +335,11 @@ const REC=(()=>{
 
   /* ---- 7. réécouter ---- le bon mot, dit dans son verset (Alafasy, quran.com), sinon seul ; ou sa propre voix. Pendant ce temps, les oreilles n'écoutent pas */
   const MP3=new Audio(),VERS=new Map();let borne=0,NOEUD=null,tMuet=0,nSon=0;
-  // quran.com écrit « بعدما » en un mot dans trois versets : après lui, ses numéros ont un de moins
-  const numQ=m=>{const k={"2:181":3,"8:6":4,"13:37":8}[m.s+":"+m.a];return k&&m.w>k?m.w-1:m.w};
+  // quran.com écrit « بعدما » en un mot dans trois versets, et « إل ياسين » (37:130) : après lui, ses numéros ont un de moins
+  const numQ=m=>{const k={"2:181":3,"8:6":4,"13:37":8,"37:130":3}[m.s+":"+m.a];return k&&m.w>k?m.w-1:m.w};
   const ecoutable=m=>{const k=m.s+":"+m.a;if(!VERS.has(k))VERS.set(k,j(`/verses/by_key/${k}?audio=7`).then(r=>{const a=r.verse.audio,u=a.url;return{u:/^http/.test(u)?u:VB+u,sg:(a.segments||[]).map(x=>x.length>=4?{p:x[1],d:x[2],f:x[3]}:{p:x[0],d:x[1],f:x[2]})}}).catch(e=>{VERS.delete(k);throw e}));return VERS.get(k)};
-  function silence(oui){clearTimeout(tMuet);if(!Z)return;const z=Z;if(oui){z.muet=1;if(etat==="ecoute")dit(L("Écoutez…","Listen…"));return}
-    tMuet=setTimeout(()=>{if(Z!==z||!z.muet)return;z.muet=0;if(etat!=="ecoute")return;envoie(new Float32Array(HZ*.4));dit(L("À vous.","Your turn."))},250)}
+  function silence(oui){clearTimeout(tMuet);if(!Z)return;const z=Z;if(oui){z.muet=1;if(etat==="ecoute"&&!(SOLO&&SOLO.r))dit(L("Écoutez…","Listen…"));return}
+    tMuet=setTimeout(()=>{if(Z!==z||!z.muet)return;z.muet=0;if(etat!=="ecoute")return;envoie(new Float32Array(HZ*.4));if(!(SOLO&&SOLO.r))dit(L("À vous.","Your turn."))},250)}
   function coupeSon(){nSon++;borne=0;MP3.pause();if(NOEUD){try{NOEUD.onended=null;NOEUD.stop()}catch(e){}NOEUD=null}silence(false)}
   const auBout=()=>{if(borne&&MP3.currentTime*1000>=borne)coupeSon()};MP3.addEventListener("timeupdate",auBout);MP3.addEventListener("ended",()=>coupeSon());
   const deQui=m=>m.av0?{s:1,a:1,w:m.w}:m;
@@ -386,7 +397,7 @@ const REC=(()=>{
   function clavier(e){const o=$("ov");if(!ici()||o&&!o.hidden||e.ctrlKey||e.altKey||e.metaKey)return;const a=document.activeElement,pris=()=>{e.preventDefault();e.stopImmediatePropagation()};
     if(e.key==="Escape"){if(PAN){pris();ferme()}else if(etat==="ecoute"){pris();arrete()}return}if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
     if(e.code==="Space"&&!(a&&a.closest(".rec"))){pris();if(!e.repeat)clic()}else if(e.key==="ArrowLeft"||e.key==="ArrowRight"){pris();feuillette(e.key==="ArrowLeft"?1:-1)}}
-  function page(s){leave("reciter");clearTimeout(repos);if(s>=1&&s<=114&&s!==O.s){O.s=s;O.v=1}if(!(O.s>=1&&O.s<=114))O.s=O.v=1;const h=typeof H_PREC!=="undefined"&&H_PREC&&!/^#reciter/.test(H_PREC)?H_PREC:"#",b=(id,cl,t,d)=>`<button type="button" class="${cl}" id="${id}" aria-label="${t}" title="${t}">${ic(d)}</button>`;
+  function page(s){leave("reciter");document.documentElement.classList.add("rcOn");clearTimeout(repos);if(s>=1&&s<=114&&s!==O.s){O.s=s;O.v=1}if(!(O.s>=1&&O.s<=114))O.s=O.v=1;const h=typeof H_PREC!=="undefined"&&H_PREC&&!/^#reciter/.test(H_PREC)?H_PREC:"#",b=(id,cl,t,d)=>`<button type="button" class="${cl}" id="${id}" aria-label="${t}" title="${t}">${ic(d)}</button>`;
     app.innerHTML=`<div class="rec" id="rec" data-e="" data-l="1"><p class="ret"><a href="#">${L("Accueil","Home")}</a></p><div class="rcec">
       <div class="cds rccd" id="rccd" aria-hidden="true"><span class="ar"></span></div><div class="rch"><span><a class="rcic" href="${esc(h)}" aria-label="${L("Quitter","Leave")}" title="${L("Quitter","Leave")}">${ic('<path d="M19 12H5.500M11.500 6l-6 6 6 6"/>')}</a>${b("rclo","rcic",L("Chercher une sourate","Find a surah"),'<circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5.500 5.500"/>')}</span>
         <button type="button" class="rctit" id="rctit" title="${L("Choisir d’où l’on récite","Choose where to start")}"><span><b></b><small></small></span>${ic('<path d="M8 9.500l4-4 4 4M8 14.500l4 4 4-4"/>')}</button><span>${b("rcre","rcic",L("Réglages","Settings"),ROUE)}</span></div>
@@ -404,5 +415,61 @@ const REC=(()=>{
     chap().then(c=>{CH=c;if($("rec")!==R)return;titre();}).catch(()=>{});
     base().then(()=>{if($("rec")!==R)return;O.v=Math.max(1,Math.min(O.v,X.get(O.s).length));repose();dessine(pageDe(O.s,O.v));if(!occupe())dit(L("Appuyez sur le micro, puis récitez.","Press the microphone, then recite."));if(O.pret===MOT&&!A&&etat!=="charge")prepare().catch(e=>console.warn(e))},
       ()=>{if($("rec")===R)dit(L("La page n’a pas pu se charger. Vérifiez votre connexion.","The page couldn’t load. Check your connection."),"non")})}
-  return{page,quitte,_:{O,Reech,Bobine,trouve,explique,motMarque,lettres,plan:n=>plan(n),pageDe:(s,a)=>pageDe(s,a),etats:ETAT,Z:()=>Z,PAN:()=>PAN,PN:()=>PN,etat:()=>etat,wav}};
+
+  /* ---- 10. un mot seul ---- (v312) le micro de la fenêtre du mot, et (v314) celui des cartes de vocabulaire (99 noms, 50 mots : pratique.js). On dit le mot, il est jugé comme sur la page, avec les mêmes oreilles (JUGE.seul : un mot sans ses voisins, comme à l'arrêt ou avec sa voyelle de fin).
+     Juste : le micro se ferme. Faux : on dit pourquoi, les lettres fausses rougissent dans le mot affiché, et le micro reste ouvert pour recommencer.
+     mot(z, q) : z la ligne du micro (.dism : la réponse, .disb : le bouton ; .disd, s'il y en a une : les explications, à part). Un deuxième appel arrête.
+     q : le mot, ou ; l'élément où il est écrit. Le mot : s, a, p sa place dans le Coran (numéro de quran.com), nu s'il est montré sans sa voyelle de fin ; ou t, un texte avec ses voyelles ; ou lus, plusieurs lectures d'un même mot écrit (« مِنْ / مَنْ ») : en dire une suffit.
+     Un essai = un passage {M, k la lecture, o, E, V les mots jugés, vx trames où l'on parle, ca trames de silence depuis, mieux la meilleure lecture d'avant, clos : son verdict est donné} */
+  function mot(z,q){if(SOLO&&SOLO.z===z){if(etat==="ecoute")return arreteMot();if(etat==="arret")return;if(ATT){ATT.ferme();ATT=null;bouton();return dit("")}}else{quitteMot();SOLO={z,q,e:z.querySelector(".dism"),d:z.querySelector(".disd"),b:z.querySelector(".disb"),r:0}}
+    clearTimeout(repos);for(const a of VOIX())a.pause();dit("");SOLO.r=0;blanchit(q.ou);return demarre(ecouteMot)}
+  const VOIX=()=>[typeof wa==="undefined"?null:wa,typeof au==="undefined"?null:au].filter(Boolean);
+  // pendant que la fenêtre fait entendre le mot, les oreilles n'écoutent pas
+  for(const a of VOIX()){a.addEventListener("playing",()=>{if(SOLO)silence(true)});for(const n of["pause","ended","error"])a.addEventListener(n,()=>{if(SOLO)silence(false)})}
+  // ce que le juge attend
+  function attendu(q){if(q.t)return JUGE.libre(q.t);const[u,v]=JUGE.nosMots(q.s,q.a,q.p),M=JUGE.seul(REF,q.s,q.a,u,v);if(q.nu&&M.length)M[M.length-1].nu=1;return M}
+  function ecouteMot(m){const z=Z=nouvelle(),q=SOLO.q;z.mic=m;etat="ecoute";SOLO.L=(q.lus||[q]).map(attendu);for(const w of[A,B])w.postMessage({t:"debut",z:z.id});essai(0);bouton();
+    setTimeout(()=>{if(Z===z&&etat==="ecoute"&&!z.on)dit(L("Autorisez le micro pour ce site.","Allow the microphone for this site."))},900);
+    return branche(m,x=>{if(Z===z)duMicro(x)},()=>{if(Z===z&&etat==="ecoute")arreteMot()}).then(()=>{if(Z!==z||etat!=="ecoute")return m.ferme();z.on=true;dit(L("Dites le mot.","Say the word."))},e=>{m.ferme();if(Z===z)souci(e)})}
+  // un nouvel essai, à partir de la trame o ; av : l'écoute d'avant (elle connaît déjà le bruit de la pièce)
+  function essai(o,b,av,k=0,mieux=null){const M=SOLO.L[k],g=Z.g={M,k,mieux,o,z:Z,V:[],vx:0,ca:0,vu:0,E:new JUGE.Ecoute(M,{sep:O.sep,seul:1})};if(av){g.E.ba=av.ba;g.E.ha=av.ha}g.ba=g.E.ba;g.ha=g.E.ha;Z.job=null;if(b){g.E.entend(b);suisMot(g)}}
+  const enVoix=(E,d)=>d>-50&&d>E.ba+Math.max(8,.5*(E.ha-E.ba));   // une trame où l'on parle
+  function suisMot(g){const E=g.E;for(;g.vu<E.n;g.vu++)if(enVoix(E,Z.db[g.o+g.vu])){g.vx++;g.ca=0;Z.vif=Z.tr}else g.ca++;
+    tourne();if(Z.g!==g||etat!=="ecoute")return;
+    // on a parlé, puis une seconde de silence, et rien n'est sorti : le suiveur doit trancher (fin) ; s'il ne trouve rien, ce n'était pas ce mot
+    if(g.vx>7&&g.ca>25&&!Z.job&&E.C.every(c=>c.fini)){if(!g.fin){g.fin=true;if(E.fin().length)return tourne()}verdictMot(g)}
+    else if(depuis(Z.vif)>12){if(!SOLO.r)dit(Z.fort<-50?L("Je vous entends mal : rapprochez-vous du micro.","I can barely hear you: move closer to the microphone."):L("Je n’ai rien entendu.","I didn’t hear anything."),"non");finMot()}}
+  function jugeMot(g,V){for(const{c,v}of V)g.V[c.w]={c,v:O.zero&&v===1?2:v};if(V.length&&g.V[g.M.length-1])verdictMot(g)}
+  // R les mots jugés ; v : 0 juste, 1 presque, 2 faux, 3 autre chose ; n : le poids des fautes, pour choisir entre deux lectures
+  function bilanMot(g){const R=g.M.map((m,w)=>g.V[w]||null),autre=R.some(x=>!x||JUGE.autreChose(x.c,x.v,1)),v=autre?3:Math.max(...R.map(x=>x.v));return{g,R,v,n:R.reduce((t,x)=>t+(x?(x.c.F||[]).reduce((u,f)=>u+f.v,0):9),0)}}
+  function verdictMot(g){g.clos=true;let b=bilanMot(g);const m=g.mieux;if(m&&(m.v<b.v||m.v===b.v&&m.n<=b.n))b=m;
+    // ce n'est pas cette lecture : la suivante réécoute le même son
+    if(b.v&&g.k+1<SOLO.L.length)return essai(...depuisT(g.o),{ba:g.ba,ha:g.ha},g.k+1,b);
+    const{R,v}=b,autre=v===3,L0=R.filter(Boolean),d=L0.length?L0[L0.length-1].c:null,ent=L0.map(x=>enClair(x.c.ent||"")).join(" ").trim(),li=[],vus=new Set(),e=SOLO.e,p=SOLO.d,inconnu=L("Je n’ai pas reconnu ce mot.","I didn’t recognise that word.");
+    if(autre)li.push(p?inconnu:"",ent?L("Entendu, à peu près : ","Heard, roughly: ")+`<span class="ar" lang="ar">${esc(ent)}</span>`:"");
+    // (une lettre fausse : on ne lui reproche rien d'autre, ni chadda, ni rebond)
+    else for(const x of R){const F=x.c.F||[],pas=new Set(F.filter(f=>f.r==="son"&&f.v===2).map(f=>f.k));for(const f of F.slice().sort((a,b)=>b.v-a.v||a.k-b.k)){if(f.v<Math.min(v,F.reduce((m,y)=>Math.max(m,y.v),0))||li.length>2||pas.has(f.k)&&!/^(son|debut|avant|apres)$/.test(f.r))continue;const y=explique(f,x.c);if(!y[1]||vus.has(y[1]))continue;vus.add(y[1]);li.push(`<i style="--r:${y[0]?`var(--c${y[0]})`:"var(--mute)"}"></i><b>${y[1]}</b> ${lie(y[2])}`)}}
+    const trop=r=>L0.some(x=>(x.c.F||[]).some(f=>f.r===r))?25:0,son=d&&d.h?{h:[(L0[0].c.h?L0[0].c.h[0]:d.h[0])-trop("avant"),d.h[1]+trop("apres")]}:null,ton=["oui","peu","non","non"][v],voix=son&&(v||!p)?`<button type="button" class="disv">${ic(IC.son)}${L("Ma voix","My voice")}</button>`:"",ul=li.some(Boolean)?`<ul class="disl">${li.filter(Boolean).map(x=>`<li>${x}</li>`).join("")}</ul>`:"";
+    SOLO.r=1;e.hidden=false;e.dataset.t=ton;e.innerHTML=`<b class="dist">${[L("Juste","Correct"),L("Presque","Almost"),L("À redire","Say it again"),p?L("À redire","Say it again"):inconnu][v]}</b>`+(p?"":voix+ul);
+    if(p){p.innerHTML=ul+voix;p.hidden=!p.innerHTML;p.dataset.t=ton}
+    if(voix)(p||e).querySelector(".disv").onclick=()=>joueVoix(b.g,son);rougit(SOLO.q.ou,autre?[]:R,v,b.g.k);if(v===2&&navigator.vibrate)navigator.vibrate(70);
+    if(etat!=="ecoute")return;if(!v)return finMot();const o=d?b.g.o+Math.max(d.t1,d.tait||0):Z.tr;essai(...depuisT(Math.min(o,Z.tr)),g.E)}
+  // les lettres fausses, dans le mot affiché, par-dessus ses couleurs
+  function blanchit(el){if(!el)return;for(const k of el.querySelectorAll("mark"))k.replaceWith(...k.childNodes);el.normalize()}
+  // (k : la lecture jugée, quand le mot en montre plusieurs, « مِنْ / مَنْ »)
+  function rougit(el,R,v,k){blanchit(el);if(!el||!v)return;const t=el.textContent,plus=SOLO.L.length>1;let P=[];if(plus||R.length>1){const r=/[^\s/]+/g;let x;while((x=r.exec(t)))P.push([x.index,x.index+x[0].length]);if(plus)P=P.slice(k,k+1)}else P.push([0,t.length]);if(P.length!==R.length)return;const Q=[];
+    R.forEach((x,i)=>{for(const z of fautives({t:t.slice(...P[i])},x.c))Q.push([P[i][0]+z.d,P[i][0]+z.f])});
+    for(const[a,b]of Q){const w=document.createTreeWalker(el,4),N=[];let i=0;while(w.nextNode()){const n=w.currentNode,d=Math.max(a-i,0),f=Math.min(b-i,n.data.length);i+=n.data.length;if(f>d&&!n.parentNode.closest("mark"))N.push([n,d,f])}
+      for(const[n,d,f]of N){const r=document.createRange(),k=document.createElement("mark");k.className=v===1?"dmo":"";r.setStart(n,d);r.setEnd(n,f);r.surroundContents(k)}}}
+  // arrêter soi-même : ce qui vient d'être dit finit d'être jugé (v : la voix, même celle que les oreilles n'ont pas encore eue)
+  async function arreteMot(){if(etat!=="ecoute")return;const z=Z,s=SOLO,g=z.g;coupe();const v=g.vx+z.db.slice(g.o+g.vu).filter(d=>enVoix(g.E,d)).length;if(!z.on||!(v>4||g.E.C.some(c=>!c.fini)||z.job))return finMot();etat="arret";bouton();envoie(new Float32Array(HZ/2));let n=0;
+    await Promise.race([new Promise(ok=>{z.fini=()=>{if(++n===2)ok()};for(const w of[A,B])w.postMessage({t:"fin"})}),attends(5000)]);if(Z!==z||SOLO!==s)return;
+    // (plusieurs lectures : l'une après l'autre)
+    for(let i=0;i<s.L.length;i++){const g=z.g;if(!g||g.clos)break;if(!g.fin){g.fin=true;g.E.fin()}await Promise.race([new Promise(ok=>{z.videe=ok;tourne()}),attends(5000)]);if(Z!==z||SOLO!==s)return;if(z.g===g&&!g.clos&&(!s.r||g.k||g.V.length))verdictMot(g)}
+    finMot()}
+  function finMot(){coupe();etat="";if(Z)Z.g=Z.job=null;if(SOLO){if(!SOLO.r&&SOLO.e.dataset.t!=="non")dit("");bouton()}dort()}
+  // la fenêtre se ferme, ou montre un autre mot
+  function quitteMot(){if(!SOLO)return;if(ATT){ATT.ferme();ATT=null}const s=SOLO;coupeSon();if(etat!=="charge")etat="";bouton();dit("");SOLO=null;blanchit(s.q.ou);if(Z){coupe();Z=null}dort()}
+
+  return{page,quitte,mot,quitteMot,_:{O,Reech,Bobine,trouve,explique,motMarque,lettres,plan:n=>plan(n),pageDe:(s,a)=>pageDe(s,a),etats:ETAT,Z:()=>Z,PAN:()=>PAN,PN:()=>PN,etat:()=>etat,wav}};
 })();
