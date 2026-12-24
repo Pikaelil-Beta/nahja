@@ -1,5 +1,7 @@
 Mushaf (page « Mushaf » de index.html)
 - Texte Hafs et tajwid : API Quran.com (https://quran.com).
+- « Lire le Coran » (v315) : les 604 pages du mushaf de Médine, avec les mêmes polices et le même plan de pages que « Réciter » (plus bas).
+- Bordures, cadres des titres, fleurs et papiers des pages (enluminure.js, v315) : dessinés en code par NAHJĀ, dans l’esprit des mushafs enluminés ; rien n’est copié.
 - Texte Warsh ʿan Nafiʿ : quran-api de fawazahmed0 (https://github.com/fawazahmed0/quran-api), licence Unlicense (domaine public).
 - Police coufique : Reem Kufi (Khaled Hosny, Santiago Orozco), Google Fonts, licence SIL Open Font License 1.1.
 - Polices coraniques : KFGQPC Uthmanic Script Hafs (Complexe du roi Fahd), Amiri Quran (Khaled Hosny, licence OFL 1.1).

@@ -662,16 +662,18 @@ export function monte(el, hote) {
     let c = CACHE.get(k); if (c && c.ok) return c;
     if (!c) { const [cv, g] = toile(PW, PH), t = tex(cv), tM = t.clone(); tM.repeat.x = -1; tM.offset.x = 1; c = { g, t, tM }; CACHE.set(k, c); }
     if (!fond) fond = peinsFond();
-    c.g.setTransform(1, 0, 0, 1, 0, 0); c.g.drawImage(fond, 0, 0); texte(c.g, page(k), PW, PH, PW * .135, PW * .135);
+    c.g.setTransform(1, 0, 0, 1, 0, 0);
+    const cv = k < 2 && (k ? pG : pD).querySelector("canvas[data-pleine]");   // (Mon mushaf : sa page est déjà peinte, moiPage)
+    if (cv && cv.width > 1) c.g.drawImage(cv, 0, 0, PW, PH); else { c.g.drawImage(fond, 0, 0); texte(c.g, page(k), PW, PH); }
     c.t.needsUpdate = c.tM.needsUpdate = true; c.ok = true; try { R.initTexture(c.t); } catch (e) {}
     return c;
   }
   const pose_ = (m, t) => { if (m.map !== t) { m.map = m.emissiveMap = t; } };
   const videCache = () => { CACHE.forEach(c => { c.t.dispose(); c.tM.dispose(); }); CACHE.clear(); fond = null; };
-  // le texte comme sur une page de mushaf (.livre .ph / .px) : titre brun, texte centré, interligne 2,05 ; plus petit s'il le faut
-  function texte(g, txt, W, H, mx, my) {
+  // le texte comme sur une page de mushaf (.livre .ph / .px) : le titre dans son cadre (hote.peintTitre), le texte centré, interligne 2,05 ; plus petit s'il le faut
+  function texte(g, txt, W, H) {
     const tx = (txt || "").replace(/[ \t]*\n\s*/g, "\n").trim(); if (!tx) return;
-    const [ti, ...rs] = tx.split("\n"), larg = W - 2 * mx, th = W * .105, haut = H - 2 * my - th;
+    const [ti, ...rs] = tx.split("\n"), u = W / 100, m = hote.marges ? hote.marges() : { x: 13.5, t: 13.5, b: 13.5 }, mx = m.x * u, my = m.t * u, bas = H - m.b * u, larg = W - 2 * mx, th = larg / 8, y0 = my + th + 2.4 * u, haut = bas - y0;
     g.textAlign = "center"; g.direction = "rtl"; g.textBaseline = "middle";
     let fs = W * .064, Ls = [];
     for (let n = 0; n < 14; n++) {
@@ -679,10 +681,10 @@ export function monte(el, hote) {
       for (const par of rs) { let l = ""; for (const w of par.split(/\s+/).filter(Boolean)) { const s = l ? l + " " + w : w; if (g.measureText(s).width > larg && l) { Ls.push(l); l = w; } else l = s; } if (l) Ls.push(l); }
       if (Ls.length * fs * 2.05 <= haut) break; fs *= .93;
     }
-    g.fillStyle = "#5b4318"; g.font = `${W * .056}px ${famP}`; g.fillText(ti, W / 2, my + th / 2);
+    if (hote.peintTitre) hote.peintTitre(g, ti, mx, my, larg, th); else { g.fillStyle = "#5b4318"; g.font = `${W * .056}px ${famP}`; g.fillText(ti, W / 2, my + th / 2); }
     g.fillStyle = "#22190f"; g.font = `${fs}px ${famP}`;
-    let y = my + th + fs * 1.02;
-    for (const l of Ls) { if (y > H - my) break; g.fillText(l, W / 2, y); y += fs * 2.05; }
+    let y = y0 + fs * 1.02;
+    for (const l of Ls) { if (y > bas) break; g.fillText(l, W / 2, y); y += fs * 2.05; }
     g.textBaseline = "alphabetic";
   }
   // une page bombée : le dessus (groupe 0, la page peinte) et ses tranches (tête, pied, gouttière ; groupe 1). xP : au pli,
@@ -732,7 +734,9 @@ export function monte(el, hote) {
     }
     g.attributes.position.needsUpdate = g.attributes.color.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere();
   }
-  const lisTxt = () => { const a = pD.innerText, bb = pG.innerText; if (a !== txt0 || bb !== txt1) { txt0 = a; txt1 = bb; const e = pD.querySelector(".px") || pD; famP = getComputedStyle(e).fontFamily || "serif"; } return txt0 + "|" + txt1; };
+  // (le titre : le numéro d'une sourate, .ph[data-t], ou un texte ; une page déjà peinte : le numéro de sa toile)
+  const lisP = p => { const cv = p.querySelector("canvas[data-pleine]"), t = p.querySelector("[data-t]"), x = p.querySelector(".px"); return cv ? "#" + cv.dataset.pleine : t ? t.dataset.t + "\n" + (x ? x.innerText : "") : p.innerText; };
+  const lisTxt = () => { const a = lisP(pD), bb = lisP(pG); if (a !== txt0 || bb !== txt1) { txt0 = a; txt1 = bb; const e = pD.querySelector(".px") || pD; famP = getComputedStyle(e).fontFamily || "serif"; } return txt0 + "|" + txt1; };
   const repeint = () => CACHE.forEach((c, k) => { if (k < 2 || !pool.length) { c.ok = false; peins(k); } });
   function majFeuilles(dt) {
     const b = ouvert >= 0 ? LIVRES[ouvert] : null;

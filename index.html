@@ -1675,22 +1675,22 @@ html.mbibo{overflow:hidden}
 .mpick:is(:hover,:focus-visible) .q3l::before{transform:translateX(200%);transition:transform 1.3s ease-in-out}
 .mpick:is(:focus-visible,.ouv) .couv.livre{transform:translateX(-41.3%)}   /* (.ouv : posé par livreVie quand la souris bouge dessus, v151 — pas :hover) */
 .mpick:is(:focus-visible,.ouv) .livre .plat{transform:rotateY(180deg)}
-/* une page : papier crème, double filet d'or, titre seul (sans cartouche : il se déformait quand la page se courbe), texte du mushaf
-   (Amiri Quran) ; ombre du pli vers le dos. Mon mushaf (.bdc) : le cadre est la bordure choisie, dessinée dans la toile .bord */
+/* ----- les ornements des pages (enluminure.js) : --mpap le papier, --mpl les filets, --mpo les petits titres, --bmx --bmt --bmb --bmn les marges du texte (en centièmes de la largeur de la page),
+   --bdt le cadre d'un titre (--bdt8 : pour les petites pages), --bnu la fleur du numéro. Posés par bordApplique selon « Personnaliser » ----- */
+/* une page des petits livres : le papier et la bordure choisis (toile .bord), le nom de la sourate dans son cadre (.ph), les versets (Amiri Quran) ; l'ombre du pli vers le dos.
+   Mon mushaf : toute la page est une toile (.mpgt, moiPage). Les pages des hadiths (.pf sans .bdc) gardent leur double filet d'or */
 .livre .pp{container-type:size;overflow:hidden;color:#22190f}
 /* l'ombre du pli, au centre du livre (v155 : un peu plus creuse, comme un vrai livre ouvert) ; les feuilles qui tournent ont la même (.vl .bcl::after) */
 .livre .pp::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}
 .livre .face.ar .pp::after{background:linear-gradient(to left,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}
 .livre .pf{position:absolute;inset:5cqw;display:flex;flex-direction:column;gap:3cqw;padding:3.5cqw;border:1.5px solid #a8823a;outline:.6px solid #a8823a;outline-offset:-3.4cqw}
-.livre .ph{display:flex;justify-content:center;align-items:center;gap:2.2cqw;height:10.5cqw;flex:none}   /* (hauteur fixe : la page écrite dessous ne bouge pas) */
-.livre .ph b{display:grid;place-items:center;min-width:6.4cqw;height:6.4cqw;padding:0 1cqw;border:1px solid #a8823a;border-radius:50%;font:700 3.4cqw/1 "Amiri",serif;color:#8a6a2a}
-.livre .ph.suite{opacity:.6}.livre .ph.suite span{font-size:4cqw}.livre .ph.suite b{min-width:4.4cqw;height:4.4cqw;font-size:2.5cqw}   /* (pages suivantes d'une sourate : nom et numéro discrets) */
+.livre .ph{display:flex;justify-content:center;align-items:center;height:10.5cqw;flex:none}
 .livre .ph span{font:7cqw/1.5 "Amiri Quran","Amiri",serif;color:#5b4318}
-.livre .pf.bdc{inset:0;padding:13.5cqw;border:0;outline:0;background:var(--mpap,#f7f0de)}   /* (toute la page : le fond choisi, copié avec elle quand elle tourne) */
-.livre .pf>.bord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.livre .px{flex:1;min-height:0;overflow:hidden;font:6.4cqw/2.05 "Amiri Quran","Amiri",serif;text-align:center;text-align-last:center}
+.livre .pf.bdc{inset:0;gap:2.4cqw;padding:calc(var(--bmt)*1cqw) calc(var(--bmx)*1cqw) calc(var(--bmb)*1cqw);border:0;outline:0;background:var(--mpap,#f7f0de)}   /* (toute la page : le papier choisi, copié avec elle quand elle tourne) */
+.livre .bdc .ph{height:auto;aspect-ratio:8;background:var(--bdt8) center/100% 100% no-repeat;color:#17110a}.livre .bdc .ph .nomv{height:calc((100 - 2*var(--bmx))*.0875cqw);max-width:46%}
+.livre .pf>:is(.bord,.mpgt){position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.livre .px{position:relative;flex:1;min-height:0;overflow:hidden;font:6.4cqw/2.05 "Amiri Quran","Amiri",serif;text-align:center;text-align-last:center}
 .livre .px i{font-style:normal}
-.livre .px canvas{display:block;width:100%;height:100%}
 /* Mon mushaf, traduction / phonétique (v165, comme Lire le Coran) : la page écrite, avec son cadre, du côté du pli, et la colonne
    traduite sur le papier, du côté du bord (.msens.sd : page de droite, pli à gauche ; .sg : page de gauche) */
 /* (v167) comme Lire le Coran : les pages s'élargissent vers le bord (de 86 % à 168 % du livre, .mtome.sn) ; la page écrite garde sa
@@ -1703,25 +1703,17 @@ html.mbibo{overflow:hidden}
 .mtome.sn:not(:hover,:focus-visible,.ouv) .livre .feuil{visibility:hidden}   /* (livre fermé : la page large dépasserait de la couverture) */
 .mtome.sn .q3 :is(.q3b,.q3i){display:none}   /* (v283 : les pages larges dépassent l'intérieur des plats du Coran 3D) */
 .livre .msens{position:absolute;inset:0;background:var(--mpap,#f7f0de)}
-.livre .msens .pf.bdc{right:auto;width:51.2%;padding:6.9cqw;background:none;container-type:size}
+.livre .msens .pf.bdc{right:auto;width:51.2%;padding:0;background:none}
 .livre .msens.sg .pf.bdc{left:auto;right:0}
 .livre .mcol{position:absolute;top:0;bottom:0;right:0;width:48.8%;box-sizing:border-box;padding:7cqw 4.5cqw 5cqw 2cqw;overflow:hidden;color:#2c2216;font-family:var(--flv);line-height:1.36;text-align:justify;hyphens:auto;direction:ltr;white-space:normal}   /* (white-space : le bouton du livre ne coupe pas ses lignes) */   /* (colonne étroite : pas justifiée, sinon des trous) */
 .livre .msens.sg .mcol{right:auto;left:0;padding:7cqw 2cqw 5cqw 4.5cqw}
 .livre .mcol p{margin:0 0 .55em}.livre .mcol b{color:#8a6a2a;font:700 .86em var(--fx)}.livre .mcol i{display:block;color:#6d5a3c;font-size:.92em}
-/* (ancien : traduction sous les lignes écrites, v160)*/
-.livre .px{position:relative}
-.livre .px .mtrd{position:absolute;left:0;right:0;bottom:0;overflow:hidden;padding-top:.45em;border-top:1px solid rgb(168 130 58/.35);direction:ltr;text-align:justify;text-align-last:auto;hyphens:auto;font-family:var(--flv);line-height:1.35;color:#2c2216}
-.livre .px .mtrd p{margin:0 0 .45em}
-.livre .px .mtrd b{color:#8a6a2a;font:700 .86em var(--fx)}
-.livre .px .mtrd i{display:block;font-style:italic;color:#6d5a3c;font-size:.92em}
 .mtob{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.4rem 1.2rem}
 .livre .bsm{display:block;color:#5b4318}
-.livre .vm{display:inline-block;min-width:1.55em;padding:.2em .1em;border:1px solid #a8823a;border-radius:50%;font:600 .55em/1 "Amiri",serif;color:#8a6a2a;text-align:center;vertical-align:.2em}
+.livre .vm{display:inline-block;min-width:1.55em;padding:.2em .1em;border:1px solid var(--mpl,#a8823a);border-radius:50%;font:600 .55em/1 "Amiri",serif;color:var(--mpo,#8a6a2a);text-align:center;vertical-align:.2em}
 /* à retracer : lettres creuses, l'encre les remplit de droite à gauche (fond 200 %, de 0 % à 100 %) ; .ok = déjà repassé */
 .livre .trc i{color:transparent;-webkit-text-stroke:.45px rgb(168 130 58/.75);background:linear-gradient(to right,transparent 50%,#22190f 50%) 0 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text}
 .livre .trc i.ok{background-position:100% 0}
-/* mon mushaf encore vide : des lignes qui attendent */
-.livre .vide .px{background:repeating-linear-gradient(to bottom,transparent 0 calc(13cqw - 1px),rgb(168 130 58/.35) calc(13cqw - 1px) 13cqw)}
 /* (v283) les couvertures dessinées ne restent qu'aux recueils de hadiths (COUV.recueil) ; les autres styles (cahier à retracer,
    calame, étiquette, titres de Mon mushaf, aperçus de Personnaliser) sont gardés dans archives/couvertures */
 :is(.couv,.cv) .lu{transition:transform 0s}
@@ -1791,32 +1783,24 @@ html.mbibo{overflow:hidden}
 @keyframes mlum{0%{opacity:0;transform:translate(0,0) scale(.5)}18%{opacity:1}100%{opacity:0;transform:translate(var(--x,0),var(--y,-300px)) scale(1)}}
 .mtoml{margin:0;color:var(--mute);font:600 max(.8rem,12px) var(--fx);letter-spacing:.08em;text-transform:uppercase;transition:color .4s}
 .mtome:is(.ouv,:hover)~* .mtoml{color:var(--acc)}
-.mtoml.mperl{padding:.2rem .4rem;border:0;background:none;cursor:pointer}   /* (le lien « Personnaliser mon mushaf », tout en bas) */
+.mtoml.mperl{padding:.2rem .4rem;border:0;background:none;cursor:pointer}   /* (le lien « Personnaliser le mushaf ») */
 .mtoml.mperl:hover,.mtoml.mperl:focus-visible{color:var(--acc)}
-/* fenêtre « Personnaliser mon mushaf » (bordPerso) : les choix de la page à gauche ; à droite son grand aperçu, collé en haut de
-   la fenêtre quand on fait défiler les choix ; chaque bouton montre une petite page (v283 : plus d'onglet « La couverture ») */
-.pnw.mperw{max-width:960px}
-.mperg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.4rem;align-items:start}
-.mpera{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:.7rem}
-.mpers{margin:1rem 0 0;padding-bottom:.3rem;border-bottom:1px solid var(--line);font:700 max(.9rem,12px) var(--flv);font-variant:small-caps;letter-spacing:.04em;color:var(--ink)}
-.mpers:first-child{margin-top:0}
-.mpvt{display:flex;gap:.3rem}
-.mpvt button{padding:.3rem .8rem;border:1px solid var(--line);border-radius:99px;background:none;color:var(--mute);font:600 max(.76rem,12px) var(--fx);cursor:pointer}
-.mpvt button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--hl)}
-.mpvw{display:flex;justify-content:center}
-.mpv{position:relative;display:flex;flex-direction:column;align-items:center;gap:.6rem;width:19rem;aspect-ratio:.68;padding:3.4rem 2.6rem;border-radius:4px;font-style:normal;color:#22190f;box-shadow:0 14px 26px -12px rgb(0 0 0/.7)}
-.mpv canvas{position:absolute;inset:0;width:100%;height:100%}
-.mpv b{position:relative;font:400 1.5rem/1.5 "Amiri Quran","Amiri",serif;color:var(--mpl,#a8823a)}
-.mpv span{position:relative;font:1.2rem/2.1 "Amiri Quran","Amiri",serif;text-align:center}
-.mbcl{margin:.8rem 0 .45rem;color:var(--acc);font:600 max(.75rem,12px) var(--fx);letter-spacing:.08em;text-transform:uppercase}
+/* fenêtre « Personnaliser le mushaf » (bordPerso) : à gauche les choix, chacun sur une petite page (bordMini) ; à droite une vraie page du mushaf (lqPage), qui reste en vue quand on fait défiler les choix */
+.pnw.mperw{max-width:80rem}
+.mperg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1.8rem;align-items:start}
+.mpera{position:sticky;top:0}
+.mpv{position:relative;width:min(27rem,calc((92vh - 7.6rem)*.68));aspect-ratio:.68;border-radius:4px;overflow:hidden;background:var(--mpap,#f7f0de);box-shadow:0 14px 26px -12px rgb(0 0 0/.7)}
+.mbcl{margin:1rem 0 .45rem;color:var(--acc);font:600 max(.75rem,12px) var(--fx);letter-spacing:.08em;text-transform:uppercase}
+.mbcl:first-child{margin-top:.2rem}
 .mbcg{display:flex;flex-wrap:wrap;gap:.45rem}
 .mperd .mdlb{justify-content:center;margin-top:1.2rem}
-@media(max-width:760px){.mperg{grid-template-columns:1fr}.mpera{position:static;order:-1}.mpv{width:13rem}.mpv{padding:2.4rem 1.8rem}.mpv b{font-size:1.1rem}.mpv span{font-size:max(.9rem,12px)}.mbcg{justify-content:center}.mbcl{text-align:center}}
-.mbcg button{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:5.9rem;padding:.55rem .3rem .45rem;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:600 max(.75rem,12px)/1.25 var(--fx);font-variant:small-caps;letter-spacing:.03em;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.mbcg button{display:flex;flex-direction:column;align-items:center;gap:.4rem;width:5.5rem;padding:.55rem .05rem .45rem;text-align:center;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:600 max(.75rem,12px)/1.25 var(--fx);font-variant:small-caps;letter-spacing:.03em;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
 .mbcg button:hover{border-color:var(--acc)}
 .mbcg button[aria-checked=true]{border-color:var(--acc);background:var(--hl);color:var(--acc)}
-.mbcg i{position:relative;display:block;width:3.3rem;aspect-ratio:.68;border-radius:3px;background:#f7f0de;box-shadow:0 4px 9px -4px rgb(0 0 0/.55)}
+.mbcg i{position:relative;display:block;width:clamp(3.2rem,8.2vh,4.5rem);aspect-ratio:.68;border-radius:3px;overflow:hidden;background:#f7f0de;box-shadow:0 4px 9px -4px rgb(0 0 0/.55)}
 .mbcg canvas{position:absolute;inset:0;width:100%;height:100%}
+@media(max-width:760px){.mperg{grid-template-columns:1fr}.mpera{position:static;order:-1}.mpv{width:15rem;margin:auto}.mbcg{justify-content:center}.mbcl{text-align:center}}
+@media(max-height:680px) and (min-width:761px){.mbcl{margin-top:.6rem}.mperd .mdlb{margin-top:.7rem}}   /* (petite fenêtre : tout tient sans défiler) */
 /* entrer dans le livre : il grandit autour du pli (x 7) pendant qu'une lumière crème remplit l'écran ; la page du livre apparaît ensuite (zsort, lventre) */
 .mtome.entre .couv.livre{transform:translateX(-41.3%) scale(7);transition:transform 1.1s cubic-bezier(.7,0,.3,1)}
 .mtome.entre .mlum,.mtome.entre>.mlum.on{opacity:0}
@@ -1828,41 +1812,35 @@ body.zsort::after{animation:zsort .9s ease-out forwards}
 .mliv .lvw{animation:lventre .9s cubic-bezier(.2,.7,.2,1)}
 @keyframes lventre{from{opacity:0;transform:scale(1.3)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.mtome .couv{transition:none}.mliv .lvw{animation:none}}
-/* Mon mushaf en livre (mLivre) : la double page (taille --pw × --ph donnée par le script), la feuille 3D qui tourne (.lvf) */
-.lvw{display:flex;justify-content:center;margin:1rem 0 .8rem}
-.lv{position:relative;display:flex;perspective:3000px;perspective-origin:50% 100%;filter:drop-shadow(0 22px 22px rgb(0 0 0/.45));touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
-.lvp{position:relative;flex:none;width:var(--pw);height:var(--ph);overflow:hidden;background:#f7f0de}
-.lvp canvas,.lvf canvas{display:block;width:100%;height:100%}
+/* un mushaf ouvert (mLire, mLivre) : la double page (taille --pw × --ph donnée par le script), la feuille 3D qui tourne (.lvf) */
+.lvw{display:flex;justify-content:center;margin:1rem 0 .8rem}.wrap.mliv{max-width:none}
+.lv{position:relative;display:flex;direction:ltr;perspective:3000px;perspective-origin:50% 100%;filter:drop-shadow(0 22px 22px rgb(0 0 0/.45));touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.lvp{position:relative;flex:none;width:var(--pw);height:var(--ph);overflow:hidden;background:var(--mpap,#f7f0de)}
+.lvp>canvas{display:block;width:100%;height:100%}
+/* (v315) la tranche : les pages déjà lues à droite, celles qui restent à gauche (--ed, --eg : son épaisseur, donnée par le script) */
+.lv::before,.lv::after{content:"";position:absolute;z-index:-1;top:3px;bottom:2px;background:repeating-linear-gradient(to right,#c9b88f 0 1px,#f1e8d0 1px 2px)}
+.lv::before{right:calc(100% - 8px);width:calc(var(--eg,0px) + 8px);border-radius:8px 0 0 8px}.lv::after{left:calc(100% - 8px);width:calc(var(--ed,0px) + 8px);border-radius:0 8px 8px 0}
+.lv.un::before,.lv.un::after{display:none}
 /* (v159, comme Mon mushaf) coins arrondis au bord extérieur, presque droits au pli ; l'ombre du pli par-dessus la page (::after) */
-#lvg{border-radius:16px 3px 3px 16px}
-#lvd{border-radius:3px 16px 16px 3px}
-#lvd:only-child{border-radius:16px}
+#lvg{border-radius:10px 2px 2px 10px}
+#lvd{border-radius:2px 10px 10px 2px}
+#lvd:only-child{border-radius:10px}
 .lvp::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
 #lvg::after{background:linear-gradient(to right,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}
 #lvd::after{background:linear-gradient(to left,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}
 #lvd:only-child::after{background:none}
-.lvf.lvh .bcl::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
-.lvf.lvh.av .bf>.bcl::after,.lvf.lvh.ar .bb>.bcl::after{background:linear-gradient(to right,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}   /* (page de gauche : pli à droite) */
-.lvf.lvh.av .bb>.bcl::after,.lvf.lvh.ar .bf>.bcl::after{background:linear-gradient(to left,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}
-.lvf .bds.d .bd:not(:has(>.bd))>.bf,.lvf .bds.g .bd:not(:has(>.bd))>.bb{border-radius:16px 0 0 16px}
-.lvf .bds.d .bd:not(:has(>.bd))>.bb,.lvf .bds.g .bd:not(:has(>.bd))>.bf{border-radius:0 16px 16px 0}
-/* traduction / phonétique dans le livre (v159) : l'arabe côté pli, la colonne côté bord, sur le papier de la page */
-.lvw.large{width:calc(100vw - 48px - var(--cote,0px));margin-left:calc(50% - 50vw + 24px + var(--cote,0px) / 2)}
-.lv.sens .lq{right:auto;width:var(--pa)}
-.lv.sens .lq.sg{left:auto;right:0}
-.lqs{position:absolute;top:0;bottom:0;width:var(--pc);box-sizing:border-box;padding:calc(var(--pc) * .1) calc(var(--pc) * .05) calc(var(--pc) * .08);overflow:hidden;color:#2c2216;font-family:var(--flv);line-height:1.36;text-align:justify;hyphens:auto}
-.lqs.sd{right:0;padding-right:calc(var(--pc) * .09)}.lqs.sg{left:0;padding-left:calc(var(--pc) * .09)}   /* (marges en part de la colonne, pas du bloc parent : la mesure, hors du livre, est la même) */
-.lqs p{margin:0 0 .55em}
-:is(.lqs,.livre .mcol) .sct{margin:0 0 .9em;padding-bottom:.45em;border-bottom:1px solid rgb(168 130 58/.4);color:#8a6a2a;font:700 .82em var(--fx);letter-spacing:.05em;text-align:start}
-:is(.lqs,.livre .mcol) .sct small{display:block;margin-top:.15em;color:#6d5a3c;font:italic 400 1.05em var(--flv);letter-spacing:0}
-.lqs b{color:#8a6a2a;font:700 .86em var(--fx)}
-.lqs i{display:block;color:#6d5a3c;font-size:.92em}
-.lqtr.cr{border:0;background:none;padding:0;margin:.5rem auto 0}
-.lvp.blanc,.lvf>.blanc{background:#efe6cf}
 .lvf{position:absolute;top:0;z-index:3;width:var(--pw);height:var(--ph);transform-style:preserve-3d}
 .lvf.av{left:0}.lvf.ar{right:0}
 .lvf .bf{background:var(--rc) var(--r) no-repeat;background-size:var(--pw) var(--ph)}
 .lvf .bb{background:var(--vc) var(--v) no-repeat;background-size:var(--pw) var(--ph)}
+.lvf .bds.d .bd:not(:has(>.bd))>.bf,.lvf .bds.g .bd:not(:has(>.bd))>.bb{border-radius:10px 0 0 10px}
+.lvf .bds.d .bd:not(:has(>.bd))>.bb,.lvf .bds.g .bd:not(:has(>.bd))>.bf{border-radius:0 10px 10px 0}
+/* (mLire : la feuille porte une copie du HTML des deux pages, bande par bande) */
+.lvf.lvh .bf,.lvf.lvh .bb{overflow:hidden;background:none}
+.lvf.lvh .bcl{position:absolute;top:0;height:100%}
+.lvf.lvh .bcl::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none}
+.lvf.lvh.av .bf>.bcl::after,.lvf.lvh.ar .bb>.bcl::after{background:linear-gradient(to right,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}   /* (page de gauche : pli à droite) */
+.lvf.lvh.av .bb>.bcl::after,.lvf.lvh.ar .bf>.bcl::after{background:linear-gradient(to left,transparent 72%,rgb(70 42 8/.07) 86%,rgb(70 42 8/.2) 96%,rgb(55 32 5/.36))}
 /* feuille souple (livre fermé et liseuse) : les bandes, chacune accrochée au bord de la précédente */
 .bds{position:absolute;inset:0;transform-style:preserve-3d}
 .bd{position:absolute;top:0;height:100%;transform-style:preserve-3d}
@@ -1873,35 +1851,68 @@ body.zsort::after{animation:zsort .9s ease-out forwards}
 .bf,.bb{position:absolute;inset:0 -1px;backface-visibility:hidden;-webkit-backface-visibility:hidden}   /* (un pixel de plus de chaque côté : pas de fente entre deux bandes) */
 .bb{transform:rotateY(180deg)}
 .lvn{display:flex;align-items:center;justify-content:center;gap:1rem}
-#lvi{min-width:18ch;text-align:center;color:var(--mute);font-size:max(.9rem,12px)}
-#lvi .ar{margin-inline-end:.45rem;font:1.3rem "Amiri Quran","Amiri",serif;color:var(--acc)}
 .lvo{display:flex;justify-content:center;margin:1rem 0 0}
-/* traduction et phonétique sous le livre (mLire, sens) : une colonne par page, la page de droite à droite */
-.lqtr{display:flex;flex-direction:row-reverse;gap:1.6rem;max-width:58rem;margin:1.4rem auto 0;padding:1.1rem 1.4rem;border:1px solid var(--line);border-radius:var(--r,12px);background:var(--card);flex-wrap:wrap}
-.lqtc{flex:1 1 16rem;min-width:0}
+/* ----- une page du mushaf de Médine (lqPage ; v315) : tout en cqw (centièmes de sa largeur), elle garde son dessin à toutes les tailles. --x --y --b : les marges du texte, --l : ses lignes, --h : une ligne, --em : la plus longue, --k : ce qu'il faut de haut à l'écriture.
+   Le papier est clair quel que soit le thème : le tajwid y prend ses couleurs foncées ----- */
+.lq{--x:var(--bmx);--y:var(--bmt);--b:var(--bmb);--l:15;position:absolute;inset:0;container-type:size;overflow:hidden;background:var(--mpap,#f7f0de);color:#17110a}
+.lq,.mlire .mleg{--c1:#b06800;--c2:#1560b8;--c3:#c0452f;--c4:#b4204f;--c5:#0b8070;--c6:#6a3fc4;--c7:#3a8316;--c8:#7b848a}
+.lq.ouv{--x:22.6;--y:45.2;--b:43.26;--l:7}   /* (les pages 1 et 2 : la fenêtre du champ d'arabesques, ENLU.OUV) */
+.lq>.bord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lqh{position:absolute;left:calc(var(--x)*1cqw);right:calc(var(--x)*1cqw);top:calc((var(--y) - 5.3)*1cqw);display:flex;justify-content:space-between;direction:rtl;font:3.4cqw/1 "Amiri Quran","Amiri",serif;color:var(--mpo,#8a6a2a)}
+.lqx{--h:calc((147.06 - var(--y) - var(--b))/var(--l));--k:1.42;position:absolute;inset:calc(var(--y)*1cqw) calc(var(--x)*1cqw) calc(var(--b)*1cqw);display:grid;grid-auto-rows:calc(100%/var(--l));direction:rtl;font-size:calc(min((100 - 2*var(--x))/var(--em),var(--h)/var(--k))*1cqw);line-height:1;white-space:nowrap}
+.lql{display:flex;justify-content:space-between;align-items:center;min-width:0}
+.lql.c{justify-content:center;gap:.24em}.lqx.q .lql.c{gap:0}
+.lql b{font-weight:400;color:var(--mpl,#a8823a)}
+.lqx.hafs{--k:1.62;font-family:"UthmanicHafs","Amiri Quran",serif}.lqx.hafs b{font-size:1.4em}
+.lqx.amiri{--k:1.95;font-family:"Amiri Quran","Amiri",serif}.lqx.amiri .lql:not(.lqt)>*{position:relative;top:-.32em}
+.lqx.kuf{--k:1.5;font-family:"Reem Kufi","Amiri",serif;font-weight:500}
+/* le cadre d'un titre (dessin : ENLU.imgTitre), la basmala, le numéro de la page */
+.lqt{justify-content:center;background:var(--bdt) center/100% 94% no-repeat}.lqt .nomv{height:calc(var(--h)*.66cqw);max-width:calc(100% - var(--h)*4.1cqw)}
+.lqb{justify-content:center;gap:.3em}.lqx.q .lqb{gap:0;font-family:qcf1;font-size:1.38em}
+.lqn{position:absolute;left:50%;bottom:calc(var(--bmn)*1cqw);display:grid;place-items:center;width:10.75cqw;height:10.75cqw;background:var(--bnu) center/100% 100% no-repeat;font:3.5cqw/1 Fraunces,"Scheherazade New",serif;font-variant-numeric:lining-nums;color:#17110a;transform:translate(-50%,50%)}
+/* la page d'ouverture : le nom de la sourate en haut, où elle est descendue et ses versets en bas */
+.lqc{position:absolute;left:50%;top:28.2cqw;transform:translate(-50%,-50%)}.lqc .nomv{height:8.2cqw;max-width:40cqw}
+.lqc.b{top:118.4cqw;direction:rtl;font:4.3cqw/1 "Amiri Quran","Amiri",serif;white-space:nowrap}
+/* (« Lithographie » : un trait entre les lignes, comme dans les mushafs lithographiés) */
+[data-bord=lithographie] .lql+.lql{box-shadow:0 -1px color-mix(in srgb,var(--mpl) 34%,transparent)}
+/* la page traduite, en face : son texte, sous un petit titre ; une page qui n'a pas pu venir */
+.lqh.l{justify-content:center;top:calc((var(--y) - 4)*1cqw);direction:ltr;font:600 max(2.6cqw,10px)/1 var(--fx);white-space:nowrap}
+.lqs{position:absolute;inset:calc(var(--y)*1cqw) calc(var(--x)*1cqw) calc(var(--b)*1cqw);overflow:hidden auto;scrollbar-width:none;color:#2c2216;font-family:var(--flv);line-height:1.38;text-align:justify;hyphens:auto}.lqs::-webkit-scrollbar{display:none}
+[dir=rtl] :is(.lqs,.lqtc){direction:rtl}
+.lqs p{margin:0 0 .55em}.lqs p:last-child{margin:0}
+:is(.lqs,.livre .mcol) .sct{margin:0 0 .8em;padding-bottom:.4em;border-bottom:1px solid color-mix(in srgb,var(--mpl,#a8823a) 45%,transparent);color:var(--mpo,#8a6a2a);font:700 .82em var(--fx);letter-spacing:.05em;text-align:start}
+.lqs p+.sct{margin-top:1.3em}
+:is(.lqs,.livre .mcol) .sct small{display:block;margin-top:.15em;color:#6d5a3c;font:italic 400 1.05em var(--flv);letter-spacing:0}
+.lqs b{color:var(--mpo,#8a6a2a);font:700 .86em var(--fx)}
+.lqs i{display:block;color:#6d5a3c;font-size:.92em}
+.lqm{position:fixed;left:-9999px;top:0;width:var(--pw);height:var(--ph);visibility:hidden;pointer-events:none}   /* (la page cachée qui sert à mesurer) */
+.lqe{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:18cqw;text-align:center;color:#6d5a3c;font:4.6cqw/1.5 var(--fx)}
+/* ----- lire le Coran (mLire) : la sourate (.lirt), le livre (.lirl), l'écriture et ses réglages (.liro), l'un sous l'autre. Fenêtre large (.lg, posé par le script) : une colonne à gauche, et le livre à droite, haut comme la fenêtre (--lih) ----- */
+.lir{display:grid;grid-template-columns:minmax(0,1fr);gap:.9rem}.wrap.mlire{max-width:none}
+/* (les flèches des sourates aux deux bouts du nom, sous son cadre) */
+.lirt{width:100%;max-width:24rem;margin:auto}.mlire .lirt .mbar{position:relative;margin:.2rem 0 .5rem}.lirt #msw{max-width:100%}.lirt .ib{position:absolute;bottom:-.3rem}.lirt #mp{left:0}.lirt #mn{right:0}
+#lvi{min-width:18ch;margin:0;text-align:center;color:var(--mute);font-size:max(.9rem,12px)}
+#lvi .ar{margin-inline-end:.45rem;font:1.3rem "Amiri Quran","Amiri",serif;color:var(--acc)}
+.lirl{display:grid;grid-template:"b b" auto "s p" auto "t t" auto/1fr 1fr;gap:.7rem 2.6rem;align-items:center;direction:ltr}
+.lirl .lvw{grid-area:b;min-width:0;margin:0}.lirl>#lvs{grid-area:s;justify-self:end}.lirl>#lvp{grid-area:p;justify-self:start}
+/* traduction et phonétique sous le livre, quand il n'a qu'une page */
+.lqtr{grid-area:t;width:100%;max-width:44rem;margin:.6rem auto 0;padding:1.1rem 1.4rem;box-sizing:border-box;border:1px solid var(--line);border-radius:var(--r,12px);background:var(--card)}
 .lqtc p{margin:0 0 .7rem;font-size:max(.92rem,12px);line-height:1.55;text-align:justify;hyphens:auto}
+.lqtc .sct{color:var(--acc);font-weight:700}.lqtc .sct small{margin-inline-start:.5em;color:var(--mute);font-weight:400}
 .lqtc b{color:var(--acc);font-variant-numeric:tabular-nums}
 .lqtc i{display:block;color:var(--mute);font-size:max(.86rem,12px)}
-.lqtr>.mu{flex-basis:100%;margin:0;font-size:max(.78rem,12px);text-align:center}
-/* lire le Coran en livre (mLire) : une page .lq (papier --mpap, bordure choisie .bord, texte du mushaf) ; même livre que mLivre (.lv,
-   .lvp, feuille .lvf) ; la feuille qui tourne porte une copie du HTML des pages (.lvh .bcl). .lqm : la page cachée qui sert à mesurer */
-.lq{position:absolute;inset:0;container-type:size;background:var(--mpap,#f7f0de);color:#22190f;--ar:#22190f;--acc:var(--mpl,#a8823a)}
-.lq>.bord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lqh{position:absolute;top:12.6cqw;left:15cqw;right:15cqw;height:5cqw;text-align:center;font:4cqw/1.25 "Amiri",serif;color:#8a6a2a}
-.lqx{position:absolute;top:18cqw;bottom:16cqw;left:15cqw;right:15cqw;overflow:hidden;direction:rtl;text-align:justify;text-align-last:justify;font-size:5.4cqw;line-height:2.15;color:#22190f}
-.lqx.fin{text-align-last:center}
-.lqx.warsh{font-family:"Amiri Quran","Amiri",serif}
-.lqx.rasm{font-size:5.8cqw;line-height:2.4}
-.lqx .vsep{color:var(--mpl,#a8823a);margin:0 .3em;font-family:serif}
-.lqt{display:flex;justify-content:center;margin:0 0 .15em;font-size:1.05em;line-height:1.9;color:var(--mpl,#a8823a)}
-.lqt span{display:flex;align-items:center;gap:.6em}.lqt span::before,.lqt span::after{content:"";width:.75em;height:.75em;background:currentColor;-webkit-mask:var(--o-f5) center/contain no-repeat;mask:var(--o-f5) center/contain no-repeat}   /* (le nom de la sourate entre deux fleurs, sans cartouche) */
-.lqb{margin:0;text-align:center;text-align-last:center;font-family:"UthmanicHafs","Amiri Quran",serif;line-height:2}
-.lqx.warsh .lqb{font-family:"Amiri Quran","Amiri",serif}
-.lqn{position:absolute;left:50%;bottom:3cqw;display:grid;place-items:center;width:8.6cqw;height:8.6cqw;border:1px solid var(--mpl,#a8823a);border-radius:50%;background:var(--mpap,#f7f0de);font:3.6cqw/1 "Amiri",serif;color:#8a6a2a;transform:translateX(-50%)}
-.lqm{position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none}
-.lvf.lvh .bf,.lvf.lvh .bb{overflow:hidden;background:none}
-.lvf.lvh .bcl{position:absolute;top:0;height:100%;background:var(--mpap,#f7f0de)}   /* (le papier sur toute la feuille qui tourne, colonne de traduction comprise, v160) */
-.lvq .lvp{background:var(--mpap,#f7f0de)}
+.lqts{margin:0;font-size:max(.78rem,12px);text-align:center}
+.liro{display:grid;justify-items:center;gap:.9rem}.mlire .liro>*{margin:0}
+.mlire.lg{margin-bottom:-12px}:is(.mlire.lg,.mliv)>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.mlire.lg .lir{grid-template:"t l" auto "o l" minmax(0,1fr)/clamp(16rem,18vw,22rem) minmax(0,1fr);gap:1.1rem 1.4rem;height:var(--lih);margin-top:12px}
+.mlire.lg .lirt{grid-area:t}.mlire.lg .liro{grid-area:o;align-content:start;justify-items:stretch;overflow:hidden auto;scrollbar-width:none}
+.mlire.lg .lirl{grid-area:l;grid-template:"s b p" 100%/2.6rem minmax(0,1fr) 2.6rem;gap:.3rem}
+.mlire.lg .lirt{max-width:none;margin:0}.mlire.lg .mbar .msur{padding-inline:0}
+.mlire.lg .liro .mbar{flex-direction:column;align-items:flex-start;gap:.2rem;padding-inline:.3rem}
+.mlire.lg .mtype{grid-template-columns:1fr;max-width:none}.mlire.lg .mtype button{padding:.42rem .6rem}
+.mlire.lg .mleg{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .8rem;padding-inline:.3rem;letter-spacing:.06em}
+.mlire.lg .mperl{justify-self:start;padding-inline:.3rem}.mlire.lg .mnote{padding-inline:.3rem;text-align:start;line-height:1.45}
+@media(max-height:760px){.mlire.lg .mtype small{display:none}}
 /* mushaf ancien : écriture coufique (Reem Kufi), sans points ni voyelles */
 .rasm{font-family:"Reem Kufi","Amiri",serif;direction:rtl;font-weight:500}
 .rasm.pts{font-family:"Amiri Quran","Amiri",serif;font-weight:400}
@@ -1938,16 +1949,9 @@ body.zsort::after{animation:zsort .9s ease-out forwards}
 .mleg span{display:inline-flex;align-items:center;gap:.45rem;cursor:help}.mleg .dot{width:.42rem;height:.42rem}.mleg:empty{display:none}
 /* page du mushaf */
 .mpage{padding:2.2rem 2rem 2.6rem;border-radius:16px;background:var(--card);--os:46px}
-.mpage .rasm{font-size:clamp(1.5rem,3.2vw,2.15rem);line-height:2.5;text-align:justify;text-align-last:center;color:var(--ar,var(--ink))}
-.mpage .vsep{color:var(--acc);margin:0 .3em;font-family:serif}
-.mtitre{position:relative;display:flex;justify-content:center;margin:0 0 1rem;padding:.35rem;border:1px solid var(--acc);border-radius:10px;background:var(--hl)}
-.mtitre::before,.mtitre::after{content:"";position:absolute;top:50%;width:1.3rem;height:1.3rem;background:var(--acc);transform:translateY(-50%);-webkit-mask:var(--o-f5) center/contain no-repeat;mask:var(--o-f5) center/contain no-repeat}
-.mtitre::before{left:-.65rem}.mtitre::after{right:-.65rem}
-.mtitre span{padding:.1rem 1.6rem;border-inline:1px solid var(--acc);font-size:1.6rem;line-height:1.7;color:var(--acc)}
-.mtitre.ecr canvas{display:block;width:100%;cursor:pointer}   /* (le nom écrit à la main) */
-.mbas{margin:0 0 .6rem;text-align:center;direction:rtl;font-family:"UthmanicHafs","Amiri Quran",serif;font-size:clamp(1.6rem,3.4vw,2.2rem);line-height:2;color:var(--ar,var(--ink))}
-.m-warsh .mbas,.mtx.warsh{font-family:"Amiri Quran","Amiri",serif}
-.mtx{direction:rtl;text-align:justify;text-align-last:center;font-size:clamp(1.55rem,3.2vw,2.15rem);line-height:2.35;color:var(--ar,var(--ink))}
+/* (le nom de la sourate dans son cadre, ENLU ; .ecr : écrit à la main) */
+.mtitre{position:relative;display:grid;place-items:center;width:min(100%,31rem);aspect-ratio:8;margin:0 auto 1.1rem;background:var(--bdt8) center/100% 100% no-repeat;color:#17110a}.mtitre .nomv{height:2.7rem;max-width:46%}
+.mtitre canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 /* numéro de verset : une fleur à 8 pétales, comme les numéros de sourate */
 .vn{position:relative;display:inline-grid;place-items:center;width:1.25em;height:1.25em;margin:0 .12em;vertical-align:-.2em}
 .vn::before{content:"";position:absolute;inset:-.03em;background:var(--acc);-webkit-mask:var(--o-fn) center/contain no-repeat;mask:var(--o-fn) center/contain no-repeat}
@@ -2301,13 +2305,13 @@ a.prgl:hover .prgv,a.prgl:focus-visible .prgv{opacity:1;transform:none}
 .mvide{max-width:34rem;margin:.2rem auto 0;text-align:center;text-wrap:balance}   /* (sourate sans verset sauvegardé : le message, au centre) */
 /* une page : le papier, la bordure et ses couleurs choisis (bordPerso : --mpap, --mpl, toile .bord) ; encre sombre sur le papier,
    quel que soit le thème ; la bordure remplace les coins du thème */
-.mpg{padding:2.9rem 2.9rem 2.6rem;--card:var(--mpap,#f7f0de);--acc:var(--mpl,#a8823a);--fr:var(--mpl,#a8823a);--ink:#22190f;--ar:#22190f;--mute:#7a6440;--hl:rgb(0 0 0/.04);color:#22190f}
+.mpg{padding:3.8rem 3.7rem 4.3rem;--card:var(--mpap,#f7f0de);--acc:var(--mpl,#a8823a);--fr:var(--mpl,#a8823a);--ink:#22190f;--ar:#22190f;--mute:#7a6440;--hl:rgb(0 0 0/.04);color:#22190f}
 .mpg>.bord{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mpg.cadre::after{display:none}
-@media(max-width:600px){.mpg{padding:2rem 1.9rem 1.9rem}}
+@media(max-width:600px){.mpg{padding:2.9rem 2.7rem 3.5rem}}
 .mpc{position:relative}   /* la toile déborde de --m de chaque côté : l'encre qui dépasse du mot n'est pas coupée */
 .mpc canvas{position:absolute;left:calc(-1 * var(--m,0px));top:calc(-1 * var(--m,0px));width:calc(100% + 2 * var(--m,0px));height:calc(100% + 2 * var(--m,0px));cursor:pointer}
-.mpn{display:block;margin-top:.5rem;text-align:center;font:600 max(.9rem,12px) "Amiri Quran","Amiri",serif;color:var(--mute)}
+.mpn{position:absolute;left:50%;bottom:calc(var(--bmn)*.278rem - 1.7rem);display:grid;place-items:center;width:3.4rem;height:3.4rem;background:var(--bnu) center/100% 100% no-repeat;font:max(1rem,13px)/1 Fraunces,"Scheherazade New",serif;font-variant-numeric:lining-nums;color:#17110a;transform:translateX(-50%)}
 /* panneau d'une lettre (clic molette sur une lettre) : posé à gauche de la planche, par-dessus la page : rien ne bouge
    (placeLp le colle à la planche ; si la marge est trop étroite, il passe sur la planche, classe .sur ; téléphone : en bas) */
 .mgr>.lpan{position:fixed;top:5.8rem;left:var(--lpx,1rem);z-index:15;width:350px;padding:1rem 1.1rem 1.1rem;border:1px solid var(--fr,var(--acc));border-radius:18px;background:var(--card);box-shadow:0 14px 34px -18px #000c,0 0 0 4px var(--hl);max-height:calc(100vh - 6.8rem);overflow:auto;scrollbar-width:thin;animation:lpin .35s cubic-bezier(.3,1.2,.5,1)}
@@ -2579,6 +2583,7 @@ html.ntmouv{overflow:hidden}
 <script src="noms.js"></script>
 <script src="compte.js"></script>
 <script src="theme.js"></script>
+<script src="enluminure.js"></script>
 <script src="compte-config.js"></script>
 <script src="synchro.js"></script>
 <script>
@@ -3782,7 +3787,7 @@ function epFin(x,y,annule){
 /* ---------- mushaf ----------
    (plus de page #mushaf seule : les trois livres sont en haut de la page Coran ; #mushaf y renvoie)
    #mushaf/moi : Mon mushaf (la liste, et le livre fermé) ; #mushaf/livre : Mon mushaf page par page
-   #mushaf/lire : 3 mushafs au choix — époque du Prophète ﷺ (coufique sans points), Médine (Hafs, comme en librairie), Warsh (Maghreb)
+   #mushaf/lire : les 604 pages de Médine (Hafs, comme en librairie), aussi en coufique sans points (époque du Prophète ﷺ) et selon Warsh (Maghreb)
    #mushaf/trace : un verset en lettres creuses, à retracer ; les lettres touchées s'allument, Ctrl+Z annule, démo du tracé */
 // écriture ancienne : on retire voyelles, signes et hamza, et les lettres perdent leurs points (ب ت ث ن ي → ٮ, ج خ → ح…)
 const RASM={"ب":"ٮ","ت":"ٮ","ث":"ٮ","ج":"ح","خ":"ح","ذ":"د","ز":"ر","ش":"س","ض":"ص","ظ":"ط","غ":"ع","ف":"ڡ","ق":"ٯ","ة":"ه","أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ؤ":"و","ئ":"ي"};
@@ -3801,21 +3806,6 @@ const mtexte=s=>memo("h"+s,()=>j(`/quran/verses/uthmani?chapter_number=${s}`).th
 const mtajw=s=>memo("t"+s,()=>j(`/quran/verses/uthmani_tajweed?chapter_number=${s}`).then(r=>r.verses.map(v=>v.text_uthmani_tajweed)));
 const mwarsh=s=>memo("w"+s,()=>fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/ara-quranwarsh/${s}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).then(r=>r.chapter.map(v=>v.text)));
 const BASM="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",BASW="بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ";
-// tajwid de l'API → nos couleurs (mêmes règles et couleurs que le lecteur) ; seules ces balises passent
-// un signe (voyelle, petit alif…) ne doit jamais commencer un morceau coloré : sans lettre devant, le navigateur dessine un rond pointillé.
-// On fait alors entrer la lettre qui le porte dans le morceau coloré.
-const MQ1=/^[ً-ٰٟۖ-ۭ]/,MQ=/[ً-ٰٟۖ-ۭ]/;
-const tjHTML=h=>{
-  const seg=[];let c=0;
-  // l'API écrit parfois le petit alif « ٲ » (U+0672) au lieu de « ٰ » (U+0670) : la police dessinerait un rond
-  h.replace(/<span class=["']?end["']?>.*?<\/span>/g,"").replace(/ٲ/g,"ٰ").split(/(<[^>]*>)/).forEach(p=>{
-    if(p[0]==="<"){const m=/^<tajweed class=["']?(\w+)/.exec(p);c=m?TM[m[1]]||0:0;return}
-    if(!p)return;
-    if(c&&MQ1.test(p)&&seg.length){const pr=seg[seg.length-1];let i=pr.t.length-1;while(i>0&&MQ.test(pr.t[i]))i--;p=pr.t.slice(i)+p;pr.t=pr.t.slice(0,i)}
-    seg.push({t:p,c});
-  });
-  return seg.map(s=>s.c?`<span class="tj t${s.c}">${esc(s.t)}</span>`:esc(s.t)).join("");
-};
 let MS=1,MV=0,MT="medine",MO={tj:false,dia:true,pts:false};
 try{const m=JSON.parse(localStorage.getItem("nahja-mushaf")||"{}");MS=m.s||1;MV=m.v||0;MT=m.t||MT;Object.assign(MO,m.o||{})}catch(e){}
 const msave=()=>{try{localStorage.setItem("nahja-mushaf",JSON.stringify({s:MS,v:MV,t:MT,o:MO}))}catch(e){}};
@@ -3851,7 +3841,7 @@ async function choixSourate(fait,ici=MS,pilule){
 const fl=(id,d,lab)=>`<button class="ib" id="${id}" aria-label="${lab}" title="${lab}"><svg viewBox="0 0 24 24"${d<0?"":' style="transform:scaleX(-1)"'}><path d="M15 5l-7 7 7 7"/></svg></button>`;
 const surBtn=c=>`<button class="msur" id="msur"><span class="ar">${nomVec(MS)}</span><span class="ml">${MS}. ${esc(c.name_simple)}<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>`;
 const tgl=(id,on,lab,dis)=>`<button class="ptg${on?" on":""}" id="${id}" role="switch" aria-checked="${!!on}"${dis?` disabled title="${dis}"`:""}><i class="sw" aria-hidden="true"></i>${lab}</button>`;
-async function mushaf(k,s){
+async function mushaf(k,s,p){   // (p : la page, #mushaf/lire/<sourate>/<page>)
   leave("mushaf");mCtrl=mClavier=null;
   if(k==="ancien"){MT="ancien";k="lire"}
   // (v171) en arrivant sur le lecteur ou sur Mon mushaf, traduction et phonétique sont toujours décochées
@@ -3862,7 +3852,7 @@ async function mushaf(k,s){
   if(k==="livre")return mLivre(c);   // « Mon mushaf » en livre, page par page, ouvert à la Fātiḥa
   if(!s&&k!=="lire")return mListe(k,c);   // (à retracer : d'abord la liste des sourates ; lire : le livre s'ouvre à la dernière sourate lue)
   if(s){if(s!==MS)MV=0;MS=borne(s,1,114)}
-  return k==="lire"?mLire(c):mTrace(c);
+  return k==="lire"?mLire(c,p||(s?-1:0)):mTrace(c);
 }
 // (v283) les couvertures dessinées des Corans, au choix (cuir, décor, titre, médaillon : fenêtre « Personnaliser »), sont parties
 // dans archives/couvertures : tous les Corans sont le Coran 3D (livreQ, img/coran3d). Reste ici le cuir noir et or des recueils de
@@ -4084,7 +4074,7 @@ function accBib(bib){
   const ancienne=e=>{console.warn("bibliothèque 3D :",e);if(B3D){B3D.fin();B3D=null}if(!sec.isConnected)return;
     sec.classList.add("ancienne");document.documentElement.classList.remove("b3haut");sec.innerHTML=bibAncienneHTML();mLivres()};
   const charge=()=>{if(fait)return;fait=true;
-    import("./bibliotheque.js").then(m=>{if(!el.isConnected)return;B3D=m.monte(el,{L,livres:BIB(),pages:bibPages,feuillets:bibFeuillets,peintFond:bibFond,va:bibVa,conseil:el.querySelector(".b3cs")?.outerHTML});B3D.pret.catch(ancienne)}).catch(ancienne)};
+    import("./bibliotheque.js").then(m=>{if(!el.isConnected)return;B3D=m.monte(el,{L,livres:BIB(),pages:bibPages,feuillets:bibFeuillets,peintFond:bibFond,peintTitre:bibTitre,marges:()=>ENLU.marges(bordSt().id),va:bibVa,conseil:el.querySelector(".b3cs")?.outerHTML});B3D.pret.catch(ancienne)}).catch(ancienne)};
   // marge : le saut part quand le bas des portes est presque en vue (écrans bas : les portes dépassent un peu) ; on remonte tout
   // en haut si les portes tiennent à peu près dans l'écran, sinon au bas des portes
   const marge=()=>Math.max(48,innerHeight*.2),cible=()=>{const d=haut()-innerHeight;return d<=marge()?0:d};
@@ -4160,13 +4150,15 @@ async function bibPages(x,d,g){
   try{await document.fonts.load(`20px "${anc?"Reem Kufi":"Amiri Quran"}"`,F.join(" "))}catch(e){}
   if(!d.isConnected)return;
   const V=anc?T=>T.map(rasm).join(` <span class="vsep" aria-hidden="true">⁝</span> `):T=>versL(T,tr),cl=tr?" trc":"";
-  d.innerHTML=pageL("سورة الفاتحة",V(F),cl);
-  g.innerHTML=pageL("سورة البقرة",(anc?"":`<span class="bsm">${wr?BASW:F[0]}</span> `)+V(B.slice(0,4)),cl);
+  d.innerHTML=pageL(1,V(F),cl);
+  g.innerHTML=pageL(2,(anc?"":`<span class="bsm">${wr?BASW:F[0]}</span> `)+V(B.slice(0,4)),cl);
   [d,g].forEach(e=>{const p=e.querySelector(".px");if(anc)p.classList.add("rasm");ajusteL(p)});
   if(tr&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const ws=[...d.querySelectorAll(".px i")];let k=0;
     const pas=()=>{if(!d.isConnected||k>=ws.length)return;ws[k++].classList.add("ok");setTimeout(pas,380)};setTimeout(pas,900)}}
-// (v291) le papier et la bordure des pages de mushaf (ceux choisis, comme pageL : bandeau .075, retrait .035), pour les feuilles 3D
-const bibFond=(k,w,h)=>{const s=bordSt(),i=w*.035;k.save();k.fillStyle=s.fond;k.fillRect(0,0,w,h);bordure(k,i,i,w-2*i,h-2*i,Math.min(w,h)*.075,s);k.restore();return s};
+// (v291) le papier et la bordure des pages de mushaf, pour les feuilles 3D ; le cadre d'un titre (t : le numéro d'une sourate, ou un texte)
+const bibFond=(k,w,h)=>{bordPage(k,w,h);return true};
+const bibTitre=(k,t,x,y,w,h)=>{ENLU.cartouche(k,x,y,w,h,bordSt().q);if(+t)return nomToile(k,+t,x+w/2,y+h/2,h*.7,"#17110a",w-4.4*h);
+  k.save();k.fillStyle="#17110a";k.textAlign="center";k.textBaseline="alphabetic";k.direction="rtl";k.font=`${(h*.5).toFixed(1)}px "Amiri Quran","Amiri",serif`;encreC(k,t,x+w/2,y+h/2);k.restore()};
 // (v290) les feuilles qui tournent dans la bibliothèque 3D : la suite du livre, une page chacune (« titre\ncorps », texte seul)
 async function bibFeuillets(x){
   const QH={hb:"bukhari",hm:"muslim"},cl=t=>String(t||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
@@ -4181,7 +4173,7 @@ async function bibFeuillets(x){
   if(wr)try{B=await mwarsh(2)}catch(e){}
   if(!B)try{B=await mtexte(2)}catch(e){return[]}
   const P=[];let c=[],n=0;   // (v291 : des pages pleines, comme le mushaf : des versets jusqu'à ~420 lettres)
-  for(let i=4;i<B.length&&P.length<16;i++){const t=(anc?rasm(B[i]):B[i])+" ۝"+nAr(i+1);c.push(t);n+=t.length;if(n>420){P.push("سورة البقرة\n"+c.join(" "));c=[];n=0}}
+  for(let i=4;i<B.length&&P.length<16;i++){const t=(anc?rasm(B[i]):B[i])+" ۝"+nAr(i+1);c.push(t);n+=t.length;if(n>420){P.push("2\n"+c.join(" "));c=[];n=0}}
   return P}
 function mBib(){
   // (v283) un Coran (x.q) : le Coran 3D (8 bandes du dos déroulé, leur ombre en CSS ; le plat en image, du cuir derrière) ; un recueil : dos et couverture dessinés
@@ -4360,9 +4352,9 @@ function livreVie(a){const cv=a.querySelector(".couv.livre");if(!cv||a._lv)retur
   a.addEventListener("focus",()=>{if(a.matches(":focus-visible"))ouvre()});
   a.addEventListener("pointerleave",()=>{if(mpk&&!a._garde&&!matchMedia("(hover:none)").matches)a.classList.remove("ouv");ferme()});a.addEventListener("blur",ferme);
   a._lv={ouvre,ferme,tourne1:()=>lance(3200),page:()=>lance(1300),pageAr:()=>lanceAr(1300)}}
-// les pages des petits livres (mLivres) et des livres ouverts de la bibliothèque 3D (bibPages) : une page de mushaf (la bordure
-// et le papier choisis, .bdc), des versets (mot : chaque mot dans un <i>, pour le mushaf à retracer), le texte ajusté à sa page
-const pageL=(titre,corps,cl="")=>`<span class="pf bdc${cl}"><canvas class="bord" data-b=".075" data-i=".035"></canvas><span class="ph"><span>${titre}</span></span><span class="px" lang="ar" dir="rtl">${corps}</span></span>`;
+// les pages des petits livres (mLivres) et des livres ouverts de la bibliothèque 3D (bibPages) : une page de mushaf (la bordure et le papier choisis, .bdc), le nom de la sourate s dans
+// son cadre, des versets (mot : chaque mot dans un <i>, pour le mushaf à retracer), le texte ajusté à sa page
+const pageL=(s,corps,cl="")=>`<span class="pf bdc${cl}">${BORDC}<span class="ph" data-t="${s}">${nomVec(s,1)}</span><span class="px" lang="ar" dir="rtl">${corps}</span></span>`;
 const versL=(T,mot,o=0)=>T.map((t,i)=>(mot?t.split(/\s+/).filter(Boolean).map(w=>`<i>${w}</i>`).join(" "):t)+` <b class="vm">${nAr(o+i+1)}</b>`).join(" ");
 // (le texte tient dans sa page : la taille baisse tant qu'il déborde)
 const ajusteL=px=>{if(!px)return;px.parentNode.querySelectorAll(":scope>canvas.bord").forEach(bordToile);   // (la bordure choisie)
@@ -4377,21 +4369,20 @@ async function mLivres(){const pg=k=>$("pg-"+k);if(!pg("lire-d"))return;
   if(!pg("lire-d"))return;
   try{await document.fonts.load('20px "Amiri Quran"',F.join(" ")+B.slice(0,4).join(" "))}catch(e){}
   const baq=(mot)=>`<span class="bsm">${F[0]}</span> `+vers(B.slice(0,4),mot);
-  pg("lire-d").innerHTML=page("سورة الفاتحة",vers(F));pg("lire-g").innerHTML=page("سورة البقرة",baq());
+  pg("lire-d").innerHTML=page(1,vers(F));pg("lire-g").innerHTML=page(2,baq());
   ["lire-d","lire-g"].forEach(k=>ajuste(pg(k).querySelector(".px")));
   // les pages qui tournent (livreVie) : la suite d'al-Baqara, 4 versets par page (à droite, puis à gauche)
-  {let ib=4;const pB=i=>el=>{el.innerHTML=page("سورة البقرة",vers(B.slice(i,i+4),0,i));ajuste(el.querySelector(".px"))};
+  {let ib=4;const pB=i=>el=>{el.innerHTML=page(2,vers(B.slice(i,i+4),0,i));ajuste(el.querySelector(".px"))};
    pg("lire-d").closest(".mpick")._suite=()=>{if(ib+8>B.length)ib=4;const d=pB(ib),g=pB(ib+4);ib+=8;return[d,g]}}
   // le mushaf à retracer : de courtes sourates à la suite. À droite celle qu'on repasse, mot après mot ; à gauche la suivante, encore
   // creuse. La page de droite finie, on tourne : la suivante passe à droite (la Fātiḥa d'abord, déjà commencée).
   const carte=pg("trace-d").closest(".mpick");let c=null;try{c=await chap()}catch(e){}
   const SUR=c?[1,112,113,114,108,103,110,111,106,105,107,109,97]:[1];
-  const nom=s=>s===1?"سورة الفاتحة":"سورة "+c[s-1].name_arabic;
   const tx=async s=>{const V=await mtexte(s);try{await document.fonts.load('20px "Amiri Quran"',V.join(" "))}catch(e){}return(s===1?"":`<span class="bsm">${F[0]}</span> `)+vers(V,1)};
   let k=0,ws=[],d0=0;
   const montre=async deb=>{const a=SUR[k%SUR.length],b=SUR[(k+1)%SUR.length];let ha,hb;try{[ha,hb]=await Promise.all([tx(a),tx(b)])}catch(e){return false}
     if(!carte.isConnected)return false;
-    pg("trace-d").innerHTML=page(nom(a),ha," trc");pg("trace-g").innerHTML=page(nom(b),hb," trc");
+    pg("trace-d").innerHTML=page(a,ha," trc");pg("trace-g").innerHTML=page(b,hb," trc");
     ["trace-d","trace-g"].forEach(x=>ajuste(pg(x).querySelector(".px")));
     ws=[...pg("trace-d").querySelectorAll("i")];d0=deb?Math.round(ws.length*.4):0;ws.forEach((w,i)=>w.classList.toggle("ok",i<d0));return true};
   if(!await montre(1))return;
@@ -4401,7 +4392,7 @@ async function mLivres(){const pg=k=>$("pg-"+k);if(!pg("lire-d"))return;
   for(let d=2;d<8;d++)prep(SUR[d%nS]);
   carte._auto=false;
   carte._suite=()=>{const a1=SUR[(k+2)%nS],b1=SUR[(k+3)%nS];[4,5].forEach(d=>prep(SUR[(k+d)%nS]));if(!TX[a1]||!TX[b1]){prep(a1);prep(b1);return null}k+=2;
-    const p=s=>el=>{el.innerHTML=page(nom(s),TX[s]," trc");ajuste(el.querySelector(".px"))};return[p(a1),p(b1)]};
+    const p=s=>el=>{el.innerHTML=page(s,TX[s]," trc");ajuste(el.querySelector(".px"))};return[p(a1),p(b1)]};
   carte._pose=()=>{ws=[...pg("trace-d").querySelectorAll("i")];d0=0;ws.forEach(w=>w.classList.remove("ok"));if(ouvert())va()};
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   let an=[],tm=0,rq=0;
@@ -4421,330 +4412,267 @@ async function mLivres(){const pg=k=>$("pg-"+k);if(!pg("lire-d"))return;
   const maj=()=>setTimeout(()=>{if(!carte.isConnected)return stop();if(ouvert()){if(!an.length)va()}else stop()},40);
   for(const ev of["pointerenter","pointerleave","focus","blur"])carte.addEventListener(ev,maj);
   new MutationObserver(maj).observe(carte,{attributes:true,attributeFilter:["class"]})}
-/* ----- bordure de Mon mushaf -----
-   Le cadre des pages de « Mon mushaf » (livre fermé, livre page par page, sourates, téléchargement), au choix, dans la fenêtre
-   « Personnaliser » (bordPerso) : le motif (MO.bord), les couleurs (MO.bpal) et le fond de la page (MO.bfond).
-   Un bandeau entre deux filets, son motif répété le long de chaque côté (le nombre de motifs suit la longueur), un ornement dans
-   chaque coin, un fin filet à l'intérieur. Les bordures « enluminées » (enluminure, médaillons, arabesque) ont un bandeau peint et
-   une crête de fleurons tournés vers l'extérieur, comme dans les mushafs imprimés. Tout est dessiné à la toile : géométrie et floral,
-   aucune figure. */
-const BORDS=()=>[["enluminure",L("Enluminure","Illumination")],["medaillons",L("Grandes fleurs","Large flowers")],["arabesque",L("Arabesque","Arabesque")],
-  ["filet",L("Double filet","Double rule")],["entrelacs",L("Guirlande","Garland")],["rinceau",L("Rinceau floral","Floral scroll")],
-  ["etoiles",L("Petites fleurs","Small flowers")],["rosettes",L("Marguerites","Daisies")]];
-// couleurs : f = le bandeau peint (rien : or seul), l = filets et traits, a = trois couleurs d'enluminure
-const BPAL={or:{f:"",l:"#a8823a",a:["#c9a45a","#8a6a2a","#f3e8c8"]},
-  medine:{f:"#a9c97a",l:"#9a7428",a:["#2f6aa3","#c4432f","#f6efd6"]},
-  turquoise:{f:"#62b6c3",l:"#1f4e6b",a:["#c2457a","#f8dfe9","#1f3f66"]},
-  bordeaux:{f:"#8e2130",l:"#d1ad62",a:["#6d4c9e","#f1d9b0","#3b1a42"]},
-  lapis:{f:"#22407f",l:"#d6b25e",a:["#c33d3d","#8cbbe6","#f3e7c9"]},
-  emeraude:{f:"#1f6b4f",l:"#d9b866",a:["#e0a03a","#bfe3c9","#f4ead0"]}};
-const PALS=()=>[["or",L("Or","Gold")],["medine",L("Vert de Médine","Madinah green")],["turquoise",L("Turquoise","Turquoise")],
-  ["bordeaux",L("Bordeaux","Burgundy")],["lapis",L("Lapis","Lapis")],["emeraude",L("Émeraude","Emerald")]];
-// (quatre fonds bien distincts : crème, blanc pur, parchemin doré, céladon)
-const BFOND={creme:"#f7f0de",blanc:"#ffffff",parchemin:"#e4cf9f",celadon:"#d6e5cf"};
-const FONDS=()=>[["creme",L("Crème","Cream")],["blanc",L("Blanc","White")],["parchemin",L("Parchemin","Parchment")],["celadon",L("Céladon","Celadon")]];
-const bordSt=()=>({id:BORDS().some(x=>x[0]===MO.bord)?MO.bord:"enluminure",p:BPAL[MO.bpal]||BPAL.or,fond:BFOND[MO.bfond]||BFOND.creme});
-// le fond et la couleur des traits, pour le CSS (pages du livre fermé, pages d'une sourate)
-const bordApplique=()=>{const s=bordSt(),r=document.documentElement.style;r.setProperty("--mpap",s.fond);r.setProperty("--mpl",s.p.l)};
+/* ----- les pages de mushaf : le papier, la bordure, ses couleurs -----
+   (v315) Un seul choix pour toutes les pages : « Lire le Coran », « Mon mushaf » (livre fermé, page par page, sourates, téléchargement), les petits livres, la bibliothèque 3D ; fenêtre
+   « Personnaliser » (bordPerso). MO.bord : la bordure ; MO.bpal : ses couleurs ; MO.bfond : le papier. Les dessins sont dans enluminure.js (ENLU) : bandeaux d'arabesques et de lotus,
+   cadre du titre, numéro de page, page d'ouverture. Ici : le choix, et qui dessine où. */
+const BORDS=()=>[["enluminure",L("Enluminure","Illumination")],["palmettes",L("Palmettes","Palmettes")],["arabesque",L("Arabesque","Arabesque")],["lithographie",L("Imprimé ancien","Old print")],["medaillons",L("Médaillons","Medallions")],
+  ["coins",L("Coins fleuris","Floral corners")],["shamsa",L("Fleur en marge","Margin flower")],["filet",L("Filets","Fine rules")],["aucune",L("Sans bordure","No border")]];
+const PALS=()=>[["or",L("Or","Gold")],["lapis",L("Lapis","Lapis")],["emeraude",L("Émeraude","Emerald")],["turquoise",L("Turquoise","Turquoise")],["bordeaux",L("Bordeaux","Burgundy")],["medine",L("Vert de Médine","Madinah green")],["encre",L("Encre","Ink")]];
+const BFOND={creme:"#f7f0de",blanc:"#ffffff",parchemin:"#e9d8ac",celadon:"#dbe8d4",rose:"#ecd0c6"};
+const FONDS=()=>[["creme",L("Crème","Cream")],["blanc",L("Blanc","White")],["parchemin",L("Parchemin","Parchment")],["celadon",L("Céladon","Celadon")],["rose",L("Rose et or","Rose and gold")]];
+// le choix en cours (ou celui qu'on demande, pour un aperçu) : id la bordure, pal ses couleurs, pap et fond le papier, q les encres. Une bordure d'avant la v315 prend la plus proche
+const BANC={entrelacs:"arabesque",rinceau:"medaillons",etoiles:"palmettes",rosettes:"coins"};
+const bordSt=(b=MO.bord,p=MO.bpal,f=MO.bfond)=>{const id=ENLU.BORD[b]?b:BANC[b]||"enluminure",pal=ENLU.PAL[p]?p:"or",pap=BFOND[f]?f:"creme",fond=BFOND[pap];return{id,pal,pap,fond,q:ENLU.encres(pal,fond)}};
+// pour le CSS : le papier (--mpap), les encres (--mpl les traits, --mpo les petits titres), les marges du texte (--bmx, --bmt, --bmb, --bmn, en centièmes de la largeur), le cadre d'un titre (--bdt ; --bdt8, plus court), la fleur du numéro (--bnu)
+const HPAGE=100/.68;   // la hauteur d'une page, pour une largeur de 100
+const bordApplique=()=>{const S=bordSt(),m=ENLU.marges(S.id),pas=(HPAGE-m.t-m.b)/15,r=document.documentElement;r.dataset.bord=S.id;
+  for(const[k,v]of Object.entries({"--mpap":S.fond,"--mpl":S.q.l,"--mpo":S.q.o,"--bmx":m.x,"--bmt":m.t,"--bmb":m.b,"--bmn":m.n,"--bdt":ENLU.imgTitre(S.q,Math.round((100-2*m.x)/pas/.094)/10),"--bdt8":ENLU.imgTitre(S.q,8),"--bnu":ENLU.imgNumero(S.q)}))r.style.setProperty(k,v)};
 bordApplique();
-// dans le rectangle (x, y, w, h), bandeau de largeur b ; o = {id, p} ; rend la marge prise (bandeau + fin filet)
-function bordure(k,x,y,w,h,b,o=bordSt()){const id=o.id,C=o.p,A=C.a,P=Math.PI,riche=["enluminure","medaillons","arabesque"].includes(id),
-    u=Math.max(b/(riche?13:10),.45),fil=id==="filet",bb=fil?b*.45:b,cr=riche?b*.26:0,cy=(cr+bb)/2,hb=(bb-cr)/2,g=u*2.4;
-  k.save();k.lineCap=k.lineJoin="round";
-  const peint=(fc,lw)=>{if(fc){k.fillStyle=fc;k.fill()}if(lw){k.strokeStyle=C.l;k.lineWidth=lw;k.stroke()}};
-  const ligne=(x1,y1,x2,y2,lw)=>{k.beginPath();k.moveTo(x1,y1);k.lineTo(x2,y2);peint("",lw)};
-  const rond=(cx,cy_,r,fc,lw)=>{k.beginPath();k.arc(cx,cy_,r,0,2*P);peint(fc,lw)};
-  const poly=(q,fc,lw)=>{k.beginPath();q.forEach(([a,c],i)=>i?k.lineTo(a,c):k.moveTo(a,c));k.closePath();peint(fc,lw)};
-  const fleurette=(cx,cy_,r,fc=C.l,lw)=>{petales(cx,cy_,r,5,.3,fc,lw,-P/2);rond(cx,cy_,r*.2,fc===C.l?C.l:A[2])};   // (v310 : à la place des losanges)
-  const petales=(cx,cy_,r,n,e,fc,lw,rot=0)=>{for(let i=0;i<n;i++){const a=rot+i*2*P/n;k.beginPath();k.ellipse(cx+Math.cos(a)*r*.5,cy_+Math.sin(a)*r*.5,r*.5,r*e,a,0,2*P);peint(fc,lw)}};
-  const rosace=(cx,cy_,r,n,e)=>{petales(cx,cy_,r,n,e,"",u*.8);rond(cx,cy_,r*.18,C.l)};
-  const etoile=(cx,cy_,r)=>{petales(cx,cy_,r,6,.26,"",u*.8,-P/2);fleurette(cx,cy_,r*.45)};
-  const feuille=(px,py,a,l,e,fc=C.l,lw)=>{k.save();k.translate(px,py);k.rotate(a);k.beginPath();k.moveTo(0,0);k.quadraticCurveTo(l*.5,-e,l,0);k.quadraticCurveTo(l*.5,e,0,0);peint(fc,lw);k.restore()};
-  const onde=(x0,tw,a,s,lw=u*.8)=>{k.beginPath();for(let j=0;j<=16;j++){const t=j/16;k.lineTo(x0+t*tw,cy+s*a*Math.sin(2*P*t))}peint("",lw)};
-  // un fleuron (trois lobes) posé sur y = base, tourné vers y = 0 (l'extérieur)
-  const fleuron=(cx,base,hh)=>{rond(cx,base-hh*.66,hh*.28,C.l);rond(cx-hh*.3,base-hh*.36,hh*.22,C.l);rond(cx+hh*.3,base-hh*.36,hh*.22,C.l);
-    poly([[cx-hh*.18,base],[cx,base-hh*.5],[cx+hh*.18,base]],C.l)};
-  const fleur=(fx,fy,r)=>{petales(fx,fy,r,5,.3,A[1],u*.4,-P/2);rond(fx,fy,r*.24,A[2])};
-  // un motif du bandeau, de x0 à x0 + tw (i : son rang ; 0 = contre le coin)
-  const motif=(x0,tw,i)=>{const xm=x0+tw/2;
-    if(id==="enluminure"){const r=hb*.8;ligne(x0,cy,x0+tw,cy,u*.6);
-      rond(xm,cy,r,A[2],u*.8);petales(xm,cy,r*.94,8,.2,A[0],u*.35);rond(xm,cy,r*.3,A[1],u*.5);rond(xm,cy,r*.1,A[2]);
-      feuille(xm-r,cy,P,tw/2-r-hb*.5,hb*.28,A[0],u*.4);feuille(xm+r,cy,0,tw/2-r-hb*.5,hb*.28,A[0],u*.4);
-      if(i){fleurette(x0,cy,hb*.62,A[1],u*.4)}}
-    else if(id==="medaillons"){petales(xm,cy,hb*.95,8,.2,A[2],u*.7);petales(xm,cy,hb*.62,8,.2,A[0],u*.5,P/8);rond(xm,cy,hb*.16,A[1],u*.4);
-      if(i){feuille(x0,cy,-P/2,hb*.8,hb*.3,A[1],u*.4);feuille(x0,cy,P/2,hb*.8,hb*.3,A[1],u*.4)}}
-    else if(id==="arabesque"){const a=hb*.45;onde(x0,tw,a,1,u*1.1);
-      feuille(x0+tw*.3,cy+a*.85,-P*.42,hb*.95,hb*.3,A[0],u*.45);feuille(x0+tw*.8,cy-a*.85,P*.42,hb*.95,hb*.3,A[0],u*.45);
-      fleur(x0+tw*.1,cy-a*.62,hb*.42);fleur(x0+tw*.6,cy+a*.62,hb*.42)}
-    else if(id==="entrelacs"){const a=bb*.24;onde(x0,tw,a,1);fleurette(x0+tw*.25,cy-a*.55,bb*.24);fleurette(x0+tw*.75,cy+a*.55,bb*.24)}
-    else if(id==="rinceau"){const a=bb*.2;onde(x0,tw,a,1);feuille(x0+tw*.36,cy+a*.7,-P/3,bb*.36,bb*.1);feuille(x0+tw*.86,cy-a*.7,P/3,bb*.36,bb*.1);
-      rond(x0+tw*.2,cy-a*1.25,u*.9,C.l);rond(x0+tw*.7,cy+a*1.25,u*.9,C.l)}
-    else if(id==="etoiles"){etoile(xm,cy,bb*.36);if(i)fleurette(x0,cy,u*2)}
-    else if(id==="rosettes"){rosace(xm,cy,bb*.38,8,.17);if(i)fleurette(x0,cy,u*2)}};
-  const coin=()=>{const c=cy;
-    if(riche){rond(c,c,hb*.94,A[2],u*.8);petales(c,c,hb*.88,8,.2,A[0],u*.6);petales(c,c,hb*.5,4,.26,A[1],u*.35,P/4);rond(c,c,hb*.14,A[2],u*.4);
-      k.save();k.translate(cr,cr);k.rotate(-P/4);fleuron(0,0,cr*1.25);k.restore()}
-    else if(fil)fleurette(c,c,bb*.5);else if(id==="entrelacs")fleurette(c,c,bb*.38)
-    else if(id==="rinceau")rosace(c,c,bb*.4,4,.2);else if(id==="etoiles")etoile(c,c,bb*.38);else rosace(c,c,bb*.4,8,.17)};
-  // chaque côté, à plat : de (0, 0) à (Lc, 0), le bandeau vers +y (l'intérieur) ; son coin est celui du départ. Par couches :
-  // le bandeau peint, les motifs, les filets, les coins, la crête
-  const S=[[x,y,0,w],[x+w,y,P/2,h],[x+w,y+h,P,w],[x,y+h,P*1.5,h]];
-  const pour=f=>S.forEach(([ox,oy,a,Lc])=>{k.save();k.translate(ox,oy);k.rotate(a);f(Lc);k.restore()});
-  if(C.f)pour(Lc=>{k.fillStyle=C.f;k.fillRect(cr,cr,Lc-2*cr,bb-cr)});
-  if(!fil)pour(Lc=>{const z=Lc-2*bb,n=Math.max(1,Math.round(z/(riche?hb*4.2:bb*1.5)));for(let i=0;i<n;i++)motif(bb+i*z/n,z/n,i)});
-  pour(Lc=>{ligne(cr,cr,Lc-cr,cr,u*(riche?1.3:1.6));ligne(bb,bb,Lc-bb,bb,u*.8);ligne(bb+g,bb+g,Lc-bb-g,bb+g,u*.5);
-    if(!fil){ligne(bb,cr,bb,bb,u*.8);ligne(Lc-bb,cr,Lc-bb,bb,u*.8)}});
-  pour(()=>coin());
-  if(riche)pour(Lc=>{const z=Lc-2*bb,n=Math.max(1,Math.round(z/(cr*1.9)));for(let j=0;j<n;j++)fleuron(bb+(j+.5)*z/n,cr,cr*.92)});
-  k.restore();return bb+g}
-// une toile .bord : la bordure à la taille de son parent. data-b : largeur du bandeau (part du petit côté) ; data-m : au plus (px) ;
-// data-i : retrait (px, ou part de la largeur s'il est < 1) ; data-v, data-p, data-f : un motif, des couleurs, un fond donnés
-// (aperçus) ; data-pap : la toile peint aussi le fond de son parent
-function bordToile(cv){const p=cv&&cv.parentElement;if(!p)return;const w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;
-  const s=bordSt(),d=cv.dataset,o={id:d.v||s.id,p:BPAL[d.p]||s.p},q=devicePixelRatio||1,i0=+d.i||1,i=i0<1?i0*w:i0;
-  if(d.pap!==undefined)p.style.background=BFOND[d.f]||s.fond;
-  cv.width=Math.round(w*q);cv.height=Math.round(h*q);const k=cv.getContext("2d");k.setTransform(q,0,0,q,0,0);
-  bordure(k,i,i,w-2*i,h-2*i,Math.min(+d.m||1e9,Math.min(w,h)*(+d.b||.06)),o)}
-// la fenêtre « Personnaliser mon mushaf » (lien data-perso, tout en bas de Mon mushaf et du livre page par page) : à gauche les
-// choix de la page (bordure, couleurs, fond), à droite son grand aperçu, qui reste en vue. Tout s'applique aussitôt aux pages
-// ouvertes derrière. (v283 : plus d'onglet « La couverture » : les Corans sont le Coran 3D ; l'onglet est gardé dans archives/couvertures)
+// toute une page à la toile (w × h) : le papier (sauf nu), la bordure ; o.e son épaisseur en centièmes de la page (9), o.m au plus (px) ; o.c la marge du dehors, « d » ou « g » ; o.ouv une page d'ouverture
+function bordPage(k,w,h,S=bordSt(),o={}){const u=Math.min(w,h)/100,e=Math.min(o.m||1e9,u*(o.e||9)),r=e*.19;if(!o.nu){k.fillStyle=S.fond;k.fillRect(0,0,w,h)}
+  if(S.pap==="rose")ENLU.paillettes(k,w,h);ENLU.bord(k,r,r,w-2*r,h-2*r,e,S.id,S.q,o.c);if(o.ouv)ENLU.ouvre(k,u,S.q)}
+// une toile .bord : la bordure, à la taille de son parent. data-v, data-p, data-f : une bordure, des couleurs, un papier donnés (aperçus) ; data-pap : elle met aussi le papier à son parent ; data-mini : une page en tout petit (bordMini) ; data-m, data-c, data-ouv : voir bordPage
+const BORDC=`<canvas class="bord"></canvas>`;
+function bordToile(cv){const p=cv&&cv.parentElement;if(!p)return;const w=p.clientWidth,h=p.clientHeight;if(!w||!h)return;const d=cv.dataset,S=bordSt(d.v,d.p,d.f),q=devicePixelRatio||1;
+  if(d.pap!==undefined)p.style.background=S.fond;cv.width=Math.round(w*q);cv.height=Math.round(h*q);const k=cv.getContext("2d");k.setTransform(q,0,0,q,0,0);
+  if(d.mini!==undefined)bordMini(k,w,h,S);else bordPage(k,w,h,S,{nu:1,m:+d.m,ouv:d.ouv!==undefined,c:d.c||(cv.closest(".face.ar")?"d":cv.closest(".feuil")?"g":"")})}
+const bordToiles=e=>e.querySelectorAll("canvas.bord").forEach(bordToile);
+// un texte à la toile, l'encre au milieu de (x, y) ; k : centré, sur la ligne de base
+const encreC=(k,t,x,y)=>{const m=k.measureText(t);k.fillText(t,x,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)};
+// le nom d'une sourate (nomVec) à la toile : l'encre au milieu de (cx, cy), haut de h, large de lmax au plus
+function nomToile(k,s,cx,cy,h,col,lmax=1e9){const d=document.createElement("div");d.innerHTML=nomVec(s,1);const g=d.firstElementChild;if(!g)return;const[x,y,w,H]=g.getAttribute("viewBox").split(" ").map(Number),e=Math.min(h/H,lmax/w),
+    T=/translate\(0 ([-\d.]+)\) scale\(([\d.]+)\)/.exec(g.innerHTML);
+  k.save();k.translate(cx-w*e/2,cy-H*e/2);k.scale(e,e);k.translate(-x,-y);if(T){k.translate(0,+T[1]);k.scale(+T[2],+T[2])}k.fillStyle=col;
+  for(const p of g.querySelectorAll("path")){const t=/translate\(([-\d.]+)/.exec(p.getAttribute("transform")||"");k.save();if(t)k.translate(+t[1],0);k.fill(new Path2D(p.getAttribute("d")));k.restore()}k.restore()}
+// une page en tout petit, pour les choix de la fenêtre : la bordure (épaissie), le cadre d'un titre, des lignes de texte
+function bordMini(k,w,h,S){const u=w/100,m=S.id==="aucune"?12:S.id==="filet"?19:27,l=100-2*m,p=8.6;bordPage(k,w,h,S,{e:18,nu:1});k.save();
+  const n=Math.floor((HPAGE-2*m-2)/p),y0=(HPAGE-n*p)/2;for(let i=0;i<n;i++){const y=(y0+i*p)*u;if(i===3){k.globalAlpha=1;ENLU.cartouche(k,(m-2)*u,y-p*.12*u,(l+4)*u,p*1.24*u,S.q)}else{k.globalAlpha=.42;k.fillStyle="#17110a";k.fillRect(m*u,y+p*.36*u,l*u,p*.26*u)}}k.restore()}
+// la fenêtre « Personnaliser » (lien data-perso : Lire le Coran, Mon mushaf) : à gauche les choix (bordure, couleurs, papier), à droite une vraie page, qui reste en vue. Tout s'applique aussitôt aux pages ouvertes derrière
 let MOIMAJ=null;   // les pages d'une sourate ouvertes (mMoi) : les repeindre
 function bordPerso(){
-  const s=bordSt(),cle=(O,v)=>Object.keys(O).find(x=>O[x]===v);
-  // un groupe de choix : chaque bouton montre une petite page (toile .bord)
-  const grp=(k,titre,T,cur,tuile)=>`<p class="mbcl">${titre}</p><div class="mbcg" role="radiogroup" aria-label="${titre}" data-k="${k}">${T.map(([v,n])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${v===cur}">${tuile(v)}<span>${n}</span></button>`).join("")}</div>`;
-  const pg=a=>v=>`<i><canvas class="bord" data-pap ${a}="${v}" data-b=".12" data-i="3"></canvas></i>`;
-  modal(`<div class="mdlp mperd"><h3>${L("Personnaliser mon mushaf","Customize my mushaf")}</h3><div class="mperg"><div class="mperc">
-    ${grp("bord",L("Bordure","Border"),BORDS(),s.id,pg("data-v"))}${grp("bpal",L("Couleurs de la bordure","Border colours"),PALS(),cle(BPAL,s.p),pg("data-p"))}${grp("bfond",L("Fond de la page","Page background"),FONDS(),cle(BFOND,s.fond),pg("data-f"))}
+  const s=bordSt(),grp=(k,titre,T,cur,a)=>`<p class="mbcl">${titre}</p><div class="mbcg" role="radiogroup" aria-label="${titre}" data-k="${k}">${T.map(([v,n])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${v===cur}"><i><canvas class="bord" data-mini data-pap data-${a}="${v}"></canvas></i><span>${n}</span></button>`).join("")}</div>`;
+  modal(`<div class="mdlp mperd"><h3>${L("Personnaliser le mushaf","Customize the mushaf")}</h3><div class="mperg"><div class="mperc">
+    ${grp("bord",L("Bordure","Border"),BORDS(),s.id,"v")}${grp("bpal",L("Couleurs","Colours"),PALS(),s.pal,"p")}${grp("bfond",L("Papier","Paper"),FONDS(),s.pap,"f")}
     <div class="mdlb"><button class="ecgo" id="mperf" type="button">${L("Terminé","Done")}</button></div></div>
-    <div class="mpera">
-      <div class="mpvw"><i class="mpv"><canvas class="bord" data-pap data-b=".085" data-i=".035"></canvas><b class="ar">سورة الفاتحة</b><span class="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ ۝١ ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ ۝٢ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ ۝٣ مَٰلِكِ يَوۡمِ ٱلدِّينِ ۝٤</span></i></div></div></div></div>`);
-  const ov=$("ov"),M=ov.querySelector(".mperd");ov.querySelector(".pnw").classList.add("mperw");
-  const pages=()=>M.querySelectorAll("canvas.bord").forEach(bordToile);
-  pages();
+    <div class="mpera"><div class="mpv" id="mpv"></div></div></div></div>`);
+  const ov=$("ov"),M=ov.querySelector(".mperd"),V=$("mpv");ov.querySelector(".pnw").classList.add("mperw");bordToiles(M);
+  // (la page 396 : la fin d'une sourate, et le titre de la suivante)
+  chap().then(c=>lqPage(c,396,lqOpt())).then(h=>{if(V.isConnected){V.innerHTML=h;bordToiles(V)}}).catch(()=>{});
   $("mperf").onclick=()=>ov.hidden=true;
-  M.onclick=e=>{const b=e.target.closest(".mbcg button");if(!b)return;const g=b.parentNode,c=g.dataset.k;if(MO[c]===b.dataset.v)return;
-    MO[c]=b.dataset.v;msave();g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));
-    bordApplique();pages();
-    document.querySelectorAll("canvas.bord").forEach(x=>{if(!x.closest(".mperd"))bordToile(x)});
-    if(LV&&LV.repeint)LV.repeint();if(MOIMAJ)MOIMAJ()}}
-// le lien qui l'ouvre, tout en bas (sous le livre fermé de la liste, sous le livre page par page)
-const lienPerso=()=>`<button class="mtoml mperl" type="button" data-perso>${L("Personnaliser mon mushaf","Customize my mushaf")}</button>`;
+  M.onclick=e=>{const b=e.target.closest(".mbcg button");if(!b)return;const g=b.parentNode,c=g.dataset.k;if(b.getAttribute("aria-checked")==="true")return;
+    MO[c]=b.dataset.v;msave();g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));bordApplique();bordToiles(document);if(LV&&LV.repeint)LV.repeint();if(MOIMAJ)MOIMAJ()}}
+// le lien qui l'ouvre
+const lienPerso=()=>`<button class="mtoml mperl" type="button" data-perso>${L("Personnaliser le mushaf","Customize the mushaf")}</button>`;
 addEventListener("click",e=>{if(e.target.closest("[data-perso]"))bordPerso()});
-// « Mon mushaf » ouvert : la première page écrite et sauvegardée, telle qu'on l'a écrite ; sinon, des lignes qui attendent
+/* ----- une page de Mon mushaf, à la toile (v315) -----
+   La même partout (livre fermé, page par page, bibliothèque 3D, téléchargement) : le papier et la bordure choisis, le nom de la sourate dans son cadre (de la main de l'utilisateur s'il l'a écrit), l'écriture, le numéro dans sa fleur. */
+// sa place (w × h) : u un centième de la largeur ; N lignes, le cadre du nom en prend une ; x, y, W : le texte ; lh une ligne, fs l'écriture (moiMise)
+const moiPlace=(w,h=w/.68,N=16)=>{const u=w/100,m=ENLU.marges(bordSt().id),lh=(h-(m.t+m.b)*u)/N;return{w,h,N,u,x:m.x*u,y:m.t*u,n:m.n*u,W:w-2*m.x*u,lh,fs:lh/2.3}};
+// x : {s, P, li, n} la page n de la sourate s (li : ses lignes ; [] : des lignes qui attendent) ; {t} : un titre seul ; rien : une page blanche. num : son numéro. o.S : la bordure ; o.c : la marge du dehors (« d », « g ») ; o.ink : l'encre ; o.mot : dit que rien n'est écrit
+function moiPage(k,Z,c,x,num,o={}){const S=o.S||bordSt(),q=S.q,{w,h,u,W,lh}=Z,cx=w/2;bordPage(k,w,h,S,{c:o.c});if(!x)return;
+  const ecrit=(t,y,f,col,fam)=>{k.font=`${f.toFixed(2)}px ${fam||'"Amiri Quran","Amiri"'},serif`;k.fillStyle=col;encreC(k,t,cx,y)};
+  const tete=!x.n,b=Math.min(lh*.94,W/8),yb=Z.y+lh/2,y0=Z.y+(tete?lh:0),N=Z.N-(tete?1:0);
+  k.save();k.textAlign="center";k.textBaseline="alphabetic";k.direction="rtl";
+  if(tete){ENLU.cartouche(k,Z.x,yb-b/2,W,b,q);
+    if(x.t)ecrit(x.t,yb,b*.62,"#17110a");
+    else if(x.P&&x.P.T[0]){const z=b/x.P.fs/3;k.save();k.translate(cx,yb);k.scale(z,z);moiTitre(k,x.P,-x.P.W/2,0,"#17110a");k.restore()}
+    else nomToile(k,x.s,cx,yb,b*.7,"#17110a",W-4.4*b)}
+  else ecrit("سورة "+c[x.s-1].name_arabic,Z.y-2.4*u,3.4*u,q.o);
+  if(x.li&&x.li.length)moiPeint(k,x.P,x.li,Z.x,y0,o.ink||"#22190f",q.l);
+  else if(x.li||x.t){k.fillStyle=q.l;k.globalAlpha=.35;for(let i=0;i<N;i++)k.fillRect(Z.x,y0+(i+.8)*lh,W,Math.max(.6,u*.12));k.globalAlpha=1;
+    if(o.mot){const t=L("Pas encore écrite","Not written yet"),f=Math.max(12,Z.fs*.8),y=y0+lh*Math.floor(N/2);k.font=`italic 400 ${f}px Fraunces,Georgia,serif`;const l=k.measureText(t).width+2*f;k.fillStyle=S.fond;k.fillRect(cx-l/2,y-lh*.3,l,lh*.9);k.direction="ltr";ecrit(t,y+lh*.3,f,q.o,"Fraunces,Georgia");k.direction="rtl"}}
+  if(num){ENLU.numero(k,cx,h-Z.n,4.3*u,q);ecrit(nPg(num),h-Z.n,3.5*u,"#17110a",'Fraunces,"Scheherazade New"')}
+  k.restore()}
+// ses polices, prêtes avant de peindre (une toile n'attend pas)
+const moiPolices=()=>Promise.all(['20px "Amiri Quran"',"20px Fraunces"].map(f=>document.fonts.load(f,"مصحفي 0123"))).catch(()=>{});
+// « Mon mushaf » ouvert : les pages écrites et sauvegardées, telles qu'on les a écrites (moiPage) ; sinon, des lignes qui attendent
+let NPLEINE=0;   // (la bibliothèque 3D sait ainsi qu'une page a changé)
 async function moiLivre(pg){const d=pg("moi-d"),g=pg("moi-g");if(!d)return;
-  const lv=d.closest(".mpick,.mtome,.b3l"),borne=lv.classList.contains("mtome");
-  // (v165) traduction / phonétique (MO.mtr, MO.mph, grand livre seulement) : comme Lire le Coran, la page écrite du côté du pli
-  // et la colonne traduite du côté du bord (.msens) ; sd = page de droite, sg = page de gauche
-  const SN=borne&&(MO.mtr||MO.mph),PL=9;
-  lv.classList.toggle("sn",!!SN);
-  const sens=(h,sd,col="")=>SN?`<span class="msens ${sd}">${h}<span class="mcol">${col}</span></span>`:h;
-  const vide=(t,sd)=>sens(`<span class="pf bdc vide"><canvas class="bord" data-b=".075" data-i=".035"></canvas><span class="ph"><span>${t}</span></span><span class="px"></span></span>`,sd),
-    bords=el=>el.querySelectorAll("canvas.bord").forEach(bordToile);
-  d.innerHTML=vide("مصحفي","sd");g.innerHTML=vide("بخطّ يدي","sg");bords(d);bords(g);
+  const lv=d.closest(".mpick,.mtome,.b3l"),borne=lv.classList.contains("mtome"),N=10;   // (v156 : peu de lignes par page, sinon l'écriture est trop petite pour être lue dans le livre)
+  // (v165) traduction / phonétique (MO.mtr, MO.mph, grand livre seulement) : la page écrite du côté du pli et la colonne traduite du côté du bord (.msens) ; sd = page de droite, sg = page de gauche
+  const SN=borne&&(MO.mtr||MO.mph);lv.classList.toggle("sn",!!SN);
+  // une page dans el : sa toile. (Netteté, v156 : elle compte le zoom de la page — 125 % sur Mon mushaf — et 1,5 fois plus de points, car le livre 3D la redessine en perspective)
+  let Z=null,c=null;
+  const peins=(el,x,sd,np)=>{const p=`<span class="pf bdc"><canvas class="mpgt" data-pleine="${++NPLEINE}"></canvas></span>`;el.innerHTML=SN?`<span class="msens ${sd}">${p}<span class="mcol"></span></span>`:p;
+    const cv=el.querySelector(".mpgt"),w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight;if(!w||!h)return;if(!Z)Z=moiPlace(w,h,N);
+    const q=(devicePixelRatio||1)*(parseFloat(getComputedStyle(el.closest(".wrap")||document.body).zoom)||1)*1.5;cv.width=w*q;cv.height=h*q;const k=cv.getContext("2d");k.setTransform(q,0,0,q,0,0);moiPage(k,Z,c,x,np,{c:sd==="sg"?"g":"d"});
+    // la colonne : les versets de la page, traduits / en phonétique (seulement ceux qui sont écrits), la taille du texte ajustée pour tenir
+    if(SN&&x&&x.P){const vs=[...new Set(x.li.flatMap(L_=>L_.it.map(it=>it.v)))].filter(v=>v>0&&x.P.T[v]).sort((a,b)=>a-b),D=x.D,tr=el.querySelector(".mcol");
+      tr.innerHTML=sct(c[x.s-1])+(!D?`<p>${t("err")}</p>`:vs.map(v=>{const y=D[v-1]||{};return`<p><b>${v}.</b> ${MO.mph&&y.ph?`<i>${esc(y.ph)}</i>`:""}${MO.mtr&&y.tx?`<span>${esc(y.tx)}</span>`:""}</p>`}).join(""));
+      let f=15;tr.style.fontSize=f+"px";while(tr.scrollHeight>tr.clientHeight+1&&f>6.5){f-=.5;tr.style.fontSize=f+"px"}}};
+  const PGS=[],ids=Object.keys(ECB).map(Number).filter(s=>Object.keys(ECB[s]).some(v=>v!=="0")).sort((a,b)=>a-b),cv0=d.querySelector(".mpgt");let p0=0;
+  // (les pages refaites — bordure changée — gardent leur image en attendant la nouvelle)
+  if(ids.length&&cv0&&!!cv0.closest(".msens")===!!SN)Z=moiPlace(cv0.parentNode.clientWidth,cv0.parentNode.clientHeight,N);
+  else{const vide=()=>{peins(d,{t:"مصحفي"},"sd");peins(g,{t:"بخطّ يدي"},"sg")};vide();moiPolices().then(()=>{if(d.isConnected&&!PGS.length)vide()})}
   {const t=d.closest(".mtome");if(t)t._suite=t._prec=()=>null}   // (grand livre encore vide : ses pages ne tournent pas au clic, v157)
-  const ids=Object.keys(ECB).map(Number).filter(s=>Object.keys(ECB[s]).some(v=>v!=="0")).sort((a,b)=>a-b);if(!ids.length)return;
+  if(!ids.length)return;
   // (v157) le grand livre de Mon mushaf (.mtome) : toutes les sourates commencées, dans l'ordre du Coran (1 → 114), comme un vrai
   // mushaf : la 1re page à droite (livre arabe), la suivante à gauche ; il s'ouvre sur la double page du dernier verset écrit, et
   // l'on ne tourne pas au-delà de la première ni de la dernière page. Le petit livre de la page Coran (.mpick) : au plus 6
   // sourates, et ses pages tournent en boucle (un aperçu)
   let dr=null;try{dr=JSON.parse(localStorage.getItem("nahja-ecrit-der")||"null")}catch(e){}
-  let c;try{c=await chap()}catch(e){return}
-  const px=d.querySelector(".px");if(!px||!px.isConnected)return;const W=px.clientWidth,H=px.clientHeight;if(!W||!H)return;
-  const PGS=[];let p0=0;
-  // (v156 : 9 lignes par page, l'écriture plus grande — à 15 lignes elle était trop petite pour être lue dans le livre)
-  for(const s of borne?ids:ids.slice(0,6)){let P,D=null;try{P=await moiMise(c,s,W,Math.min(W*.08,H/(9*2.3)),PL)}catch(e){continue}
+  try{c=await chap()}catch(e){return}
+  if(!d.isConnected||!Z)return;await moiPolices();
+  const LI=[];for(const s of borne?ids:ids.slice(0,6)){let P,D=null;try{P=await moiMise(c,s,Z.W,Z.fs,N,N-1)}catch(e){continue}
     if(SN)try{D=await sensSourate(s)}catch(e){}
     if(!d.isConnected)return;
-    if(dr&&+dr.s===s){const i=P.pages.findIndex(pp=>pp.some(L_=>L_.it.some(it=>it.v===+dr.v)));p0=PGS.length+Math.max(0,i)}
-    P.pages.forEach(pp=>PGS.push({s,P,pp,D}))}
-  if(!PGS.length)return;
-  const peins=(el,x,sd,np)=>{if(!x){el.innerHTML=vide("مصحفي",sd);bords(el);return}
-    // (v159) en tête : le nom et le numéro de la sourate ; sur ses pages suivantes, discrets (.suite)
-    const pr=x.P.pages[0]===x.pp;
-    el.innerHTML=sens(`<span class="pf bdc"><canvas class="bord" data-b=".075" data-i=".035"></canvas><span class="ph${pr?"":" suite"}"><span>${esc(titreS(c[x.s-1]))}</span><b>${nAr(x.s)}</b></span><span class="px"><canvas></canvas></span>${np?`<span class="lqn">${nPg(np)}</span>`:""}</span>`,sd);bords(el);   // (v172 : numéro de page, comme Lire le Coran)
-    // (netteté, v156 : la toile compte le zoom de la page — 125 % sur Mon mushaf — et 1,5 fois plus de points, car le livre 3D
-    // la redessine en perspective ; sans cela elle était agrandie, donc floue)
-    const zm=parseFloat(getComputedStyle(el.closest(".wrap")||document.body).zoom)||1,cv=el.querySelector(".px canvas"),q=(devicePixelRatio||1)*zm*1.5;cv.width=W*q;cv.height=H*q;const k=cv.getContext("2d");k.setTransform(q,0,0,q,0,0);
-    moiPeint(k,x.P,x.pp,0,0,"#22190f","#a8823a");
-    // la colonne : les versets de la page, traduits / en phonétique, la taille du texte ajustée pour tenir
-    if(SN){const vs=[...new Set(x.pp.flatMap(L_=>L_.it.map(it=>it.v)))].filter(v=>v>0&&x.P.T[v]).sort((a,b)=>a-b),D=x.D,tr=el.querySelector(".mcol");   // (seulement les versets écrits)
-      tr.innerHTML=sct(c[x.s-1])+(!D?`<p>${t("err")}</p>`:vs.map(v=>{const y=D[v-1]||{};return`<p><b>${v}.</b> ${MO.mph&&y.ph?`<i>${esc(y.ph)}</i>`:""}${MO.mtr&&y.tx?`<span>${esc(y.tx)}</span>`:""}</p>`}).join(""));
-      let f=15;tr.style.fontSize=f+"px";while(tr.scrollHeight>tr.clientHeight+1&&f>6.5){f-=.5;tr.style.fontSize=f+"px"}}};
-  // i = la page de droite de la double page ouverte (toujours paire : la 1re page est à droite) ; à gauche i+1 (vide au bout)
+    if(dr&&+dr.s===s){const i=P.pages.findIndex(pp=>pp.some(L_=>L_.it.some(it=>it.v===+dr.v)));p0=LI.length+Math.max(0,i)}
+    P.pages.forEach((li,n)=>LI.push({s,P,li,n,D}))}
+  if(!LI.length)return;PGS.push(...LI);
+  // i = la page de droite de la double page ouverte (toujours paire : la 1re page est à droite) ; à gauche i+1 (blanche au bout)
   let i=borne?p0-p0%2:0;const n=PGS.length,
-    dbl=()=>[el=>peins(el,PGS[i],"sd",i+1),el=>{if(PGS[i+1])peins(el,PGS[i+1],"sg",i+2);else{el.innerHTML=vide("","sg");bords(el)}}];
+    dbl=()=>[el=>peins(el,PGS[i],"sd",i+1),el=>peins(el,PGS[i+1],"sg",PGS[i+1]?i+2:0)];
   {const [a,b]=dbl();a(d);b(g)}
   if(borne){
     lv._suite=()=>{if(i+2>=n)return null;i+=2;return dbl()};   // (en avant : la double page d'après ; rien après la dernière)
     lv._prec=()=>{if(i<2)return null;i-=2;return dbl()}}       // (en arrière, v155 ; rien avant la première)
   else{const SU=[...PGS,null,null],m=k=>{const N=SU.length;return SU[((k%N)+N)%N]};let j=2;
-    lv._suite=()=>{const a=m(j),b=m(j+1);j+=2;return[el=>peins(el,a),el=>peins(el,b)]};
-    lv._prec=()=>{const a=m(j-4),b=m(j-3);j-=2;return[el=>peins(el,a),el=>peins(el,b)]}}}
-/* ----- lire le Coran : un seul mushaf, en livre (#mushaf/lire, #mushaf/lire/<sourate>) -----
-   Le mushaf s'ouvre à la sourate choisie (MS) ; ses pages tournent comme celles de Mon mushaf (feuille souple : bandes, ploie),
-   et le livre continue d'une sourate à l'autre. En haut, à tout moment : sourate précédente / suivante et le choix d'une sourate
-   (choixSourate) ; l'écriture (époque du Prophète ﷺ, Médine, Warsh), tajwid, diacritiques. Les pages portent la bordure, les
-   couleurs et le fond choisis (bordPerso, lien en bas). Mise en page (pagine) : les mots sont versés page après page, autant
-   qu'il en tient, mesurés dans une page cachée de même taille. Double page (une seule sous 640 px), page de droite d'abord. */
+    const p=(a,b)=>[el=>peins(el,a,"sd"),el=>peins(el,b,"sg")];
+    lv._suite=()=>{const x=p(m(j),m(j+1));j+=2;return x};
+    lv._prec=()=>{const x=p(m(j-4),m(j-3));j-=2;return x}}}
+/* ----- les 604 pages du mushaf de Médine (v315) -----
+   Le plan (mushaf-pages.json, fait pour « Réciter ») dit ce que porte chaque ligne de chaque page. Médine s'écrit avec la police de sa page (une par page, verses.quran.foundation) : les lettres et les lignes du mushaf imprimé.
+   Le tajwid en couleurs, le texte sans diacritiques, le coufique et Warsh s'écrivent avec les polices du site, sur les mêmes pages. Une page (.lq) : le papier, la bordure (toile .bord), le nom de la sourate et le juz en haut (.lqh),
+   les lignes (.lql), le cadre d'un titre (.lqt), la basmala (.lqb), le numéro dans sa fleur (.lqn) ; les pages 1 et 2 s'ouvrent dans un champ d'arabesques (.ouv). Tout est en cqw : une page garde son dessin à toutes les tailles. */
+const JUZP=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582],juzDe=n=>JUZP.filter(p=>p<=n).length;
+// L : les lignes de chaque page ; D : son premier verset
+const mPlan=()=>memo("plan604",()=>fetch("mushaf-pages.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(({p})=>({L:p,D:p.map(x=>x.split("|")[0].split(":").map(Number))})));
+const pageV=(D,s,a=1)=>{let x=0,y=D.length-1;while(x<y){const m=x+y+1>>1,[p,q]=D[m];if(p<s||p===s&&q<=a)x=m;else y=m-1}return x+1};   // la page du verset s:a
+// les lignes de la page n : {t:"#"} le cadre d'une sourate, {t:"="} la basmala, ou {c centrée, m : a un mot (w son rang dans le verset), n un numéro de verset, h un quart de hizb, s une prosternation}. g : le signe, dans la police de la page (avec le signe de pause « p » ;
+// vide si le mot est écrit dans le signe d'avant, « b ») ; nb : combien de mots a chaque verset
+const sgQ=i=>String.fromCharCode(i<97?0xFB51+i:0xFB72+i);
+function lignesP(c,{L,D},n){const[,em,l]=L[n-1].split("|"),nb=new Map();let[s,a]=D[n-1],w=0,i=0;
+  return{n,nb,em:em/100,l:l.split("/").map(t=>{if(t==="#"||t==="=")return{t,s};const m=[],ce=t[0]==="~";
+    for(const k of ce?t.slice(1):t){if(k==="p"){m[m.length-1].g+=sgQ(i++);continue}const x={k,s,a,g:k==="b"?"":sgQ(i++)};m.push(x);
+      if(k==="a"||k==="b"){x.k="a";x.w=w++;nb.set(s+":"+a,w)}else if(k==="n"){w=0;if(++a>c[s-1].verses_count){s++;a=1}}}
+    return{c:ce,m}})}}
+// la police d'une page (80 Ko) : le navigateur la garde
+const QCF=new Map(),qcf=n=>{if(!QCF.has(n))QCF.set(n,(async()=>{if(!("FontFace"in window))throw 0;const f=new FontFace("qcf"+n,`url(https://verses.quran.foundation/fonts/quran/hafs/v1/woff2/p${n}.woff2) format("woff2")`);await f.load();document.fonts.add(f)})().catch(e=>{QCF.delete(n);throw e}));return QCF.get(n)};
+// la police du site a son propre codage du soukoun, du petit rond muet et des tanwin : sans cette traduction, « قَالُوا۟ » finit par un gros rond noir
+const UTAN={"\u064B\u06E2":"\u064E","\u064C\u06E2":"\u064F","\u064D\u06E2":"\u0656","\u064B\u06ED":"\u0657","\u064C\u06ED":"\u065E","\u064D\u06ED":"\u0650"},USEUL={"\u0652":"\u06E1","\u06DF":"\u0652","\u06EB":"\u06EC","\u06E3":""};
+const uthm=t=>t.replace(/([\u064B-\u064D])(\u0651?)([\u06E2\u06ED])|[\u0652\u06DF\u06EB\u06E3]/g,(x,a,b,c)=>a?UTAN[a+c]+b+(a==="\u064D"===(c==="\u06ED")?c:""):USEUL[x]);
+// les mots d'un verset, comme le plan les compte : un signe tout seul va avec le mot d'avant ; ۞ et ۩ ont leur place à eux
+const nu=h=>h.replace(/<[^>]+>/g,""),motsP=h=>{const o=[];for(const w of h.replace(/[۞۩]/g," ").split(/\s+/))if(w){if(o.length&&!/[\u0621-\u064A\u066E-\u06D3]/.test(w))o[o.length-1]+=w;else o.push(w)}return o};
+let MES=null;const largT=(f,t)=>{(MES=MES||document.createElement("canvas").getContext("2d")).font="100px "+f;return MES.measureText(t).width/100};
+// l'écriture choisie : q, celle du mushaf imprimé
+const lqOpt=()=>{const anc=MT==="ancien",wr=MT==="warsh",tj=!!MO.tj&&!anc&&!wr,dia=MO.dia!==false;return{anc,wr,tj,dia,pts:!!MO.pts,q:!anc&&!wr&&!tj&&dia}};
+// les mots de chaque sourate sur chaque page (pour Warsh, qui ne compte pas les versets comme Hafs)
+const comptesP=(c,pl)=>pl.N||(pl.N=pl.L.map((x,i)=>{const o={};for(const[k,n]of lignesP(c,pl,i+1).nb){const s=k.split(":")[0];o[s]=(o[s]||0)+n}return o}));
+// les lignes de la page P, écrites avec une police du site (le mushaf ancien n'a pas de signes de pause) : {em la plus longue, cl, bas la basmala, L}
+async function texteP(c,pl,P,o){const F=o.anc&&!o.pts?'"Reem Kufi"':o.anc||o.wr?'"Amiri Quran"':'"UthmanicHafs"',hafs=!o.anc&&!o.wr,T={},SU=[...new Set(P.l.flatMap(x=>x.t?[]:x.m.map(m=>m.s)))];
+  for(const s of SU){const V=await(o.wr?mwarsh(s):o.tj?mtajw(s):mtexte(s)),f=hafs&&!V.some(x=>x.includes("\u06E1"))?uthm:x=>x;
+    T[s]=V.map(o.tj?x=>tjWords(x).map(w=>w.replace(/[۞۩]\s*/g,"")).filter(w=>nu(w).trim()).map(w=>o.dia?f(w):w.replace(MARQ,"")):hafs?x=>motsP(o.dia?f(x):x.replace(MARQ,"")).map(esc):x=>motsP(o.wr?x:o.pts?x.replace(/[\u06D6-\u06DC]/g,""):rasm(x)).map(esc))}
+  try{await Promise.race([document.fonts.load("30px "+F,"بسم الله"),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  const mot=h=>({h:`<span>${h}</span>`,l:largT(F,nu(h))}),num=t=>{const x=o.anc&&!o.pts?"⁝":hafs?nAr(t):"۝"+nAr(t);return{h:`<b>${x}</b>`,l:largT(F,x)*(hafs?1.4:1)}},E=hafs?.2:.24;
+  // le mot m du plan → le ou les mots du texte (un verset qui n'en a pas le même nombre : au plus près)
+  const du=m=>{const V=T[m.s][m.a-1]||[],h=P.nb.get(m.s+":"+m.a);return V.slice(Math.round(m.w*V.length/h),Math.round((m.w+1)*V.length/h)).map(mot)};
+  let L;
+  if(hafs)L=P.l.map(x=>x.t?x:{c:x.c,I:x.m.flatMap(m=>m.k==="a"?du(m):m.k==="n"?[num(m.a)]:o.dia?[{h:`<b>${m.k==="h"?"۞":"۩"}</b>`,l:largT(F,"۞")}]:[])});
+  else{   // les mots d'une sourate, versés sur ses lignes de la page, aussi pleines les unes que les autres
+    const B=[];for(const x of P.l){const d=B[B.length-1];if(x.t)B.push(x);else if(d&&d.m){d.m.push(...x.m);d.k++}else B.push({m:[...x.m],k:1})}
+    const flux=(V,s)=>{const W=s===1&&!V[0].join(" ").replace(MARQ,"").startsWith("بسم")?motsP(BASW).map(t=>({t})):[];V.forEach((v,i)=>v.forEach((t,j)=>W.push({t,f:j===v.length-1?i+1:0})));return W},
+      coupe=(W,x)=>{for(let d=0;d<6;d++)for(const i of[x-d,x+d])if(i>0&&i<=W.length&&W[i-1].f)return i;return x};
+    L=B.flatMap(b=>{if(b.t)return[b];const s=b.m[0].s;let I;
+      if(o.wr){const N=comptesP(c,pl),W=flux(T[s],s),q=N.reduce((t,x)=>t+(x[s]||0),0),a=N.slice(0,P.n-1).reduce((t,x)=>t+(x[s]||0),0),z=a+N[P.n-1][s],r=x=>x<=0?0:x>=q?W.length:coupe(W,Math.round(x/q*W.length));I=W.slice(r(a),r(z)).flatMap(x=>x.f?[mot(x.t),num(x.f)]:[mot(x.t)])}
+      else I=b.m.flatMap(m=>m.k==="a"?du(m):m.k==="n"?[num(m.a)]:[]);
+      const G=[];for(const x of I){const d=G[G.length-1];if(d&&x.h[1]==="b"){d.I.push(x);d.l+=x.l+E}else G.push({I:[x],l:x.l+E})}   // (un numéro ne quitte pas son mot)
+      const t=G.reduce((q,g)=>q+g.l,0)/b.k,R=Array.from({length:b.k},()=>({c:P.n<3,I:[]}));let x=0;for(const g of G){R[Math.min(b.k-1,Math.floor((x+g.l/2)/t))].I.push(...g.I);x+=g.l}return R})}
+  const B=o.wr?BASW:o.anc&&!o.pts?rasm(BASM):o.dia?hafs?uthm(BASM):BASM:BASM.replace(MARQ,"");
+  return{cl:hafs?"hafs"+(o.tj?" tjon":""):o.wr||o.pts?"amiri":"kuf",bas:`<span>${B.split(" ").join("</span> <span>")}</span>`,em:Math.max(6,...L.map(x=>x.t?0:x.I.reduce((t,i)=>t+i.l,0)+E*(x.I.length-1))),L:L.map(x=>x.t?x:{c:x.c,h:x.I.map(i=>i.h).join("")})}}
+// la page n en HTML ; cote : sa marge du dehors (« d » à droite du livre, « g » à gauche)
+async function lqPage(c,n,o=lqOpt(),cote=n%2?"d":"g"){const pl=await mPlan(),P=lignesP(c,pl,n);let Q=null;
+  if(o.q)Q=await Promise.race([Promise.all([qcf(n),P.l.some(x=>x.t==="=")?qcf(1):0]).then(()=>({cl:"q",em:P.em,bas:[0,1,2,3].map(i=>`<span>${sgQ(i)}</span>`).join(""),L:P.l.map(x=>x.t?x:{c:x.c,h:x.m.filter(m=>m.g).map(m=>m.k==="a"?`<span>${m.g}</span>`:`<b>${m.g}</b>`).join("")})}),()=>null),new Promise(r=>setTimeout(r,7000,null))]);
+  if(!Q)Q=await texteP(c,pl,P,o);   // (pas de réseau, une police qui tarde : la même page, avec celle du site ; data-sec le dit)
+  const ouv=n<3,s=(P.l[0].t?P.l[0]:P.l[0].m[0]).s,cc=c[s-1];
+  return`<div class="lq${ouv?" ouv":""}" data-n="${n}"${o.q&&Q.cl!=="q"?" data-sec":""}><canvas class="bord" data-c="${cote}"${ouv?" data-ouv":""}></canvas>${ouv?`<div class="lqc">${nomVec(s,1)}</div><div class="lqc b">${cc.revelation_place==="madinah"?"مدنية":"مكية"} · آياتها ${nAr(cc.verses_count)}</div>`:`<div class="lqh"><span>سورة ${esc(cc.name_arabic)}</span><span>الجزء ${nAr(juzDe(n))}</span></div>`}
+<div class="lqx ${Q.cl}" lang="ar"${Q.cl==="q"?` role="img" aria-label="Page ${n}"`:""} style="--em:${Q.em.toFixed(2)}${Q.cl==="q"?`;font-family:qcf${n}`:""}">${(ouv?Q.L.slice(1):Q.L).map(x=>x.t==="#"?`<div class="lql lqt">${nomVec(x.s,1)}</div>`:x.t?`<div class="lql lqb">${Q.bas}</div>`:`<div class="lql${x.c?" c":""}">${x.h}</div>`).join("")}</div><span class="lqn">${nPg(n)}</span></div>`}
+// ses versets, par sourate : [[s, [a…]]…]
+const versP=(c,pl,n)=>{const G=new Map();for(const k of lignesP(c,pl,n).nb.keys()){const[s,a]=k.split(":").map(Number);G.has(s)?G.get(s).push(a):G.set(s,[a])}return[...G]};
+// leur sens (traduction, phonétique : sensSourate), avec le nom de chaque sourate
+const sensP=async(c,n)=>{const pl=await mPlan();let h="";for(const[s,A]of versP(c,pl,n)){const D=await sensSourate(s);h+=sct(c[s-1])+A.map(v=>{const x=D[v-1]||{};return`<p><b>${v}.</b> ${MO.ph&&x.ph?`<i>${esc(x.ph)}</i>`:""}${MO.tr&&x.tx?`<span>${esc(x.tx)}</span>`:""}</p>`}).join("")}return h};
+const trSource=()=>{const n=MO.tr&&TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]];return n?`${L("Traduction","Translation")} : ${esc(n)}`:""};
+/* ----- lire le Coran : le mushaf, en livre (#mushaf/lire, #mushaf/lire/<sourate>, #mushaf/lire/<sourate>/<page>) -----
+   (v315) Les 604 pages du mushaf de Médine (lqPage), en double page (l'impaire à droite), une seule si la fenêtre est étroite. Écran large : à gauche la sourate, l'écriture et ses réglages ; le livre prend toute la hauteur. Sinon le livre, et les réglages dessous.
+   On tourne : flèches, clic sur une page (gauche = suivante), glisser du doigt, touches ← → ; la feuille est souple (bandes, ploie) et porte une copie des pages. Le livre s'ouvre à la sourate demandée, ou à la dernière page lue (MO.pg).
+   Traduction et phonétique : la page de gauche donne le sens de celle de droite, comme dans les mushafs bilingues ; sur une seule page, il est sous le livre. */
 // traduction et phonétique d'une sourate (Quran.com) : [{ph, tx}] par verset — Lire le Coran et Mon mushaf (v160)
 const sensSourate=s=>memo("sens"+s+ST.lang,async()=>{const id=await trId();let p=1,all=[];
   do{const r=await j(`/verses/by_chapter/${s}?words=true&word_fields=text_uthmani&language=${ST.lang}&per_page=50&page=${p}`+(id?`&translations=${id}`:""));all.push(...r.verses);p=r.pagination.next_page}while(p);
   return all.map(v=>({ph:v.words.filter(w=>w.char_type_name==="word").map(w=>w.transliteration&&w.transliteration.text).filter(Boolean).join(" "),tx:v.translations&&v.translations[0]?clean(v.translations[0].text):""}))});
 // (v171) en tête de chaque colonne traduite (lecteur, Mon mushaf) : le numéro et le nom de la sourate
 const sct=cc=>cc?`<p class="sct">${cc.id}. ${esc(cc.name_simple)}<small>${esc(cc.translated_name.name)}</small></p>`:"";
-let LIREP=null;   // (mLire refait : la sourate et la page où l'on était)
-function mLire(c){
-  if(!$("lvd"))son("livre");   // (v273) seulement en arrivant, pas quand la page se refait
-  app.innerHTML=`<div class="wrap mlire">${retour("quran",nv(1))}<h1>${L("Lire le Coran","Read the Quran")}</h1>
-    <div class="mbar">${fl("mp",-1,L("Sourate précédente","Previous surah"))}<span id="msw"></span>${fl("mn",1,L("Sourate suivante","Next surah"))}</div>
-    <div class="mtype" id="mtype">${MTY().map(x=>`<button data-t="${x[0]}"${x[0]===MT?' class="on"':""}><b>${x[1]}</b><small>${x[2]}</small></button>`).join("")}</div>
-    <div class="mbar" id="mops"></div><div class="mleg" id="mleg"></div>
-    <div class="lvw"><div class="lv lvq" id="lv"><p class="mu">…</p></div></div>
-    <div class="lvn">${fl("lvs",-1,L("Page suivante","Next page"))}<span id="lvi"></span>${fl("lvp",1,L("Page précédente","Previous page"))}</div>
-    <div class="lqtr" id="lqtr" hidden></div><p class="mu mnote" id="mno"></p><p class="lvo">${lienPerso()}</p></div>`;
-  const box=$("lv"),Wb=box.parentNode.clientWidth;if(!Wb)return;
-  // taille d'une page : proportions d'un mushaf (0,68), haute au plus comme l'écran
-  // (v159) traduction / phonétique DANS le livre (double page) : chaque page a l'arabe côté pli (--pa) et, côté bord, une colonne
-  // (--pc, KC × la page arabe) avec la traduction et la phonétique de ses versets, comme les mushafs bilingues ; --pw = la page entière.
-  // Sur une seule page (téléphone), elles restent sous le livre (#lqtr)
-  const un=Wb<640,KC=.8,sensVoulu=()=>!un&&(MO.tr||MO.ph)&&MT!=="warsh",SENS=sensVoulu(),
-    Wl=SENS?Math.min(innerWidth-48-ntPx,1900):Wb,   // (avec les colonnes, le livre prend toute la largeur de l'écran, pas celle du texte)
-    Hmax=Math.max(380,innerHeight-230),Wp=Math.floor(Math.min(un?Wb:Wl/2/(SENS?1+KC:1),Hmax*.68)),Hp=Math.floor(Wp/.68),Wc=SENS?Math.floor(Math.min(Wp*1.1,Wl/2-Wp)):0,   /* (la colonne prend la place qui reste, au plus 1,1 × la page arabe) */NB=16,
-    reduit=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  box.style.cssText=`--pw:${Wp+Wc}px;--pa:${Wp}px;--pc:${Wc}px;--ph:${Hp}px`;box.classList.toggle("sens",SENS);box.parentNode.classList.toggle("large",SENS);
-  const refait=()=>{LIREP={s:S,i};mLire(c)};   // (la page change de forme : on refait le livre, à la même double page)
-  const BORD=`<canvas class="bord" data-b=".075" data-i=".035"></canvas>`,BL=`<div class="lq">${BORD}</div>`;   // (une page blanche)
-  const opt=()=>{const anc=MT==="ancien",wr=MT==="warsh",tj=MO.tj&&MT==="medine";
-    return{anc,wr,tj,cl:anc?"rasm"+(MO.pts?" pts":""):wr?"warsh":"ar"+(tj?" tjon":"")}};
-  // (v173) le numéro de page compte depuis la 1re page du livre (al-Fātiḥa) jusqu'à la dernière (an-Nās) : la page n de la sourate s
-  // porte data-s, data-n ; son numéro (OFF(s) + n) est écrit dès que les pages des sourates d'avant sont comptées (numeros)
-  const PAGE=(o,corps,n,tete,fin,s=0)=>`<div class="lq"><div class="lqh">${tete}</div><div class="lqx ${o.cl}${fin?" fin":""}">${corps}</div>${BORD}<span class="lqn" data-s="${s}" data-n="${n}"></span></div>`;
-  // les mots d'un verset (HTML, couleurs du tajwid comprises) : on coupe aux espaces, chaque mot garde ses couleurs
-  const mots=h=>{const d=document.createElement("div");d.innerHTML=h;const W=[];let cur="";
-    const va=(n,cl)=>{for(const ch of n.childNodes){if(ch.nodeType===3){for(const p of ch.data.split(/(\s+)/)){if(!p)continue;if(/^\s+$/.test(p)){if(cur){W.push(cur);cur=""}}else cur+=cl?`<span class="${cl}">${esc(p)}</span>`:esc(p)}}
-      else if(ch.nodeType===1)va(ch,ch.getAttribute("class")||cl)}};
-    va(d,"");if(cur)W.push(cur);return W};
-  // une sourate en pages (HTML de chaque page)
-  const mkMes=()=>{const m=document.createElement("div");m.className="lqm";m.style.cssText=`width:${Wp}px;height:${Hp}px`;return m};   // (une page cachée par mesure : le comptage en arrière-plan a la sienne)
-  const pagine=async(s,nb)=>{const o=opt(),cc=c[s-1],v=await(o.wr?mwarsh(s):o.tj?mtajw(s):mtexte(s)),dia=x=>MO.dia?x:x.replace(MARQ,""),T=[];
-    T.push(`<div class="lqt"><span>${nomVec(s,1)}</span></div>`);
-    if(o.anc){const tx=x=>MO.pts?x:rasm(x),sep=` <span class="vsep" aria-hidden="true">⁝</span>`;
-      const B=s!==1&&s!==9?1:0;(B?[BASM]:[]).concat(v).forEach((x,k)=>{const W=tx(x).split(/\s+/).filter(Boolean).map(esc);if(!W.length)return;W[W.length-1]+=k<B?sep:sep.replace("<span",`<span data-v="${k+1-B}"`);T.push(...W)})}
-    else{if(s!==1&&s!==9)T.push(`<p class="lqb">${esc(dia(o.wr?BASW:BASM))}</p>`);
-      v.forEach((x,i)=>{const W=mots(o.tj?dia(tjHTML(x)):esc(dia(x)));if(!W.length)return;W[W.length-1]+=`&nbsp;<span class="vn" data-v="${i+1}"><span>${nAr(i+1)}</span></span>`;T.push(...W)})}
-    try{await document.fonts.load(`30px ${o.anc&&!MO.pts?'"Reem Kufi"':o.wr||o.anc?'"Amiri Quran"':'"UthmanicHafs"'}`,v.slice(0,3).join(" "))}catch(e){}
-    if(!box.isConnected)return[];
-    const mes=mkMes();document.body.appendChild(mes);mes.innerHTML=PAGE(o,"",1,"",1);const X=mes.querySelector(".lqx");
-    const tient=(a,n)=>{X.innerHTML=T.slice(a,a+n).join(" ");return X.scrollHeight<=X.clientHeight+1};
-    // (on part du nombre de mots de la page d'avant, on avance ou recule par pas qui doublent, puis on resserre : peu de mesures)
-    const P=[];let a=0,g=60;
-    while(a<T.length){const R=T.length-a;let lo,hi=null;
-      if(tient(a,Math.min(g,R))){lo=Math.min(g,R);if(lo===R)hi=R;let st=8;while(hi===null){const n=Math.min(lo+st,R);if(tient(a,n)){lo=n;if(n===R)hi=n;st*=2}else hi=n}}
-      else{hi=Math.min(g,R);lo=Math.max(1,hi-8);let st=8;while(lo>1&&!tient(a,lo)){hi=lo;st*=2;lo=Math.max(1,lo-st)}}
-      while(hi-lo>1){const m=(lo+hi)>>1;if(tient(a,m))lo=m;else hi=m}
-      P.push(T.slice(a,a+lo).join(" "));a+=lo;g=lo}
-    mes.remove();NBP.n[s]=P.length;nbSave();if(nb)return P.length;
-    const H=P.map((h,n)=>PAGE(o,h,n+1,n?cc.name_arabic:"",n===P.length-1,s));if(!SENS)return H;
-    let D=null;try{D=await sensDe(s)}catch(e){}
-    try{await document.fonts.load(`15px ${ST.police==="pixel"?'"Nahja Pixel"':"Fraunces"}`)}catch(e){}   // (mesurée avec sa vraie police, sinon la taille sortait trop petite)
-    return H.map((h,n)=>{const sd=n%2?"sg":"sd";return h.replace('<div class="lq">',`<div class="lq ${sd}">`)+colonne(D,versetsDe(H,n,cc.verses_count),sd,cc)})};
-  // la colonne d'une page : ses versets, la phonétique en italique puis la traduction ; la taille baisse jusqu'à ce que tout tienne
-  const mesC=document.createElement("div");mesC.className="lqs";mesC.style.cssText=`--pc:${Wc}px;left:-9999px;top:0;bottom:auto;visibility:hidden;width:${Wc}px;height:${Hp}px`;
-  const colonne=(D,vs,sd,cc)=>{const h=sct(cc)+(!D?`<p class="mu">${t("err")}</p>`:vs.map(v=>{const x=D[v-1]||{};return`<p><b>${v}.</b> ${MO.ph&&x.ph?`<i>${esc(x.ph)}</i>`:""}${MO.tr&&x.tx?`<span>${esc(x.tx)}</span>`:""}</p>`}).join(""));
-    let f=15;mesC.className="lqs "+sd;mesC.innerHTML=h;mesC.style.fontSize=f+"px";document.body.appendChild(mesC);
-    while(mesC.scrollHeight>mesC.clientHeight+1&&f>7){f-=.5;mesC.style.fontSize=f+"px"}mesC.remove();
-    return`<div class="lqs ${sd}" style="font-size:${f}px">${h}</div>`};
-  let CA={};const pagesDe=s=>CA[s]||(CA[s]=pagine(s).catch(e=>{delete CA[s];throw e}));
-  // (v173) le nombre de pages de chaque sourate, pour cette mise en page (taille, écriture, diacritiques), gardé dans localStorage
-  // « nahja-npages » ; ce qui manque est compté en arrière-plan, de la 1re sourate à la 114e, sans gêner la lecture
-  const SIG=[Wp,Hp,opt().cl,MO.dia?1:0].join("|");
-  let NBP={sig:SIG,n:{}};try{const x=JSON.parse(localStorage.getItem("nahja-npages")||"null");if(x&&x.sig===SIG)NBP=x}catch(e){}
-  let nbT=0;function nbSave(){clearTimeout(nbT);nbT=setTimeout(()=>{try{localStorage.setItem("nahja-npages",JSON.stringify(NBP))}catch(e){}},400)}
-  const OFF=s=>{let o=0;for(let t=1;t<s;t++){if(!NBP.n[t])return null;o+=NBP.n[t]}return o};
-  const numeros=()=>box.querySelectorAll(".lqn[data-s]").forEach(e=>{const s=+e.dataset.s;if(!s)return;const o=OFF(s),t=o==null?"":nPg(o+ +e.dataset.n);if(e.textContent!==t)e.textContent=t});
-  new MutationObserver(numeros).observe(box,{childList:true,subtree:true});
-  (async()=>{for(let s=1;s<=114;s++){if(!box.isConnected)return;if(NBP.n[s])continue;
-    try{await pagine(s,1)}catch(e){return}numeros();await new Promise(r=>setTimeout(r,40))}})();
-  // l'état : la sourate S, ses pages P, la page de droite i (paire en double page)
-  let S=MS,P=[],i=0,occ=false;
-  // une page blanche (fin de sourate) : avec les colonnes, son cadre est du bon côté (gauche : cadre côté pli, à droite) — v160
-  const BLs=sd=>SENS?`<div class="lq ${sd}">${BORD}</div>`:BL;
-  const pose=(el,h)=>{if(!el)return;const x=h||BLs(el.id==="lvg"?"sg":"sd");if(el._h===x)return;el._h=x;el.innerHTML=x;el.querySelectorAll("canvas.bord").forEach(bordToile)};
-  box.innerHTML=un?`<div class="lvp" id="lvd"></div>`:`<div class="lvp" id="lvg"></div><div class="lvp" id="lvd"></div>`;
-  const maj=()=>{MS=S;msave();mHash("lire");const cc=c[S-1],a=i+1,b=un?a:Math.min(P.length,i+2);
-    $("msw").innerHTML=surBtn(cc);$("msur").onclick=()=>choixSourate(go);
-    $("lvi").innerHTML=`<span class="ar">${cc.name_arabic}</span>${L("page","page")} ${a===b?a:a+"–"+b} / ${P.length}`;
-    $("mp").disabled=S<=1;$("mn").disabled=S>=114;$("lvs").disabled=i+(un?1:2)>=P.length&&S>=114;$("lvp").disabled=i<=0&&S<=1;sens()};
-  // traduction et phonétique (MO.tr, MO.ph), sous le livre : une colonne par page visible (page de droite à droite), verset par
-  // verset, comme les mushafs bilingues. Les versets d'une page : ceux dont le numéro y est, et celui qui y commence sans finir
-  const vmx=h=>{let m=0;(h||"").replace(/data-v="(\d+)"/g,(_,x)=>{m=Math.max(m,+x)});return m};
-  const versetsDe=(PP,n,nb)=>{const h=PP[n];if(!h)return[];let d=1;for(let k=n-1;k>=0;k--){const m=vmx(PP[k]);if(m){d=m+1;break}}
-    const m=vmx(h),fin=/data-v="\d+"[^>]*>(<span>[^<]*<\/span>)?[^<]*<\/span>\s*$/.test(h.trim()),a=m&&fin?m:Math.min(nb,Math.max(m,d-1)+1);
-    return a>=d?Array.from({length:a-d+1},(_,k)=>d+k):[]};
-  const versets=n=>versetsDe(P,n,c[S-1].verses_count);
-  const sensDe=sensSourate;
-  const credit=()=>MO.tr&&TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]]?`<p class="mu lqts">${L("Traduction","Translation")} : ${esc(TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]])} · Quran.com</p>`:"";
-  const sens=async()=>{const z=$("lqtr");if(!z)return;
-    if(SENS){z.className="lqtr cr";z.innerHTML=credit();z.hidden=!z.innerHTML;return}   // (dans le livre : ici, seulement la source)
-    const vu=(MO.tr||MO.ph)&&MT!=="warsh";z.hidden=!vu;if(!vu)return;
-    const s=S,pg=un?[i]:[i,i+1],tok=z.dataset.t=s+":"+i+":"+!!MO.tr+!!MO.ph;let D;
-    if(!z.innerHTML)z.innerHTML=`<p class="mu">…</p>`;
-    try{D=await sensDe(s)}catch(e){if(z.dataset.t===tok)z.innerHTML=`<p class="mu">${t("err")}</p>`;return}
-    if(z.dataset.t!==tok)return;
-    z.innerHTML=pg.map(n=>`<div class="lqtc">${versets(n).map(v=>{const x=D[v-1]||{};return`<p><b>${v}.</b> ${MO.ph&&x.ph?`<i>${esc(x.ph)}</i>`:""}${MO.tr&&x.tx?`<span>${esc(x.tx)}</span>`:""}</p>`}).join("")}</div>`).join("")+
-      (MO.tr&&TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]]?`<p class="mu lqts">${L("Traduction","Translation")} : ${esc(TRNOM[(LG.find(x=>x[0]===ST.lang)||[])[2]])} · Quran.com</p>`:"")};
-  const montre=()=>{pose($("lvd"),P[i]);if(!un)pose($("lvg"),P[i+1]);maj()};
-  // une feuille qui tourne : av = vers la suite (la page de gauche passe à droite) ; recto, verso : le HTML de ses deux pages,
-  // copié dans chaque bande (chacune en montre sa part) ; la bordure est peinte une fois par face, puis recopiée
-  const vue=(h,j,sd)=>`<div class="bcl" style="width:calc(${NB} * (100% - 2px));left:calc(1px - ${j} * (100% - 2px))">${h||BLs(sd)}</div>`;
-  // (v160) on tourne sans attendre : l'état (i) avance tout de suite, plusieurs feuilles peuvent être en l'air ; chacune, posée, montre
-  // sa page ; la dernière posée remet les deux pages d'aplomb (montre0)
-  let vol=0;const montre0=()=>{pose($("lvd"),P[i]);if(!un)pose($("lvg"),P[i+1])};
-  const feuille=(av,hr,hv,fin)=>{vol++;son(av?"page":"page-retour");const f=document.createElement("div");f.className="lvf lvh "+(av?"av":"ar");
-    f.innerHTML=bandes(NB,av?"d":"g",()=>"",()=>"",k=>vue(hr,av?NB-1-k:k,av?"sg":"sd"),k=>vue(hv,av?k:NB-1-k,av?"sd":"sg"));box.appendChild(f);
-    for(const sel of[".bf canvas.bord",".bb canvas.bord"]){const Q=[...f.querySelectorAll(sel)];if(!Q.length)continue;bordToile(Q[0]);
-      for(const q of Q.slice(1)){q.width=Q[0].width;q.height=Q[0].height;try{q.getContext("2d").drawImage(Q[0],0,0)}catch(e){}}}
-    ploie(f.firstElementChild,av?1:-1,0,reduit?1:1200,0,null).then(()=>{vol--;if(vol)fin();else montre0();depose(f)})};
-  const glisse=d=>{const e=$("lvd");if(e&&e.animate)e.animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"})};
-  // la sourate s, ouverte à sa première page (ou à la dernière : fin)
-  const go=async(s,fin)=>{s=borne(s,1,114);occ=true;let Q;if(!CA[s])$("lvi").textContent=L("Mise en page…","Laying out…");try{Q=await pagesDe(s)}catch(e){occ=false;if(box.isConnected)box.innerHTML=`<p class="mu">${t("err")}</p>`;return}
-    if(!box.isConnected)return;S=s;P=Q;i=fin?(un?P.length-1:(P.length-1)&~1):0;
-    if(LIREP&&LIREP.s===s){i=Math.min(P.length-1,LIREP.i);if(!un)i&=~1}LIREP=null;   // (livre refait : même double page)
-    occ=false;montre();glisse(fin?1:-1)};
-  const suiv=async()=>{if(occ||!P.length)return;
-    if(un){if(i+1<P.length){i++;montre();glisse(-1)}else if(S<114)go(S+1);return}
-    if(i+2<P.length){const r=P[i+1],v=P[i+2];i+=2;pose($("lvg"),P[i+1]);feuille(true,r,v,()=>pose($("lvd"),v));maj();return}
-    if(S>=114)return;occ=true;let Q;try{Q=await pagesDe(S+1)}catch(e){occ=false;return}occ=false;
-    if(!box.isConnected)return;const hr=P[i+1];S++;P=Q;i=0;const v=P[0];pose($("lvg"),P[1]);feuille(true,hr,v,()=>pose($("lvd"),v));maj()};
-  const prec=async()=>{if(occ||!P.length)return;
-    if(un){if(i>0){i--;montre();glisse(1)}else if(S>1)go(S-1,1);return}
-    if(i>=2){const r=P[i],v=P[i-1];i-=2;pose($("lvd"),P[i]);feuille(false,r,v,()=>pose($("lvg"),v));maj();return}
-    if(S<=1)return;occ=true;let Q;try{Q=await pagesDe(S-1)}catch(e){occ=false;return}occ=false;
-    if(!box.isConnected)return;const hr=P[i];S--;P=Q;i=(P.length-1)&~1;const v=P[i+1];pose($("lvd"),P[i]);feuille(false,hr,v,()=>pose($("lvg"),v));maj()};
-  // l'écriture et ses réglages : on refait la mise en page de la sourate ouverte
-  const reglages=()=>{const o=opt();
-    app.querySelectorAll("#mtype button").forEach(b=>b.classList.toggle("on",b.dataset.t===MT));
-    $("mops").innerHTML=o.anc?tgl("opts",MO.pts,L("Points et voyelles","Dots and vowels"))
-      :tgl("otj",o.tj,coursNom("tajwid","Tajwid"),o.wr?L("Le tajwid en couleur n’existe que pour Hafs (Médine)","Colour tajwid is only available for Hafs (Madinah)"):"")+tgl("odia",MO.dia,L("Diacritiques","Diacritics"));
-    {const h=o.wr?L("La traduction suit la numérotation de Hafs : choisissez Médine","The translation follows Hafs numbering: choose Madinah"):"";
-     $("mops").innerHTML+=tgl("otr",MO.tr&&!o.wr,L("Traduction","Translation"),h)+tgl("oph",MO.ph&&!o.wr,coursNom("phonetique",L("Phonétique","Transliteration")),h)}
+// pg : la page demandée ; -1 : la première de la sourate ; 0 : là où l'on en était
+async function mLire(c,pg=0){
+  son("livre");
+  app.innerHTML=`<div class="wrap mlire">${retour("quran",nv(1))}<h1>${L("Lire le Coran","Read the Quran")}</h1><div class="lir">
+    <div class="lirt"><div class="mbar">${fl("mp",-1,L("Sourate précédente","Previous surah"))}<span id="msw">${surBtn(c[MS-1])}</span>${fl("mn",1,L("Sourate suivante","Next surah"))}</div><p id="lvi"></p></div>
+    <div class="lirl">${fl("lvs",-1,L("Page suivante","Next page"))}<div class="lvw"><div class="lv lvq" id="lv"></div></div>${fl("lvp",1,L("Page précédente","Previous page"))}<div class="lqtr" id="lqtr" hidden></div></div>
+    <div class="liro"><div class="mtype" id="mtype">${MTY().map(x=>`<button data-t="${x[0]}" title="${esc(x[2])}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join("")}</div>
+      <div class="mbar" id="mops"></div><div class="mleg" id="mleg"></div>${lienPerso()}<p class="mu mnote" id="mno"></p></div></div></div>`;
+  try{localStorage.removeItem("nahja-npages")}catch(e){}   // (v315 : les pages ne se comptent plus, ce sont celles du mushaf)
+  const R=app.querySelector(".mlire"),box=$("lv"),NB=12,reduit=matchMedia("(prefers-reduced-motion:reduce)").matches,erreur=`<div class="lq">${BORDC}<p class="lqe">${t("err")}</p></div>`;
+  let pl,un=null,Wp=0,S=MS,i=1,occ=true,vol=0,tour=0,CA=new Map();
+  // SENS : la page de gauche est la traduction de celle de droite ; on avance alors d'une page à la fois
+  const SENS=()=>!un&&!!(MO.tr||MO.ph)&&MT!=="warsh",pas=()=>un||SENS()?1:2,fin=()=>pas()===2?603:604,norme=n=>{n=borne(n,1,604);return pas()===2&&n%2===0?n-1:n};
+  const garde=(k,f)=>{if(!CA.has(k))CA.set(k,f().catch(e=>{CA.delete(k);throw e}));return CA.get(k)},page=n=>garde(n,()=>lqPage(c,n,lqOpt(),SENS()?"d":undefined).then(h=>{if(h.includes(" data-sec")){const C=CA;setTimeout(()=>C.delete(n),2e4)}return h}));   // (data-sec : sa police n'est pas venue ; on réessaiera)
+  // la page traduite : la taille du texte baisse jusqu'à ce que tout tienne (11 px au moins ; après, elle défile)
+  const trad=n=>garde("s"+n,async()=>{const h=await sensP(c,n);try{await document.fonts.load(`15px ${ST.police==="pixel"?'"Nahja Pixel"':"Fraunces"}`)}catch(e){}
+    const m=document.createElement("div"),ht=f=>`<div class="lq"><canvas class="bord" data-c="g"></canvas><div class="lqh l">${trSource()}</div><div class="lqs" style="font-size:${(f/Wp*100).toFixed(3)}cqw">${h}</div></div>`;let f=Math.min(18,Wp*.042);m.className="lqm";document.body.append(m);
+    for(;;){m.innerHTML=ht(f);const z=m.querySelector(".lqs");if(z.scrollHeight<=z.clientHeight+1||f<=11)break;f-=.5}m.remove();return ht(f)});
+  const D=page,G=n=>SENS()?trad(n):page(n+1);
+  const pose=(el,h)=>{if(!el||el._h===h)return;el._h=h;el.innerHTML=h;bordToiles(el)};
+  const ici=()=>box.isConnected&&view==="mushaf",sour=n=>versP(c,pl,n).map(x=>x[0]);
+  const glisse=d=>{const e=$("lvd");if(e&&e.animate&&!reduit)e.animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"})};
+  // les deux pages ouvertes (d : d'où elles arrivent, sur une seule page)
+  const montre=async d=>{const z=++tour;occ=true;let H;try{H=await Promise.all(un?[D(i)]:[D(i),G(i)])}catch(e){if(z===tour&&ici()){occ=false;pose($("lvd"),erreur)}return}
+    if(z!==tour||!ici())return;occ=false;pose($("lvd"),H[0]);if(!un)pose($("lvg"),H[1]);if(d&&un)glisse(d);maj()};
+  // une feuille qui tourne : av = vers la suite (la page de gauche passe à droite) ; hr, hv : le HTML de ses deux faces, copié dans chaque bande (chacune en montre sa part) ; la bordure est peinte une fois par face, et chaque bande n'en garde que sa part (24 toiles entières pèseraient lourd).
+  // Plusieurs feuilles peuvent être en l'air ; chacune, posée, montre sa page ; la dernière remet les deux pages d'aplomb
+  const vue=(h,j)=>`<div class="bcl" data-j="${j}" style="width:calc(${NB} * (100% - 2px));left:calc(1px - ${j} * (100% - 2px))">${h}</div>`;
+  const feuille=(av,hr,hv)=>{vol++;son(av?"page":"page-retour");const f=document.createElement("div");f.className="lvf lvh "+(av?"av":"ar");
+    f.innerHTML=bandes(NB,av?"d":"g",()=>"",()=>"",k=>vue(hr,av?NB-1-k:k),k=>vue(hv,av?k:NB-1-k));box.appendChild(f);
+    for(const sel of[".bf canvas.bord",".bb canvas.bord"]){const Q=[...f.querySelectorAll(sel)];if(!Q.length)continue;bordToile(Q[0]);const W=Q[0].width,H=Q[0].height,T=document.createElement("canvas");T.width=W;T.height=H;if(!W||!H)continue;T.getContext("2d").drawImage(Q[0],0,0);
+      for(const q of Q){const j=+q.closest(".bcl").dataset.j,x=Math.max(0,Math.floor(j*W/NB)-2),w=Math.min(W,Math.ceil((j+1)*W/NB)+2)-x;q.width=w;q.height=H;q.style.cssText=`left:${x/W*100}%;right:auto;width:${w/W*100}%`;q.getContext("2d").drawImage(T,x,0,w,H,0,0,w,H)}}
+    ploie(f.firstElementChild,av?1:-1,0,reduit?1:1200,0,null).then(async()=>{vol--;if(vol)pose($(av?"lvd":"lvg"),hv);else{const n=i,H=await Promise.all([D(n),G(n)]).catch(()=>null);if(H&&n===i&&!vol&&!un){pose($("lvd"),H[0]);pose($("lvg"),H[1])}}depose(f)})};
+  const tourne=async av=>{const n=i+(av?pas():-pas());if(occ||n<1||n>fin())return;const z=++tour;occ=true;let H;try{H=await Promise.all(un?[D(n)]:av?[G(i),D(n),G(n)]:[D(i),G(n),D(n)])}catch(e){if(z===tour)occ=false;return}
+    if(z!==tour||!ici())return;occ=false;i=n;if(un){pose($("lvd"),H[0]);glisse(av?-1:1)}else{pose($(av?"lvg":"lvd"),H[2]);feuille(av,H[0],H[1])}maj()};
+  // la sourate s, à sa première page
+  const va=s=>{S=MS=borne(s,1,114);const n=norme(pageV(pl.D,S)),d=n>i?-1:1;if(n===i&&!occ)return maj();i=n;montre(d)};
+  const maj=()=>{const V=(pas()===2?[i,i+1]:[i]).flatMap(sour);box.style.setProperty("--eg",((604-i)/100).toFixed(1)+"px");box.style.setProperty("--ed",(i/100).toFixed(1)+"px");if(!V.includes(S))S=V[0];MS=S;MO.pg=i;msave();mHash("lire",i);
+    $("msw").innerHTML=surBtn(c[S-1]);$("msur").onclick=()=>choixSourate(va);$("lvi").textContent=`${L("Page","Page")} ${nPg(i)}${pas()===2?"–"+nPg(i+1):""} · ${L("Juz","Juz")} ${nPg(juzDe(i))}`;
+    $("mp").disabled=S<=1;$("mn").disabled=S>=114;$("lvs").disabled=i+pas()>fin();$("lvp").disabled=i<=1;dessous();
+    for(const n of[i+pas(),i-pas()])if(n>0&&n<=fin()){D(n).catch(()=>{});if(!un)G(n).catch(()=>{})}};   // (les pages voisines se préparent)
+  // une seule page : le sens de ses versets, sous le livre
+  const dessous=async()=>{const z=$("lqtr"),n=i,vu=un&&(MO.tr||MO.ph)&&MT!=="warsh";z.hidden=!vu;if(!vu)return;if(!z.innerHTML)z.innerHTML=`<p class="mu">…</p>`;let h;try{h=await sensP(c,n)}catch(e){h=`<p class="mu">${t("err")}</p>`}
+    if(n===i&&ici())z.innerHTML=`<div class="lqtc">${h}</div>${trSource()?`<p class="mu lqts">${trSource()} · Quran.com</p>`:""}`};
+  // l'écriture et ses réglages
+  const refait=()=>{CA=new Map();i=norme(i);reglages();montre()};
+  const reglages=()=>{const o=lqOpt(),h=o.wr?L("La traduction suit la numérotation de Hafs : choisissez Médine","The translation follows Hafs numbering: choose Madinah"):"";
+    R.querySelectorAll("#mtype button").forEach(b=>{b.classList.toggle("on",b.dataset.t===MT);b.setAttribute("aria-pressed",b.dataset.t===MT)});
+    $("mops").innerHTML=(o.anc?tgl("opts",MO.pts,L("Points et voyelles","Dots and vowels"))
+      :tgl("otj",o.tj,coursNom("tajwid","Tajwid"),o.wr?L("Le tajwid en couleur n’existe que pour Hafs (Médine)","Colour tajwid is only available for Hafs (Madinah)"):"")+(o.wr?"":tgl("odia",MO.dia,L("Diacritiques","Diacritics"))))
+      +tgl("otr",MO.tr&&!o.wr,L("Traduction","Translation"),h)+tgl("oph",MO.ph&&!o.wr,coursNom("phonetique",L("Phonétique","Transliteration")),h);
     $("mleg").innerHTML=o.tj?[1,2,3,4,5,6,7,8].map(n=>{const[tt,x]=rl(n);return`<span title="${esc(tt+" : "+x)}"><i class="dot" style="background:var(--c${n})"></i>${esc(tt.replace(/\s*\(.*\)\s*$/,""))}</span>`}).join(""):"";
-    $("mno").textContent=o.anc?L("Écriture coufique, la plus proche des premiers mushafs (1er–3e siècle de l’hégire) : texte de Hafs sans les points ni les voyelles, ajoutés plus tard. Aucune police libre ne reproduit le style hijazi exact.","Kufic script, the closest to the first mushafs (1st–3rd Islamic century): the Hafs text without dots or vowels, added later. No free font reproduces the exact Hijazi style.")
+    $("mno").textContent=o.anc?L("Écriture coufique, la plus proche des premiers mushafs : le texte de Hafs, sans les points ni les voyelles, ajoutés plus tard.","Kufic script, the closest to the first mushafs: the Hafs text, without the dots and vowels added later.")
       :o.wr?L("Lecture de Warsh ʿan Nafiʿ, lue en Afrique du Nord et de l’Ouest. Texte : quran-api (fawazahmed0).","Warsh ʿan Nafiʿ reading, used in North and West Africa. Text: quran-api (fawazahmed0).")
-      :L("Lecture de Hafs ʿan ʿAsim, en écriture ʿuthmani du mushaf de Médine. Texte : Quran.com.","Hafs ʿan ʿAsim reading, in the ʿUthmani script of the Madinah mushaf. Text: Quran.com.");
-    const sw=(id,key)=>{const b=$(id);if(b)b.onclick=()=>{MO[key]=!MO[key];msave();CA={};reglages();go(S)}};sw("opts","pts");sw("otj","tj");sw("odia","dia");
-    for(const[id,key]of[["otr","tr"],["oph","ph"]]){const b=$(id);if(b)b.onclick=()=>{MO[key]=!MO[key];msave();if(SENS||sensVoulu())return refait();b.classList.toggle("on",!!MO[key]);b.setAttribute("aria-checked",!!MO[key]);sens()}}};
-  $("mtype").onclick=e=>{const b=e.target.closest("[data-t]");if(b&&b.dataset.t!==MT){MT=b.dataset.t;msave();if(sensVoulu()!==SENS)return refait();CA={};reglages();go(S)}};
-  $("mp").onclick=()=>{if(!occ)go(S-1)};$("mn").onclick=()=>{if(!occ)go(S+1)};
-  $("lvs").onclick=suiv;$("lvp").onclick=prec;LV={suiv,prec};
+      :L("Lecture de Hafs ʿan ʿAsim. Pages du mushaf de Médine (Complexe du Roi Fahd), par Quran.com.","Hafs ʿan ʿAsim reading. Pages of the Madinah mushaf (King Fahd Complex), from Quran.com.");
+    for(const[id,k]of[["opts","pts"],["otj","tj"],["odia","dia"],["otr","tr"],["oph","ph"]]){const b=$(id);if(b)b.onclick=()=>{MO[k]=!MO[k];msave();refait()}}};
+  $("mtype").onclick=e=>{const b=e.target.closest("[data-t]");if(b&&b.dataset.t!==MT){MT=b.dataset.t;msave();refait()}};
+  $("mp").onclick=()=>{if(pl)va(S-1)};$("mn").onclick=()=>{if(pl)va(S+1)};
+  // la place : écran large, le livre prend la hauteur qui reste sous la barre ; deux pages si elles restent assez grandes
+  const taille=()=>{if(!box.isConnected){removeEventListener("resize",taille);return}const W0=R.clientWidth||innerWidth,lg=W0>=860&&innerHeight<W0*.95,Z=R.querySelector(".lir");R.classList.toggle("lg",lg);
+    const H=lg?Math.max(360,innerHeight-Z.getBoundingClientRect().top-scrollY-12):Math.max(420,innerHeight-130),W=(box.parentNode.clientWidth||W0-40)-14,l=n=>Math.floor(Math.min(W/n,H*.68)),u=l(2)<l(1)*.78&&l(2)<420,w=l(u?1:2);R.style.setProperty("--lih",Math.floor(H)+"px");
+    if(u===un&&w===Wp)return;const neuf=u!==un;un=u;Wp=w;for(const[k,v]of[["--pw",w],["--ph",Math.round(w/.68)]])document.documentElement.style.setProperty(k,v+"px");
+    if(neuf){box.classList.toggle("un",un);box.innerHTML=(un?["lvd"]:["lvg","lvd"]).map(x=>`<div class="lvp" id="${x}"><div class="lq">${BORDC.replace(">",` data-c="${x[2]}">`)}</div></div>`).join("");CA=new Map()}
+    bordToiles(box);if(!pl)return;if(neuf){i=norme(i);montre()}else if(SENS()){for(const k of[...CA.keys()])if(k[0]==="s")CA.delete(k);montre()}};
+  taille();addEventListener("resize",taille);reglages();
+  const suiv=()=>tourne(true),prec=()=>tourne(false);$("lvs").onclick=suiv;$("lvp").onclick=prec;LV={suiv,prec,repeint:()=>{if(SENS()){CA=new Map();montre()}}};
   // clic (gauche = suivante, droite = précédente) ou glisser du doigt (vers la droite = suivante)
   let x0=null;box.onpointerdown=e=>{x0=e.clientX};
-  box.onpointerup=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;
-    if(dx>40)suiv();else if(dx<-40)prec();else if(Math.abs(dx)<8){const r=box.getBoundingClientRect();(e.clientX<r.left+r.width/2?suiv:prec)()}};
-  reglages();go(S);
-  // (les sourates voisines se mettent en page d'avance, sans bloquer)
-  setTimeout(()=>{if(box.isConnected){if(S<114)pagesDe(S+1).catch(()=>{});if(S>1)pagesDe(S-1).catch(()=>{})}},1500);
+  box.onpointerup=e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(dx>40)suiv();else if(dx<-40)prec();else if(Math.abs(dx)<8){const r=box.getBoundingClientRect();(e.clientX<r.left+r.width/2?suiv:prec)()}};
+  try{pl=await mPlan()}catch(e){if(ici())pose($("lvd"),erreur);return}
+  if(!ici())return;const n0=MO.pg&&MO.pg<=604?MO.pg:0;i=norme(pg>0?pg:!pg&&n0&&[n0,Math.min(604,n0+1)].some(n=>sour(n).includes(MS))?n0:pageV(pl.D,MS));montre();
 }
 // liste des 114 sourates (comme la page « Coran ») avant d'ouvrir un mushaf
 function mListe(k,c){
@@ -4800,7 +4728,7 @@ function mMesListe(c){
   // le grand livre (v149) : en arrivant, la page se cadre sur lui et il s'ouvre, et reste ouvert, sur la dernière sourate écrite
   // (moiLivre : sa page à droite) ; pas de page lente (_auto). Un clic (v154) : on LIT son mushaf ici — la page tourne et l'on passe
   // aux pages suivantes de ce qu'on a écrit (moiLivre : _suite). Petit écran (le livre ne s'ouvre pas) : la sourate, en lecture
-  {const b=$("mtome");b._fige=true;b._auto=false;b._garde=true;livreVie(b);moiLivre(k=>$("pg-"+k.replace("moi","moig")));
+  {const b=$("mtome");b._fige=true;b._auto=false;b._garde=true;livreVie(b);const M=()=>moiLivre(k=>$("pg-"+k.replace("moi","moig")));M();MOIMAJ=()=>{if(b.isConnected)M();else MOIMAJ=null};
    // (v155) clic sur la page de gauche : page suivante (la gauche passe à droite) ; sur la page de droite : page d'avant
    b.onclick=e=>{const r=b.querySelector(".couv").getBoundingClientRect(),gauche=e.clientX<r.left+r.width*.9133;
      b._fige=false;const ok=b._lv&&(gauche?b._lv.page():b._lv.pageAr());b._fige=true;
@@ -4898,8 +4826,7 @@ function tomeVie(b,va){if(!b)return;
   b.addEventListener("pointerenter",ouvre);b.addEventListener("focus",ouvre);
   b.addEventListener("pointerleave",ferme);b.addEventListener("blur",ferme)}
 /* ----- Mon mushaf en livre (#mushaf/livre) -----
-   Les sourates écrites, page par page, comme un mushaf (15 lignes, papier crème, la bordure choisie (bordPerso), le nom de la sourate seul,
-   écrit à la main s'il l'est) ; la Fātiḥa toujours en premier, même pas encore écrite (des lignes qui attendent).
+   Les sourates écrites, page par page, comme un mushaf (moiPage : le papier, la bordure choisie, le nom de la sourate dans son cadre, 15 lignes) ; la Fātiḥa toujours en premier, même pas encore écrite (des lignes qui attendent).
    Double page (une seule sur écran étroit) : la page de droite d'abord (livre arabe), la suivante est à gauche.
    On tourne : flèches, clic sur une page (gauche = suivante), glisser du doigt vers la droite, touches ← →.
    La page qui tourne est une feuille 3D (.lvf) : recto la page quittée, verso la nouvelle ; dessous, la page d'après est déjà là. */
@@ -4913,40 +4840,23 @@ async function mLivre(c){LV=null;
     <div class="lvn">${fl("lvs",-1,L("Page suivante","Next page"))}<span id="lvi"></span>${fl("lvp",1,L("Page précédente","Previous page"))}</div>
     <p class="lvo" id="lvo"></p><p class="lvo">${lienPerso()}</p></div>`;
   const box=$("lv"),Wb=box.parentNode.clientWidth;if(!Wb)return;
-  // taille d'une page : proportions d'un mushaf (0,68), haute au plus comme l'écran ; 2 lignes d'en-tête + 15 lignes
-  const un=Wb<640,Hmax=Math.max(380,innerHeight-250),Wp=Math.floor(Math.min(un?Wb:Wb/2,Hmax*.68)),Hp=Math.floor(Wp/.68),m=Math.round(Wp*.085),Wt=Wp-2*m,fs=(Hp-2*m)/(17*2.3),lh=fs*2.3;
-  // les pages : la Fātiḥa, puis chaque sourate où quelque chose est écrit, dans l'ordre du Coran
-  const ids=[1,...Object.keys(ECB).map(Number).filter(s=>s!==1&&Object.keys(ECB[s]).length).sort((a,b)=>a-b)],PG=[];
-  for(const s of ids){let P=null;try{P=await moiMise(c,s,Wt,fs)}catch(e){}
-    if(view!=="mushaf"||!box.isConnected)return;
-    if(P&&P.pages.length)P.pages.forEach((li,n)=>PG.push({s,P,li,n}));else PG.push({s,P,li:[],n:0})}
-  try{await document.fonts.load(`${Math.round(fs)}px "Amiri Quran"`,ids.map(s=>titreS(c[s-1])).join(" "))}catch(e){}
+  // taille d'une page : proportions d'un mushaf (0,68), haute au plus comme l'écran (moins la barre du haut et les flèches)
+  const un=Wb<640,Hmax=Math.max(400,innerHeight-165),Wp=Math.floor(Math.min(un?Wb:Wb/2,Hmax*.68)),Hp=Math.floor(Wp/.68);
+  // les pages : la Fātiḥa, puis chaque sourate où quelque chose est écrit, dans l'ordre du Coran ; 16 lignes, le cadre du nom en prend une (moiPlace)
+  const ids=[1,...Object.keys(ECB).map(Number).filter(s=>s!==1&&Object.keys(ECB[s]).length).sort((a,b)=>a-b)];let PG=[],Z=null;
+  const mise=async()=>{const z=moiPlace(Wp,Hp),G=[];
+    for(const s of ids){let P=null;try{P=await moiMise(c,s,z.W,z.fs,16,15)}catch(e){}
+      if(P&&P.pages.length)P.pages.forEach((li,n)=>G.push({s,P,li,n}));else G.push({s,P,li:[],n:0})}
+    PG=G;Z=z};
+  await moiPolices();await mise();
   if(view!=="mushaf"||!box.isConnected)return;
-  const BR="#8a6a2a";
-  // une page dans el (sa toile) ; rien = une page blanche, après la dernière. Le fond, la bordure et ses couleurs : bordPerso
-  const peint=(el,pg,num)=>{el.innerHTML="";el.classList.toggle("blanc",!pg);if(!pg)return;
-    const cv=document.createElement("canvas"),q=devicePixelRatio||1;cv.width=Math.round(Wp*q);cv.height=Math.round(Hp*q);el.appendChild(cv);
-    const k=cv.getContext("2d"),S=bordSt(),OR=S.p.l;k.setTransform(q,0,0,q,0,0);
-    k.fillStyle=S.fond;k.fillRect(0,0,Wp,Hp);bordure(k,m*.18,m*.18,Wp-m*.36,Hp-m*.36,m*.62,S);
-    const cc=c[pg.s-1],yT=m+lh;
-    k.textAlign="center";k.textBaseline="middle";k.direction="rtl";
-    if(pg.n===0){   // début de sourate : le nom seul (sans cartouche)
-      if(pg.P&&pg.P.T[0])moiTitre(k,pg.P,m,yT,"#5b4318");
-      else{k.fillStyle="#5b4318";k.font=`${(fs*.95).toFixed(1)}px "Amiri Quran","Amiri",serif`;k.fillText(titreS(cc),Wp/2,yT)}}
-    else{k.fillStyle=BR;k.font=`${(fs*.62).toFixed(1)}px "Amiri",serif`;k.fillText(cc.name_arabic,Wp/2,m+lh*.55)}
-    if(pg.li.length)moiPeint(k,pg.P,pg.li,m,m+2*lh,"#22190f",OR);
-    else{   // pas encore écrite : des lignes qui attendent
-      k.strokeStyle="rgba(168,130,58,.3)";k.lineWidth=1;
-      for(let i=1;i<=15;i++){const y=m+2*lh+i*lh-lh*.2;k.beginPath();k.moveTo(m,y);k.lineTo(Wp-m,y);k.stroke()}
-      k.direction="ltr";k.fillStyle=BR;k.font=`italic ${Math.max(12,fs*.6).toFixed(1)}px Manrope,system-ui,sans-serif`;
-      k.fillText(L("Pas encore écrite","Not written yet"),Wp/2,m+2*lh+lh*7.4)}
-    // le numéro de la page, dans un médaillon posé sur la bordure du bas
-    k.beginPath();k.arc(Wp/2,Hp-m*.54,m*.36,0,2*Math.PI);k.fillStyle=S.fond;k.fill();k.strokeStyle=OR;k.lineWidth=Math.max(.8,m*.04);k.stroke();
-    k.direction="rtl";k.fillStyle=BR;k.font=`${Math.max(10,m*.4).toFixed(1)}px "Amiri",serif`;k.fillText(nAr(num+1),Wp/2,Hp-m*.52)};
+  // une page dans el (sa toile) ; rien = une page blanche, après la dernière
+  const peint=(el,pg,num)=>{const cv=document.createElement("canvas"),q=devicePixelRatio||1;cv.width=Math.round(Wp*q);cv.height=Math.round(Hp*q);el.replaceChildren(cv);
+    const k=cv.getContext("2d");k.setTransform(q,0,0,q,0,0);moiPage(k,Z,c,pg,num+1,{c:num%2?"g":"d",mot:1})};
   box.style.cssText=`--pw:${Wp}px;--ph:${Hp}px`;
   box.innerHTML=un?`<div class="lvp" id="lvd"></div>`:`<div class="lvp" id="lvg"></div><div class="lvp" id="lvd"></div>`;
-  const pas=un?1:2,N=PG.length;let i=0,occ=false;
-  const maj=()=>{const p=PG[i],cc=c[p.s-1],a=i+1,b=un?a:Math.min(N,i+2);
+  box.classList.toggle("un",un);const pas=un?1:2;let i=0,occ=false;
+  const maj=()=>{const p=PG[i],cc=c[p.s-1],N=PG.length,a=i+1,b=un?a:Math.min(N,i+2);box.style.setProperty("--ed",Math.min(4,i/4).toFixed(1)+"px");box.style.setProperty("--eg",Math.min(4,(N-b)/4).toFixed(1)+"px");
     $("lvi").innerHTML=`<span class="ar">${cc.name_arabic}</span>${p.s}. ${esc(cc.name_simple)} · ${L("page","page")} ${a===b?a:a+"–"+b} / ${N}`;
     $("lvs").disabled=i+pas>=N;$("lvp").disabled=i<=0;
     $("lvo").innerHTML=`<a class="ecgo" href="#mushaf/trace/${p.s}"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>${ECB[p.s]?L("Continuer cette sourate","Keep writing this surah"):L("Écrire cette sourate","Write this surah")}</a>`};
@@ -4954,21 +4864,21 @@ async function mLivre(c){LV=null;
   // une feuille qui tourne : av = vers la suivante (la page de gauche passe à droite), sinon vers la précédente
   // la feuille est souple (voir « feuille souple ») : ses deux pages sont peintes une fois en image, chaque bande en montre sa part
   const feuille=(av,recto,verso,fin)=>{son(av?"page":"page-retour");
-    const img=n=>{if(!PG[n])return null;const d=document.createElement("div");peint(d,PG[n],n);return d.firstChild.toDataURL("image/jpeg",.92)};
+    const img=n=>{const d=document.createElement("div");peint(d,PG[n],n);return d.firstChild.toDataURL("image/jpeg",.92)};
     const u1=img(recto),u2=img(verso),NB=16,s=Wp/NB;
-    const pos=(u,x)=>u?`background-position:${(-x).toFixed(2)}px 0`:"";
+    const pos=x=>`background-position:${(-x).toFixed(2)}px 0`;
     const f=document.createElement("div");f.className="lvf "+(av?"av":"ar");
-    f.style.cssText=`--r:${u1?`url("${u1}")`:"none"};--rc:${u1?"#f7f0de":"#efe6cf"};--v:${u2?`url("${u2}")`:"none"};--vc:${u2?"#f7f0de":"#efe6cf"}`;
-    f.innerHTML=bandes(NB,av?"d":"g",i=>pos(u1,av?Wp-(i+1)*s:i*s),i=>pos(u2,av?i*s:Wp-(i+1)*s));box.appendChild(f);
+    f.style.cssText=`--r:url("${u1}");--rc:transparent;--v:url("${u2}");--vc:transparent`;
+    f.innerHTML=bandes(NB,av?"d":"g",i=>pos(av?Wp-(i+1)*s:i*s),i=>pos(av?i*s:Wp-(i+1)*s));box.appendChild(f);
     ploie(f.firstElementChild,av?1:-1,0,matchMedia("(prefers-reduced-motion:reduce)").matches?1:1200,0,null).then(()=>{fin();depose(f);occ=false;maj()})};
   const glisse=d=>{const e=$("lvd");if(!e.animate)return;e.animate([{opacity:0,transform:`translateX(${d*40}px)`},{opacity:1,transform:"none"}],{duration:380,easing:"ease-out"})};
-  const suiv=()=>{if(occ||i+pas>=N||!$("lv"))return;
+  const suiv=()=>{if(occ||i+pas>=PG.length||!$("lv"))return;
     if(un){i++;montre();glisse(-1);return}
     occ=true;feuille(true,i+1,i+2,()=>{i+=2;peint($("lvd"),PG[i],i)});peint($("lvg"),PG[i+3],i+3)};
   const prec=()=>{if(occ||i<=0||!$("lv"))return;
     if(un){i--;montre();glisse(1);return}
     occ=true;feuille(false,i,i-1,()=>{i-=2;peint($("lvg"),PG[i+1],i+1)});peint($("lvd"),PG[i-2],i-2)};
-  montre();LV={suiv,prec,repeint:()=>{if(!occ&&$("lv"))montre()}};
+  montre();LV={suiv,prec,repeint:async()=>{if(!box.isConnected)return;const p=PG[i];await mise();if(!box.isConnected)return;const j=Math.max(0,PG.findIndex(x=>x.s===p.s&&x.n===p.n));i=j-(un?0:j%2);montre()}};   // (bordure changée : les marges aussi)
   $("lvs").onclick=suiv;$("lvp").onclick=prec;
   // clic (gauche = suivante, droite = précédente) ou glisser du doigt (vers la droite = suivante)
   let x0=null;box.onpointerdown=e=>{x0=e.clientX};
@@ -5012,9 +4922,9 @@ async function mMoi(c,s){
   if($("mdl"))$("mdl").onclick=()=>moiTelecharge(c,s);
   if($("msup"))$("msup").onclick=()=>supprimeS(c,s,()=>location.hash="mushaf/moi");
   const box=$("mpages");if(!box)return;
-  box.innerHTML=`<div class="cadre mpage mpg"><div class="mtitre"><span class="ar">${nomVec(s,1)}</span></div><div class="mpc"></div></div>`;
+  box.innerHTML=`<div class="cadre mpage mpg"><div class="mtitre">${nomVec(s,1)}</div><div class="mpc"></div></div>`;
   const W=box.querySelector(".mpc").clientWidth;if(!W)return;
-  const ink="#22190f";let acc=bordSt().p.l;   // (encre sombre sur le papier choisi ; or : la couleur des traits de la bordure)
+  const ink="#22190f",BD=`<canvas class="bord" data-m="${Math.round(REM()*2.5)}"></canvas>`;let acc=bordSt().q.l;   // (encre sombre sur le papier choisi ; or : la couleur des traits de la bordure)
   // taille du texte : automatique selon la largeur, ou choisie par Ctrl + molette sur les pages (MO.tmoi, niveaux MOIT)
   const auto=Math.round(borne(W*.052,20,40)*4)/4;
   // dessine (ou redessine) toutes les pages à la taille f ; garde = garder le point (fraction de hauteur, y écran) sous la souris
@@ -5022,15 +4932,15 @@ async function mMoi(c,s){
   let P;try{P=await moiMise(c,s,W,f)}catch(e){if(view==="mushaf")box.innerHTML=`<p class="mu">${t("err")}</p>`;return}
   if(!box.isConnected||view!=="mushaf")return;
   // en tête de la 1re page : le nom de la sourate, écrit à la main s'il l'est
-  const tete=P.T[0]?`<div class="mtitre ecr"><canvas class="mtc" title="${L("Reprendre le nom de la sourate","Work on the surah name again")}"></canvas></div>`:`<div class="mtitre"><span class="ar">${nomVec(s,1)}</span></div>`;
-  const nom=()=>{const tc=box.querySelector(".mtc");if(!tc)return;const cw=tc.clientWidth,h=P.fs*2.1,d=devicePixelRatio||1;
-    tc.style.height=h+"px";tc.width=cw*d;tc.height=h*d;const k=tc.getContext("2d");k.setTransform(d,0,0,d,0,0);moiTitre(k,P,(cw-P.W)/2,h/2,acc);tc.onclick=()=>va(0)};
+  const tete=P.T[0]?`<div class="mtitre ecr"><canvas class="mtc" title="${L("Reprendre le nom de la sourate","Work on the surah name again")}"></canvas></div>`:`<div class="mtitre">${nomVec(s,1)}</div>`;
+  const nom=()=>{const tc=box.querySelector(".mtc");if(!tc)return;const w=tc.clientWidth,h=tc.clientHeight,d=devicePixelRatio||1,z=d*h/P.fs/3;
+    tc.width=w*d;tc.height=h*d;const k=tc.getContext("2d");k.setTransform(z,0,0,z,w*d/2,h*d/2);moiTitre(k,P,-P.W/2,0,"#17110a");tc.onclick=()=>va(0)};
   const fin=()=>{box.style.transform=box.style.transition=box.style.overflow="";
     if(garde){const r=box.getBoundingClientRect(),d=r.top+garde.f*r.height-garde.y;if(Math.abs(d)>1)scrollTo({top:scrollY+d,behavior:"instant"})}};
-  if(!P.pages.length){box.innerHTML=(P.T[0]?`<div class="cadre mpage mpg"><canvas class="bord" data-b=".05" data-m="26" data-i="8"></canvas>${tete}</div>`:"")+`<p class="mu mvide">${L("Aucun verset sauvegardé dans cette sourate : écrivez-en un dans le mushaf à retracer, puis sauvegardez-le.","No saved verse in this surah yet: write one in the mushaf to trace, then save it.")}</p>`;nom();box.querySelectorAll(".mpg>canvas.bord").forEach(bordToile);fin();return}
+  if(!P.pages.length){box.innerHTML=(P.T[0]?`<div class="cadre mpage mpg">${BD}${tete}</div>`:"")+`<p class="mu mvide">${L("Aucun verset sauvegardé dans cette sourate : écrivez-en un dans le mushaf à retracer, puis sauvegardez-le.","No saved verse in this surah yet: write one in the mushaf to trace, then save it.")}</p>`;nom();box.querySelectorAll(".mpg>canvas.bord").forEach(bordToile);fin();return}
   // (la toile déborde de la ligne de M de chaque côté, en haut et en bas : les traits qui dépassent du mot ne sont pas coupés)
   const M=Math.round(P.fs*.9);
-  box.innerHTML=P.pages.map((pg,p)=>`<div class="cadre mpage mpg"><canvas class="bord" data-b=".05" data-m="26" data-i="8"></canvas>${p?"":tete}<div class="mpc" style="height:${(pg.length*P.lh).toFixed(0)}px;--m:${M}px">${pg.some(L_=>L_.it.some(it=>P.T[it.v]))?"<canvas></canvas>":""}</div><span class="mpn">${nAr(p+1)}</span></div>`).join("");
+  box.innerHTML=P.pages.map((pg,p)=>`<div class="cadre mpage mpg">${BD}${p?"":tete}<div class="mpc" style="height:${(pg.length*P.lh).toFixed(0)}px;--m:${M}px">${pg.some(L_=>L_.it.some(it=>P.T[it.v]))?"<canvas></canvas>":""}</div><span class="mpn">${nPg(p+1)}</span></div>`).join("");
   nom();box.querySelectorAll(".mpg>canvas.bord").forEach(bordToile);   // (la bordure choisie, aux couleurs du thème)
   const peint=(cv,pg)=>{const d=devicePixelRatio||1;cv.width=Math.round((P.W+2*M)*d);cv.height=Math.round((pg.length*P.lh+2*M)*d);const k=cv.getContext("2d");k.setTransform(d,0,0,d,0,0);moiPeint(k,P,pg,M,M,ink,acc)};
   const vu=new IntersectionObserver(es=>es.forEach(e=>{const cv=e.target,p=+cv.dataset.p;if(e.isIntersecting){if(!cv.width||cv.width<2)peint(cv,P.pages[p])}else{cv.width=cv.height=1}}),{rootMargin:"900px 0px"});
@@ -5042,7 +4952,7 @@ async function mMoi(c,s){
   // (les pages à l'écran sont peintes tout de suite : pas d'éclair de pages vides après un changement de taille)
   box.querySelectorAll(".mpc canvas").forEach(cv=>{const r=cv.getBoundingClientRect();if(r.bottom>-900&&r.top<innerHeight+900&&cv.width<2)peint(cv,P.pages[+cv.dataset.p])})};
   // (fenêtre « Personnaliser » : les pages se repeignent aux nouvelles couleurs)
-  MOIMAJ=()=>{if(!box.isConnected){MOIMAJ=null;return}acc=bordSt().p.l;rend(MO.tmoi?borne(MO.tmoi,MOIT[0],MOIT[MOIT.length-1]):auto)};
+  MOIMAJ=()=>{if(!box.isConnected){MOIMAJ=null;return}acc=bordSt().q.l;rend(MO.tmoi?borne(MO.tmoi,MOIT[0],MOIT[MOIT.length-1]):auto)};
   await rend(MO.tmoi?borne(MO.tmoi,MOIT[0],MOIT[MOIT.length-1]):auto);
   // Ctrl + molette sur les pages : la taille du texte (comme sur la planche), pas le zoom de la page. Aperçu aussitôt (zoom sous
   // la souris), vraie mise en page une seule fois quand la molette s'arrête : l'écriture est redessinée nette à la nouvelle taille.
@@ -5059,9 +4969,9 @@ async function mMoi(c,s){
 }
 const MOIT=[20,22,25,28,31,35,39,44,50,56,63,71,80];   // tailles de « Mon mushaf » (Ctrl + molette), ~12 % d'écart
 // la mise en page d'une sourate de « Mon mushaf » à la largeur W (taille fs) : les mots des versets sauvegardés en lignes de droite
-// à gauche (justifiées, sauf la dernière) puis en pages de PL lignes ; l'écriture rangée par verset et par mot (T[0] : le nom de la
+// à gauche (justifiées, sauf la dernière) puis en pages de PL lignes (P1 sur la première, sous le nom) ; l'écriture rangée par verset et par mot (T[0] : le nom de la
 // sourate) ; titre : où poser chaque mot du nom, centré. Les mots sont mesurés dans la police de la planche : l'écriture s'y pose.
-async function moiMise(c,s,W,fs,PL=15){
+async function moiMise(c,s,W,fs,PL=15,P1=PL){
   const cc=c[s-1],[V,rs]=await Promise.all([mtexte(s),EDB.sourate(s)]),R={};rs.forEach(r=>R[r.v]=r);
   const lh=fs*2.3,F=FONTE(fs),tt=titreS(cc);
   try{await document.fonts.load(F,V.join(" ")+" "+tt)}catch(e){}
@@ -5077,7 +4987,7 @@ async function moiMise(c,s,W,fs,PL=15){
   lignes.forEach(L_=>{const n=L_.it.length-1,ex=!L_.der&&n?Math.min((W-L_.w)/n,fs*1.5):0;let x=W;L_.it.forEach(it=>{it.x=x;x-=it.w+sp+ex})});
   const T={};for(const v in R){if(!(R[v].t||[]).length)continue;T[v]={};R[v].t.forEach(a=>{const t=ecDecode(a);(T[v][t.w]||(T[v][t.w]=[])).push(t)})}
   const tw=tt.split(/\s+/),tl=g.measureText(tt).width,titre=tw.map((a,i)=>({i,x:W/2+tl/2-(i?g.measureText(tw.slice(0,i).join(" ")+" ").width:0)}));
-  const pages=[];for(let p=0;p*PL<lignes.length;p++)pages.push(lignes.slice(p*PL,p*PL+PL));
+  const pages=[];for(let p=0,n=P1;p<lignes.length;p+=n,n=PL)pages.push(lignes.slice(p,p+n));
   return{cc,W,fs,lh,sp,T,pages,titre,B:becMesure(fs)}}
 // un trait gardé (x, y en tailles de police depuis le bord droit de son mot et le milieu de sa ligne), posé en x, y
 const moiTrait=(k,t,x,y,P)=>{t.length=0;t.rel.forEach(([a,b])=>t.push([x+a*P.fs,y+b*P.fs]));becTrace(k,t,P.B)};
@@ -5089,16 +4999,15 @@ function moiPeint(k,P,pg,x0,y0,ink,acc){k.fillStyle=k.strokeStyle=ink;
 // le nom de la sourate écrit à la main, centré sur la ligne y
 function moiTitre(k,P,x0,y,col){const w=P.T[0];if(!w)return;k.fillStyle=k.strokeStyle=col;P.titre.forEach(m=>(w[m.i]||[]).forEach(t=>moiTrait(k,t,x0+m.x,y,P)))}
 // le numéro d'un verset écrit : la fleur à 8 pétales des versets, à l'encre d'or
-function moiEtoile(k,x,y,r,v,acc){k.save();k.strokeStyle=k.fillStyle=acc;k.lineWidth=1;k.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;k.arc(x+r*.76*Math.cos(a),y+r*.76*Math.sin(a),r*.31,a-1.6,a+1.6)}k.closePath();k.stroke();
+function moiEtoile(k,x,y,r,v,acc){k.save();k.strokeStyle=k.fillStyle=acc;k.lineWidth=Math.max(1,r*.09);k.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;k.arc(x+r*.76*Math.cos(a),y+r*.76*Math.sin(a),r*.31,a-1.6,a+1.6)}k.closePath();k.stroke();
   k.font=`700 ${(r*.78).toFixed(1)}px Manrope,system-ui,sans-serif`;k.textAlign="center";k.textBaseline="middle";k.direction="rtl";k.fillText(nAr(v),x,y+r*.05);k.restore()}
 /* ----- Mon mushaf à la maison -----
-   Télécharger : chaque page en image (fond blanc, encre noire, or), comme une page de mushaf : cadre doré, nom de la sourate en
-   tête (écrit à la main s'il l'est), 15 lignes, numéro de page. En .zip (une image par page, à imprimer et relier), ou tout droit
+   Télécharger : chaque page en image (moiPage, sur papier blanc, à l'encre noire). En .zip (une image par page, à imprimer et relier), ou tout droit
    à l'impression (« Enregistrer en PDF » dans la fenêtre d'impression). Une sourate, ou tout le mushaf. */
 const btnDl=()=>`<button class="ecgo mdl" id="mdl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>${L("Télécharger","Download")}</button>`;
 function moiTelecharge(c,s){const n=Object.keys(ECB).length;
   modal(`<div class="mdlp"><h3>${L("Mon mushaf à la maison","My mushaf at home")}</h3>
-    <p class="mu">${L("Chaque page devient une image : fond blanc, votre écriture à l’encre noire, le cadre et les numéros en or. À imprimer et à relier.","Each page becomes an image: white background, your writing in black ink, the frame and numbers in gold. To print and bind.")}</p>
+    <p class="mu">${L("Chaque page devient une image : fond blanc, votre écriture à l’encre noire, la bordure de votre mushaf. À imprimer et à relier.","Each page becomes an image: white background, your writing in black ink, the border of your mushaf. To print and bind.")}</p>
     ${s?`<div class="mdlq" role="radiogroup"><label><input type="radio" name="mdlq" value="1" checked> ${L("Cette sourate","This surah")} <small>${esc(c[s-1].name_simple)}</small></label><label><input type="radio" name="mdlq" value="0"> ${L("Tout mon mushaf","My whole mushaf")} <small>${n} ${L(n>1?"sourates":"sourate",n>1?"surahs":"surah")}</small></label></div>`:""}
     <div class="mdlb"><button class="ecgo" id="mdlz" type="button">${L("Images (.zip)","Images (.zip)")}</button><button class="ecgo" id="mdli" type="button">${L("Imprimer ou PDF","Print or PDF")}</button></div>
     <p class="mu" id="mdla" aria-live="polite"></p></div>`);
@@ -5125,23 +5034,13 @@ async function moiAction(c,m,b){if(b.disabled)return;const ms=$("hmsg"),dit=x=>{
   catch(e){if(!e||e.name!=="AbortError")dit(t("err"))}
   finally{b.disabled=false;b.classList.remove("occ");if(ms&&ms.textContent)setTimeout(()=>{if(ms.isConnected)ms.textContent=""},6000)}}
 // les pages en images (PNG) : [{nom, blob}] ; av(sourate i, pages faites) dit où on en est
-async function moiImages(c,ids,av){const out=[],sc=2,w=1240,m=70,fs=40,W=w-2*m,ink="#1b1b1b",acc="#9a7b3c";
-  for(let i=0;i<ids.length;i++){const s=ids[i],P=await moiMise(c,s,W,fs),cc=c[s-1],th=fs*2.6,nh=fs*1.5,H=m*2+th+15*P.lh+nh;
+async function moiImages(c,ids,av){const out=[],sc=2,Z=moiPlace(1240),S=bordSt(MO.bord,MO.bpal,"blanc");await moiPolices();
+  for(let i=0;i<ids.length;i++){const s=ids[i],P=await moiMise(c,s,Z.W,Z.fs,16,15),pgs=P.pages.length?P.pages:[null];
     if(!P.pages.length&&!P.T[0])continue;
-    const pgs=P.pages.length?P.pages:[[]];
-    for(let p=0;p<pgs.length;p++){const cv=document.createElement("canvas");cv.width=w*sc;cv.height=Math.round(H*sc);const k=cv.getContext("2d");k.setTransform(sc,0,0,sc,0,0);
-      k.fillStyle="#fff";k.fillRect(0,0,w,H);
-      bordure(k,m*.2,m*.2,w-m*.4,H-m*.4,m*.55);   // (la bordure choisie : bordPerso)
-      const ty=m+th/2;k.textAlign="center";k.textBaseline="middle";k.direction="rtl";
-      if(!p){// 1re page : le cartouche du nom, écrit à la main s'il l'est
-        const cw=W*.62,ch=th*.8,cx=w/2-cw/2,cy=ty-ch/2;k.lineWidth=1.4;k.strokeStyle=acc;k.strokeRect(cx,cy,cw,ch);
-        for(const x of[cx,cx+cw]){k.save();k.translate(x,ty);k.rotate(Math.PI/4);k.fillStyle="#fff";k.fillRect(-7,-7,14,14);k.strokeRect(-7,-7,14,14);k.restore()}
-        if(P.T[0])moiTitre(k,P,m,ty,acc);else{k.fillStyle=acc;k.font=FONTE(fs*.95);k.fillText(titreS(cc),w/2,ty)}}
-      else{k.fillStyle=acc;k.font=FONTE(fs*.55);k.fillText(titreS(cc),w/2,ty)}   // (les autres pages : le nom en petit, comme en tête d'un mushaf)
-      moiPeint(k,P,pgs[p],m,m+th,ink,acc);
-      k.fillStyle=acc;k.font=`600 ${fs*.45}px Manrope,system-ui,sans-serif`;k.direction="ltr";k.fillText(nAr(p+1),w/2,H-m-nh/2+6);
+    for(let p=0;p<pgs.length;p++){const cv=document.createElement("canvas");cv.width=Z.w*sc;cv.height=Math.round(Z.h*sc);const k=cv.getContext("2d");k.setTransform(sc,0,0,sc,0,0);
+      moiPage(k,Z,c,{s,P,li:pgs[p],n:p},p+1,{S,ink:"#1b1b1b",c:out.length%2?"g":"d"});
       const blob=await new Promise(ok=>cv.toBlob(ok,"image/png"));cv.width=cv.height=1;
-      out.push({nom:`${String(s).padStart(3,"0")} ${cc.name_simple} - page ${String(p+1).padStart(2,"0")}.png`,blob});
+      out.push({nom:`${String(s).padStart(3,"0")} ${c[s-1].name_simple} - page ${String(p+1).padStart(2,"0")}.png`,blob});
       av&&av(i+1,out.length)}}
   return out}
 // impression : les pages seules, une par feuille (la fenêtre d'impression propose aussi « Enregistrer en PDF »)
@@ -5166,8 +5065,8 @@ async function zipStore(F){const enc=new TextEncoder(),parts=[],cen=[];let off=0
   return new Blob([...parts,...cen,z],{type:"application/zip"})}
 // enregistrer un fichier fait dans la page
 const enregistre=(b,nom)=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4e4)};
-// garde l'adresse à jour quand on change de sourate dans un mushaf (sans recharger la page)
-const mHash=k=>{try{history.replaceState(null,"",`#mushaf/${k}/${MS}`)}catch(e){}};
+// garde l'adresse à jour quand on change de sourate (ou de page, p) dans un mushaf, sans recharger la page
+const mHash=(k,p)=>{try{history.replaceState(null,"",`#mushaf/${k}/${MS}${p?"/"+p:""}`)}catch(e){}};
 /* lettres sans points (même police, même largeur) : sert à séparer le corps des lettres de leurs points */
 const SANSPT={"ب":"ٮ","ت":"ٮ","ث":"ٮ","ج":"ح","خ":"ح","ذ":"د","ز":"ر","ش":"س","ض":"ص","ظ":"ط","غ":"ع","ف":"ڡ","ق":"ٯ","ة":"ه","أ":"ا","إ":"ا","آ":"ا","ٱ":"ا","ؤ":"و"};
 const sansPoints=w=>[...w].map((c,i,a)=>c==="ن"||c==="ي"||c==="ئ"?(i===a.length-1?(c==="ن"?"ں":"ى"):"ٮ"):SANSPT[c]||c).join("");
@@ -7398,7 +7297,7 @@ function route(){
   else if(h==="#adoration"){navd=false;adoration();scrollTo({top:0,behavior:"instant"})}
   else if(/^#hadith(\/\w+){0,3}$/.test(h)){navd=false;hadithP(h.split("/").slice(1));scrollTo({top:0,behavior:"instant"})}
   else if(h==="#bibliotheque"){navd=false;home(true)}   // (v286) la bibliothèque est sous l'accueil : on y descend
-  else if(/^#mushaf(\/\w+(\/\d+)?)?$/.test(h)){navd=false;const p=h.split("/");mushaf(p[1],+p[2]||0);scrollTo({top:0,behavior:"instant"})}
+  else if(/^#mushaf(\/\w+(\/\d+){0,2})?$/.test(h)){navd=false;const p=h.split("/");mushaf(p[1],+p[2]||0,+p[3]||0);scrollTo({top:0,behavior:"instant"})}
   else{navd=false;if(l)learn(l[1]);else if(ec)ecrire(ec[1]);else home();scrollTo({top:0,behavior:"instant"})}
 }
 addEventListener("hashchange",route);
@@ -7519,6 +7418,7 @@ function escBack(){
   else if(h==="#ecrire")location.hash="apprendre/pratique";
   else if(/^#(priere|ablutions|horaires)$/.test(h))location.hash="adoration";
   else if(/^#(mots|noms)$/.test(h))location.hash=retPrat(h.slice(1))[0];
+  else if(/^#mushaf\/lire/.test(h))location.hash="quran";
   else if(/^#mushaf\/\w+\/\d/.test(h))location.hash="mushaf/"+h.split("/")[1];
   else if(h==="#mushaf/livre")location.hash="mushaf/moi";
   else if(/^#mushaf/.test(h))location.hash="quran";
